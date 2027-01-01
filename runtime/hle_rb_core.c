@@ -5258,11 +5258,12 @@ static void net_gone_reset(void) {
     memset(net_gone_why, 0, sizeof net_gone_why);
     net_pre_left_pending = 1;   /* (applied by the fight's first check of who is gone: net_gone_check) */
 }
+int input_seq_driving(void);   /* (input_seq.h) */
 static DWORD WINAPI net_gone_box(LPVOID text) {   /* (its own thread: the game goes on behind it) */
     /* (as hle_env.c's error_dialog: never in test runs - SSBU_HEADLESS=1, SSBU_SEQ - or with SSBU_ERROR_DIALOG=0: the log
      * and the report only. Two headless games on one PC put two of these on the owner's desktop, 11-04) */
     const char *off = getenv("SSBU_ERROR_DIALOG"), *headless = getenv("SSBU_HEADLESS");
-    if ((off && off[0] == '0') || getenv("SSBU_SEQ") || (headless && headless[0] == '1')) return 0;
+    if ((off && off[0] == '0') || input_seq_driving() || (headless && headless[0] == '1')) return 0;
     MessageBoxA(NULL, (const char *)text, "Smash Bros multiplayer", MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
     return 0;
 }

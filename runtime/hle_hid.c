@@ -33,6 +33,12 @@ void pad_input_gate_set(int on) { input_gate = on; }
  * typed. Players 2-8 keep their pads. */
 static Seq seq;
 static int seq_on, seq_keyboard, seq_log_every;
+/* SSBU_SEQ_HANDOVER=1: the sequence only walks the game somewhere (a friend's room), then player 1 is the real pad and
+ * keyboard again, as in a run without it: from the poll after the sequence's last, or after a button pressed on the real
+ * ones (one held since the start, or a stick, does not count). Once only, never in a predicted frame, never with SSBU_SEQ2. */
+static int seq_handover;
+static volatile int seq_handed;
+static volatile int seq_handed_in_match;   /* (handed over in a match with another PC: its controller's kind stays the one agreed until the match is over) */
 /* SSBU_SEQ2: player 2's own sequence, in the same language, in player 1's ticks (marks and draw counts
  * shared with player 1's), so a test can have both fighters act on cue (e.g. one throws
  * projectiles at the other's reflector). Player 2 is then connected as a Pro Controller and its pad
@@ -67,13 +73,16 @@ static BOOL CALLBACK seq_start(PINIT_ONCE once, PVOID param, PVOID *ctx) {
     seq_log_every = (v = getenv("SSBU_SEQ_LOG")) ? atoi(v) : 0;
     fprintf(stderr, "[seq] %d steps, counted in player 1's polls; player 1's pad is not read, the keyboard is %s\n", n,
             seq_keyboard ? "read (SSBU_SEQ_KEYBOARD)" : "nobody's");
+    seq_handover = (v = getenv("SSBU_SEQ_HANDOVER")) && atoi(v) != 0;
     seq_on = 1;
     if ((v = getenv("SSBU_SEQ2")) && *v) {
         n = seq_parse(&seq2, v, why, sizeof why);
         if (n < 0) { fprintf(stderr, "[seq] SSBU_SEQ2: %s\n", why); fflush(stderr); exit(2); }
         seq2_on = n > 0;
         fprintf(stderr, "[seq] player 2: %d steps (SSBU_SEQ2), its pad is not read\n", n);
+        if (seq2_on && seq_handover) { seq_handover = 0; fprintf(stderr, "[seq] SSBU_SEQ_HANDOVER is not used with SSBU_SEQ2\n"); }
     }
+    if (seq_handover) fprintf(stderr, "[seq] player 1 is its pad's and the keyboard's again once the sequence has ended, or at a button on them (SSBU_SEQ_HANDOVER)\n");
     return TRUE;
 }
 
@@ -82,6 +91,8 @@ int input_seq_on(void) {
     InitOnceExecuteOnce(&once, seq_start, NULL, NULL);
     return seq_on;
 }
+
+int input_seq_driving(void) { return input_seq_on() && !seq_handed; }
 
 static int seq_seen(const char *mark, void *unused) {
     (void)unused;
@@ -116,6 +127,14 @@ static void seq_log(const char *line, void *unused) { (void)unused; fprintf(stde
 
 /* One poll of player 1: the sequence moves on, and gives this poll's keys. */
 int rb_ra_predicting(void);   /* (hle_rb_core.c: run-ahead's predicted frames) */
+static int seq_real_press(void);
+int net_match_on(void);      /* (hle_rb_core.c) */
+static void seq_hand_over(const char *why) {   /* (under seq_player_poll's lock) */
+    if (seq_handed) return;
+    seq_handed_in_match = net_match_on();
+    seq_handed = 1;
+    fprintf(stderr, "[seq] poll %lld: player 1 handed over to its own pad and keyboard (%s)\n", seq_polls, why);
+}
 static void seq_player_poll(u64 *buttons, i32 *lx, i32 *ly) {
     static SRWLOCK lock = SRWLOCK_INIT;
     static int ended;
@@ -127,7 +146,13 @@ static void seq_player_poll(u64 *buttons, i32 *lx, i32 *ly) {
         ReleaseSRWLockExclusive(&lock);
         return;
     }
+    if (seq_handed) { ReleaseSRWLockExclusive(&lock); return; }   /* (by another thread's poll, just now) */
     seq_polls++;
+    if (seq_handover && seq_real_press()) {   /* (this poll gives nothing; the next one reads the pad, the button still down) */
+        seq_hand_over("a button pressed");
+        ReleaseSRWLockExclusive(&lock);
+        return;
+    }
     long draws = seq_draws;
     long ticks = seq_poll(&seq, seq_steps, draws, seq_seen, seq_log, NULL);
     __atomic_add_fetch(&seq2_ticks, ticks, __ATOMIC_RELAXED);
@@ -137,6 +162,7 @@ static void seq_player_poll(u64 *buttons, i32 *lx, i32 *ly) {
     *buttons |= seq.buttons;
     if (seq.lx) *lx = seq.lx;
     if (seq.ly) *ly = seq.ly;
+    if (seq_handover && seq_finished(&seq) && !seq.buttons && !seq.lx && !seq.ly) seq_hand_over("the sequence has ended");
     ReleaseSRWLockExclusive(&lock);
 }
 
@@ -150,9 +176,9 @@ static void seq2_player_poll(u64 *buttons, i32 *lx, i32 *ly) {
     if (seq2.ly) *ly = seq2.ly;
     ReleaseSRWLockExclusive(&lock);
 }
-static int seq_player(u32 id) { return (id == NPAD_NO1 && input_seq_on()) || (id == 1 && input_seq_on() && seq2_on); }
+static int seq_player(u32 id) { return (id == NPAD_NO1 && input_seq_driving()) || (id == 1 && input_seq_on() && seq2_on); }
 int input_seq2_on(void) { return input_seq_on() && seq2_on; }
-static int keyboard_slot(void) { return input_seq_on() && !seq_keyboard ? -1 : pad_keyboard_slot(); }
+static int keyboard_slot(void) { return input_seq_driving() && !seq_keyboard ? -1 : pad_keyboard_slot(); }
 int bench_on(void);                         /* (hle_bench.c: a test run drives player 1 alone) */
 int bench_pads(void);                       /* (... unless its play mode hands the match to the pads) */
 u64 bench_buttons(i32 *lx, i32 *ly);
@@ -187,6 +213,10 @@ static u32 pad_style(u32 id) {
     if (bench_on() && !bench_pads()) return STYLE_FULLKEY;
     PadState p;
     u32 ph = rb_slot_phys(id);
+    if (ph == NPAD_NO1 && seq_handed_in_match) {
+        if (net_match_on()) return STYLE_FULLKEY;
+        seq_handed_in_match = 0;
+    }
     return !seq_player(ph) && pad_get(ph, &p) && p.gc ? STYLE_GC : STYLE_FULLKEY;
 }
 int hid_slot_is_gc(u32 id) { return pad_style(id) == STYLE_GC; }   /* (hle_rb_core.c: this player's choice says so) */
@@ -245,6 +275,20 @@ static u64 keyboard_buttons(i32 *lx, i32 *ly, i32 *rx, i32 *ry) {
     return pad_keyboard_state(key_down, lx, ly, rx, ry);
 }
 
+/* A button newly pressed on player 1's own pad or keyboard, where the game would take it. (seq_player_poll) */
+static int seq_real_press(void) {
+    static u64 held = ~0ull;   /* (what is down at the first look was pressed before the game) */
+    PadState p;
+    i32 x = 0, y = 0;
+    u64 now = 0;
+    if (pad_get(NPAD_NO1, &p) && (pad_background() || gfx_window_focused())) now = p.buttons;
+    if (pad_keyboard_slot() == NPAD_NO1) now |= keyboard_buttons(&x, &y, &x, &y);
+    now &= (1ull << (B_DOWN + 1)) - 1;
+    u64 fresh = now & ~held;
+    held = now;
+    return fresh && !menu_blocks_input() && !input_gate;
+}
+
 /* State shared by every style: { s64 sampling; u64 buttons; s32 lx, ly; s32 rx, ry; u32 attributes; u32 reserved }.
  * The attributes say connected only in the player's own style. A GameCube state goes on with
  * { u32 trigger l, trigger r (0..32767); u32 pad }, as nn::hid's NpadGcState (libnx): the game
@@ -274,8 +318,12 @@ static void npad_state(u64 out, u32 id, u32 style) {
         }
         if (ph == NPAD_NO1 && !bench_on()) buttons |= scripted_buttons(&lx, &ly);
         if ((int)ph == keyboard_slot() && (!bench_on() || bench_pads())) buttons |= keyboard_buttons(&lx, &ly, &rx, &ry);
-        if (menu_blocks_input() || (input_gate && !bench_on() && !input_seq_on() && !getenv("SSBU_INPUT"))) {
+        if (menu_blocks_input() || (input_gate && !bench_on() && !input_seq_driving() && !getenv("SSBU_INPUT"))) {
             buttons = 0; lx = ly = rx = ry = 0;   /* (the menu, or the shader preparation, has them; still connected) */
+        }
+        if (seq_handed && ph == NPAD_NO1 && buttons) {
+            static volatile LONG said;
+            if (!InterlockedExchange(&said, 1)) fprintf(stderr, "[seq] player 1's own first press since: buttons %llx\n", (unsigned long long)buttons);
         }
         web_modes_pad(id, &buttons);
         rb_pad(id, &buttons, &lx, &ly, &rx, &ry, &lt, &rt);

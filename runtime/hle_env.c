@@ -408,6 +408,7 @@ void watchdog_pause(int on);   /* debug_watchdog.c */
 void *gfx_window_handle(void);
 void menu_toast(const char *text);   /* gpu_menu.h */
 int menu_lobby_refused(void);
+int input_seq_driving(void);   /* (input_seq.h) */
 static void error_dialog(u32 category, u32 number) {
     /* (2306: the game's online service - most often its login at the start, when the lobby's game server does not
      * answer. Players saw "Error Code: 2306-0103" as a box over the game at every start while offline play went on
@@ -427,7 +428,7 @@ static void error_dialog(u32 category, u32 number) {
 #ifdef _WIN32
     static LONG shown;
     const char *off = getenv("SSBU_ERROR_DIALOG"), *headless = getenv("SSBU_HEADLESS");
-    if ((off && off[0] == '0') || getenv("SSBU_SEQ") || (headless && headless[0] == '1')) return;
+    if ((off && off[0] == '0') || input_seq_driving() || (headless && headless[0] == '1')) return;
     if (InterlockedIncrement(&shown) > 3) return;
     wchar_t text[200];
     _snwprintf(text, 200, L"Error Code: %04u-%04u\n\nAn error has occurred.", category, number);

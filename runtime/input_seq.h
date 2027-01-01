@@ -75,6 +75,8 @@ long seq_poll(Seq *s, SeqStepsFn *steps, long draws, SeqSeenFn *seen, SeqLogFn *
  * main makes at start-up through movie_test_start: a sequence that does not parse stops the
  * program there. */
 int input_seq_on(void);
+/* ... and player 1 is still the sequence's (SSBU_SEQ_HANDOVER=1 gives it back to its pad: hle_hid.c). */
+int input_seq_driving(void);
 /* Any thread: something the sequence can wait for happened (@<what>). "movie" when a movie's
  * stream is opened (hle_movie_skip.c), "module:<name>" when the game has loaded that module
  * (host.c: the name its "[ro] loaded" line gives). */
