@@ -58,6 +58,14 @@
 
 enum { MODE_WINDOWED = DISPLAY_WINDOWED, MODE_BORDERLESS = DISPLAY_BORDERLESS, MODE_FULLSCREEN = DISPLAY_FULLSCREEN };
 
+#ifdef RT_IOS   /* (no F1 on an iPad, and the box covers a corner of the game: off until the launcher's or the menu's Show FPS) */
+#define OVERLAY_AT_START 0
+#define OVERLAY_LINE "overlay = 0\n"
+#else
+#define OVERLAY_AT_START 1
+#define OVERLAY_LINE "overlay = 1\n"
+#endif
+
 static struct {
     int mode, width, height, latency, hide_cursor, overlay, low_latency;
     Pacing pacing;
@@ -70,7 +78,8 @@ static struct {
     int view;             /* VIEW_* (display.h) */
     int uw_online;        /* experimental_ultrawide_online: the picture shape kept in online matches (read at the start) */
     int timer;            /* TIMER_* (display.h): where a fight's timer is drawn */
-} cfg = {MODE_WINDOWED, 1280, 720, 3, 1, 1, 1, PACING_CLOCK, 0, "auto", 1.0f, 1.0, RENDERER_DEFAULT, "16:9", VIEW_HYBRID, 0, TIMER_RIGHT};
+    int stretch;          /* picture = stretch: the finished picture fills the window, whatever its shape (display_fit) */
+} cfg = {MODE_WINDOWED, 1280, 720, 3, 1, OVERLAY_AT_START, 1, PACING_CLOCK, 0, "auto", 1.0f, 1.0, RENDERER_DEFAULT, "16:9", VIEW_HYBRID, 0, TIMER_RIGHT, 0};
 
 static int cfg_runahead;   /* display.ini's runahead (display_runahead) */
 static int cfg_frame_rate = 60;   /* display.ini's frame_rate: 60, 120 or 240 (display_frame_rate) */
@@ -153,7 +162,7 @@ static const char DEFAULT_INI[] =
     "hide_cursor = 1\n"
     "; overlay = 1: show the frame rate in the corner from the start (F1 shows or hides it while playing).\n"
     ";   2: with the details that F2 adds.\n"
-    "overlay = 1\n"
+    OVERLAY_LINE
     "; volume = 0-100: the game's whole sound, over its own sound settings (0 is silent). The settings menu changes it while playing.\n"
     "volume = 100\n"
     "; ui_language: auto follows the system UI language; en and zh-CN are supplied (locales/ adds more).\n"
@@ -183,6 +192,12 @@ static const char DEFAULT_INI[] =
     ";   without stretching anything, and fights play exactly as at 16:9. 21:9 and 32:9 match the\n"
     ";   monitor when it is close to that shape; auto is the monitor's. Online matches are at 16:9.\n"
     "aspect = 16:9\n"
+    "\n"
+    "; picture = fit | stretch\n"
+    ";   How the finished picture sits on a window or screen of another shape. fit: whole, in its own shape,\n"
+    ";   with black bars. stretch: over all of it, so everything is taller or wider than it should be. Only\n"
+    ";   what this screen shows changes, never the match.\n"
+    "picture = fit\n"
     "; view = wide | zoomed | hybrid (with a picture wider than 16:9)\n"
     ";   wide:   the 16:9 view with the sides added at the same zoom (it can show past the stage).\n"
     ";   zoomed: the game frames the fight for the wider picture: closer, kept on the stage.\n"
@@ -290,6 +305,12 @@ static void parse_renderer(const char *v, const char *where) {
     cfg.renderer = r < 0 ? RENDERER_DEFAULT : r;
 }
 
+/* picture = fit | stretch (display_fit) */
+static void parse_picture(const char *v, const char *from) {
+    if (!_stricmp(v, "fit")) cfg.stretch = 0;
+    else if (!_stricmp(v, "stretch")) cfg.stretch = 1;
+    else fprintf(stderr, "[display] %s: picture is fit or stretch, not '%s'\n", from, v);
+}
 static float overlay_scale = 1;   /* overlay_scale = 0.25-2 */
 static int net_ping = 1;          /* net_ping = 0/1: the ping overlay (net_ping.h) */
 static void parse_overlay_scale(const char *v) {
@@ -348,6 +369,7 @@ static BOOL CALLBACK load_once(PINIT_ONCE once, PVOID param, PVOID *ctx) {
         else if (!_stricmp(key, "renderer_menu")) snprintf(renderer_menu, sizeof renderer_menu, "%s", value);
         else if (!_stricmp(key, "ui_language")) {}   /* (ui_locale.h reads it for the external menu) */
         else if (!_stricmp(key, "aspect")) snprintf(cfg.aspect, sizeof cfg.aspect, "%s", value);
+        else if (!_stricmp(key, "picture")) parse_picture(value, path);
         else if (!_stricmp(key, "view")) parse_view(value, path);
         else if (!_stricmp(key, "timer")) parse_timer(value, path);
         else if (!_stricmp(key, "volume")) {}   /* (the master volume: ipc_audio.c's audio_master_volume reads it) */
@@ -378,6 +400,7 @@ static BOOL CALLBACK load_once(PINIT_ONCE once, PVOID param, PVOID *ctx) {
     if ((env = getenv("SSBU_RENDER_SCALE")) && *env) parse_render_scale(env);
     if ((env = getenv("SSBU_RENDERER")) && *env) parse_renderer(env, "SSBU_RENDERER");
     if ((env = getenv("SSBU_ASPECT")) && *env) snprintf(cfg.aspect, sizeof cfg.aspect, "%s", env);
+    if ((env = getenv("SSBU_PICTURE")) && *env) parse_picture(env, "SSBU_PICTURE");
     if ((env = getenv("SSBU_VIEW")) && *env) parse_view(env, "SSBU_VIEW");
     if ((env = getenv("SSBU_TIMER")) && *env) parse_timer(env, "SSBU_TIMER");
     if (!speed_parse(env = getenv("SSBU_SPEED"), &cfg.speed))
@@ -786,7 +809,17 @@ int display_take_size(unsigned *w, unsigned *h) {
     return 1;
 }
 
+/* Where the finished picture goes in a w x h window: for the renderers' last draw and the pointer's place in it
+ * (gpu_menu.c menu_mouse_move), so touches stay on what they touch in either. */
+static int picture_stretched(void) {
+    /* SSBU_TEST_PICTURE_CYCLE=<s> (test): fit and stretch in turn, every s seconds (both on one paused scene) */
+    static double cycle = -1;
+    load();
+    if (cycle < 0) { const char *e = getenv("SSBU_TEST_PICTURE_CYCLE"); cycle = e ? atof(e) : 0; }
+    return cycle > 0 ? (int)((unsigned long long)((double)rt_now_ns() / (cycle * 1e9)) & 1) : cfg.stretch;
+}
 void display_fit(unsigned w, unsigned h, unsigned *x, unsigned *y, unsigned *fw, unsigned *fh) {
+    if (picture_stretched()) { *x = *y = 0; *fw = w ? w : 1; *fh = h ? h : 1; return; }
     float a = display_aspect();
     if ((float)w > (float)h * a) { *fh = h; *fw = (unsigned)((float)h * a + 0.5f); }   /* wider: bars left and right */
     else { *fw = w; *fh = (unsigned)((float)w / a + 0.5f); }

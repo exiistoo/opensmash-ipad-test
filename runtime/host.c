@@ -1134,6 +1134,46 @@ static void hook_hud_projection(void) {
 
 #else
 int net_match_now(void) { return 0; }   /* (macOS: held at 16:9) */
+#ifdef RT_IOS
+/* SSBU_TEST_TALL=1 (test, offline only): does a wider field of view, written to the render camera at a frame's end, reach the
+ * projection the game builds from it? The iPad's 1.45 with the sides of 16:9 kept: more above and below. The picture itself
+ * stays 16:9, so it looks squashed. Camera fields as in docs/ULTRAWIDE.md. One line a second: [tall] YES or NO. */
+#include <math.h>
+#include "frame_hooks.h"
+int net_match_on(void);   /* (hle_rb_core.c) */
+static void tall_test(Cpu *c, const u64 args[8], void *ctx) {
+    (void)c; (void)args; (void)ctx;
+    static u64 cam0, said;
+    static float wrote[2], game[2];   /* the field of view, degrees and radians: as last written here, and the game's own */
+    const float shape = 2420.0f / 1668, more = (16.0f / 9) / shape;
+    u64 a = *P(u64, 0x7105337ce8ull);
+    if (!a || !(a = *P(u64, a + 0x490))) return;
+    u64 cam = *P(u64, a + 0xd8) ? *P(u64, a + 0xe0) : 0x7105334060ull;
+    if (!cam || *P(float, cam + 0x168) != 1080.0f || *P(u32, cam + 0x150) != 0) return;   /* (not the measured camera, or Training's flat one) */
+    float *fov = G2W(cam + 0x15c, 8), *size = G2W(cam + 0x164, 12);
+    if (cam != cam0) { cam0 = cam; wrote[0] = wrote[1] = 0; }
+    int kept = wrote[0] != 0 && fov[0] == wrote[0];
+    for (int i = 0; i < 2; i++) if (wrote[i] == 0 || fov[i] != wrote[i]) game[i] = fov[i];   /* (the game moved it: start from its own, never from ours) */
+    if (net_match_on()) {   /* (online: the game's own values back, and nothing more) */
+        if (wrote[0] != 0) { fov[0] = game[0]; fov[1] = game[1]; size[0] = 1920.0f; size[2] = 1920.0f * (1.0f / 1080); wrote[0] = wrote[1] = 0; }
+        return;
+    }
+    if (!(game[0] > 1 && game[0] < 120)) return;
+    const float rad = 3.14159265f / 180;
+    float t = tanf(game[0] * rad / 2), x = *P(float, cam + 0x290), y = *P(float, cam + 0x2a4);
+    u64 now = rt_now_ns();
+    if (wrote[0] != 0 && now - said > 1000000000ull) {
+        said = now;
+        float tall = 1 / (t * more), own = 1 / t;
+        fprintf(stderr, "[tall] %s: projection x %.3f y %.3f; y tall %.3f, the game's %.3f; x wanted %.3f; the game's view %.2f degrees, ours %s; size %.0f\n",
+                fabsf(y - tall) < fabsf(y - own) ? "YES" : "NO", x, y, tall, own, tall / shape, game[0], kept ? "kept" : "overwritten", size[0]);
+    }
+    wrote[0] = 2 * atanf(t * more) / rad;
+    wrote[1] = wrote[0] * rad;
+    fov[0] = wrote[0]; fov[1] = wrote[1];
+    size[0] = 1080.0f * shape; size[2] = shape;
+}
+#endif
 #endif   /* (ultrawide) */
 
 #ifdef SSBU_STORE_MARKS
@@ -3090,6 +3130,18 @@ int main(int argc, char **argv) {
     discord_start();
     kernel_init();
     load(dir);
+#ifdef RT_IOS
+    {   /* SSBU_TEST_SHAPE=1 (test, offline only): the game's 16:9 number (main+0x4472C5C, docs/ULTRAWIDE.md) as the iPad's 1.4508, before the guest starts */
+        const char *e = getenv("SSBU_TEST_SHAPE"), *off = getenv("SSBU_NET_RELAY");
+        const u64 at = 0x7104472C5Cull;
+        if (e && !strcmp(e, "1")) {
+            int may = off && !strcmp(off, "off") && !getenv("SSBU_NET_HOST") && !getenv("SSBU_PRIVATE_PLAY");
+            float was = *P(float, at);
+            if (may && was > 1.777f && was < 1.778f) { *(float *)G2W(at, 4) = 2420.0f / 1668; fprintf(stderr, "[shape] the game's %.4f made %.4f\n", was, *P(float, at)); }
+            else fprintf(stderr, "[shape] NOT changed: %s (the number there is %.4f)\n", may ? "it is not 16:9" : "only with SSBU_NET_RELAY=off and no room", was);
+        }
+    }
+#endif
     void mod_refresh_init(void);
     mod_refresh_init();   /* material lifetime hooks, before guest threads start */
     void elite_names_off(void);
@@ -3121,6 +3173,9 @@ int main(int argc, char **argv) {
         printf("[aspect] native: the fight camera and its framing told %.4g\n", display_aspect());
     }
     if (getenv("SSBU_DEBUG_CAM_TRACE")) frame_hook_add(FRAME_HOOK_END, 300, NULL, cam_trace, NULL);
+#endif
+#ifdef RT_IOS
+    { const char *e = getenv("SSBU_TEST_TALL"); if (e && !strcmp(e, "1")) frame_hook_add(FRAME_HOOK_END, 300, NULL, tall_test, NULL); }
 #endif
     /* Guest call depth becomes host call depth, so the guest runs on a thread with a large stack. */
     HANDLE t = CreateThread(NULL, 512ull << 20, guest_main, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);

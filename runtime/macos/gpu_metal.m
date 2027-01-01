@@ -4889,6 +4889,7 @@ static WINDOWS_BOOL CALLBACK init(PINIT_ONCE o, PVOID p, PVOID *c) {
                 unsigned fx, fy, fw, fh;
                 display_fit((unsigned)size.width, (unsigned)size.height, &fx, &fy, &fw, &fh);
                 scale = (float)fh / 1080.0f;
+                if (scale > (float)fw / 1920.0f) scale = (float)fw / 1920.0f;   /* (picture = stretch: not sharper than the shorter way needs) */
                 if (scale < 1) scale = 1;
                 if (scale > 4) scale = 4;
             }
