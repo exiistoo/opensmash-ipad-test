@@ -162,7 +162,7 @@ static int spread_draw(float more, const float *b, int portrait, float fit[TALL_
     float w = hi[0] - lo[0], h = hi[1] - lo[1], mid = (lo[1] + hi[1]) / 2;
     fit[5] = (lo[0] + hi[0]) / 2;
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
-    if (pages && lo[0] < -950 && hi[0] < -350 && w > 250 && h > 800) {   /* (a page's picture at the left: wider by as much as it is taller, out past the screen's side; its inner edge stays) */
+    if (pages && lo[0] < -950 && hi[0] < -350 && w > 250 && w < 700 && h > 800) {   /* (a page's picture at the left: wider by as much as it is taller, out past the screen's side; its inner edge stays) */
         fit[2] = more; fit[5] = hi[0];
         return TALL_LOWER_FREE;
     }
