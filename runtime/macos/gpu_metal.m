@@ -3702,10 +3702,17 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
         float up;
         int what = tall_draw(tall_more(), rt_w, rt_h, dk.depth_on, draw_reads_screen, vs->name, ps ? ps->name : NULL, bank, &up);
         i32 top = sc[1], bottom = sc[3];
-        if (what != TALL_LEAVE) tall_place(tall_more(), (float)rt_h * rt_sy, &vp.originY, &vp.height, &sc[1], &sc[3]);
+        if (what != TALL_LEAVE) {
+            const double was_y = vp.originY, was_h = vp.height;
+            tall_place(tall_more(), (float)rt_h * rt_sy, &vp.originY, &vp.height, &sc[1], &sc[3]);
+            if (fabs(was_y + was_h / 2 - (double)rt_h * rt_sy / 2) < 1) {   /* lower by the vertices, in the viewport as it was: a lower viewport cuts off what goes past its edge (the panels at the screen's edges) */
+                vp.originY = was_y; vp.height = was_h;
+                params.fix[1] /= tall_more();
+            }
+        }
         else up = 0;
         if (top <= 0 && bottom >= (i32)((float)rt_h * rt_sy)) { sc[1] = top; sc[3] = bottom; }   /* (only the game's own cut is kept: its panels go to the screen's edges) */
-        if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= params.fix[1] * up * (float)rt_h * rt_sy / 1080; }
+        if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= (params.fix[1] < 0 ? -1 : 1) * up * (float)rt_h * rt_sy / 1080; }
     }
     GBuf *ibuf = NULL;
     u32 ioff = 0;
