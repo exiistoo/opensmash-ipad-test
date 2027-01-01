@@ -1839,8 +1839,14 @@ void ExitProcess(UINT code) {
 }
 
 #ifdef __APPLE__   /* (the program's Mach-O header: where it is loaded) */
-HMODULE GetModuleHandleW(LPCWSTR name) { return name ? NULL : (HMODULE)&_mh_execute_header; }
-HMODULE GetModuleHandleA(LPCSTR name) { return name ? NULL : (HMODULE)&_mh_execute_header; }
+#ifdef IPADOS   /* (the runtime can be a library there: ios/play.m) */
+extern char __dso_handle;
+#define OWN_IMAGE &__dso_handle
+#else
+#define OWN_IMAGE &_mh_execute_header
+#endif
+HMODULE GetModuleHandleW(LPCWSTR name) { return name ? NULL : (HMODULE)OWN_IMAGE; }
+HMODULE GetModuleHandleA(LPCSTR name) { return name ? NULL : (HMODULE)OWN_IMAGE; }
 #else
 extern char __executable_start[];
 HMODULE GetModuleHandleW(LPCWSTR name) { return name ? NULL : (HMODULE)__executable_start; }

@@ -92,6 +92,45 @@ def say(text):
             print("::error::" + text[i:i + 4000].replace("%", "%25").replace("\n", "%0A"))
 
 
+FRAMEWORK_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>org.opensmash.ipadtest.runtime</string>
+<key>CFBundleName</key><string>OpenSmashRuntime</string>
+<key>CFBundleExecutable</key><string>OpenSmashRuntime</string>
+<key>CFBundlePackageType</key><string>FMWK</string>
+<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+<key>MinimumOSVersion</key><string>17.0</string>
+</dict></plist>
+"""
+
+
+def play_parts(objects, libs):
+    """The same runtime for the launcher's app, out/play: ssbu_runtime.dylib and the framework that the launcher links with (ios/play.m)."""
+    play = os.path.join(OUT, "play")
+    frame = os.path.join(play, "OpenSmashRuntime.framework")
+    os.makedirs(frame)
+    lib = os.path.join(play, "ssbu_runtime.dylib")
+    for cmd in ([CLANG, *TARGET, "-dynamiclib", *objects, *libs, "-F", SDL_IOS, *[a for f in FRAMEWORKS for a in ("-framework", f)], "-lc++",
+                 "-install_name", "@rpath/ssbu_runtime.dylib", "-Wl,-rpath,@executable_path/Frameworks", "-Wl,-no_deduplicate", "-o", lib],
+                [CLANG, *CFLAGS, "-O2", "-fobjc-arc", "-dynamiclib", "-I", os.path.join(RUNTIME, "ios", "include"), os.path.join(RUNTIME, "ios", "play.m"), "-framework", "Foundation",
+                 "-framework", "CoreFoundation", "-install_name", "@rpath/OpenSmashRuntime.framework/OpenSmashRuntime", "-o", os.path.join(frame, "OpenSmashRuntime")]):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            say(r.stderr)
+            raise SystemExit("the launcher's parts did not link")
+    with open(os.path.join(OUT, "play.syms"), "w") as f:
+        subprocess.run(["xcrun", "nm", "-n", "--defined-only", lib], stdout=f, check=True)
+    subprocess.run(["xcrun", "strip", "-x", lib], check=True)
+    with open(os.path.join(frame, "Info.plist"), "w") as f:
+        f.write(FRAMEWORK_PLIST)
+    for what in (lib, frame):
+        subprocess.run(["codesign", "-f", "-s", "-", what], check=True)
+    subprocess.run(["zip", "-qry", os.path.join(OUT, "play.zip"), "."], cwd=play, check=True)
+
+
 def main():
     t0 = time.time()
     shutil.rmtree(OUT, ignore_errors=True)
@@ -111,6 +150,7 @@ def main():
     if r.returncode:
         say(r.stderr)
         raise SystemExit("the link failed")
+    play_parts([o for _s, o, _c, _e in done], libs)
     with open(os.path.join(OUT, "ssbu.syms"), "w") as f:   # (names the addresses of a crash)
         subprocess.run(["xcrun", "nm", "-n", "--defined-only", exe], stdout=f, check=True)
     subprocess.run(["xcrun", "strip", "-S", exe], check=True)
