@@ -149,9 +149,16 @@ int lt_run(void) {
         check(ok, "the last page of the large area works (%#llx)", at);
     }
     if (marks) {
-        rt_wrote(HEAP_BASE + 0x123456, 4);
-        rt_wrote(ALIAS_BASE + ALIAS_SIZE - 8, 8);
-        check(*RT_MARK_OF(HEAP_BASE + 0x123456) == 1 && *RT_MARK_OF(ALIAS_BASE + ALIAS_SIZE - 8) == 1 && !*RT_MARK_OF(HEAP_BASE), "store marks are set where they should be");
+        /* (st64 marks too, and the heap was written every 16 KB from its start: the places here lie between those) */
+        u64 near = HEAP_BASE + 0x123456, far = ALIAS_BASE + ALIAS_SIZE - 0x2008, by_store = HEAP_BASE + 0x40002000, none = HEAP_BASE + 0x2000;
+        int clear = !*RT_MARK_OF(near) && !*RT_MARK_OF(far) && !*RT_MARK_OF(by_store) && !*RT_MARK_OF(none);
+        rt_wrote(near, 4);
+        rt_wrote(far, 8);
+        VirtualAlloc(G2V(HEAP_BASE + 0x40000000), 0x4000, MEM_COMMIT, PAGE_READWRITE);
+        st64(by_store, 1);
+        check(clear, "no store marks before the writes");
+        check(*RT_MARK_OF(near) == 1 && *RT_MARK_OF(far) == 1 && *RT_MARK_OF(by_store) == 1, "store marks are set by the runtime's writes (%d, %d) and the game's (%d)", *RT_MARK_OF(near), *RT_MARK_OF(far), *RT_MARK_OF(by_store));
+        check(!*RT_MARK_OF(none), "and nowhere else");
     }
     /* decommitted memory reads as zeros when it comes back */
     VirtualFree((void *)G2V(HEAP_BASE), heap, MEM_DECOMMIT);
