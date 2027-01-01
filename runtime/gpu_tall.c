@@ -139,7 +139,26 @@ static int end_of_plate(float l, float r, float mid, float h) {
 static int off_origin(float at, float size) {   /* (a panel lies round its place, or from it; a piece of a framed one does not) */
     return fabsf(at) > 0.6f && fabsf(fabsf(at) - size / 2) > 0.6f && fabsf(fabsf(at) - size) > 0.6f;
 }
-static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
+/* The chosen fighter's picture on the fighter select (ps_568666b7bc8b5e3c, cut to the panel's shape by the stencil) and its shadow, drawn
+ * before it in the same box: as tall as the panel makes them, and wider by as much. The boxes are the last frames' pictures'. */
+static float pictures[16][6];
+static unsigned picture_n;
+static int picture(const char *ps, const float *b) {
+    const float at[6] = {b[19], b[23], b[132], b[133], b[134], b[135]};
+    for (int i = 0; i < 16; i++) {
+        int same = pictures[i][2] > 0;
+        for (int k = 0; k < 6 && same; k++) same = fabsf(pictures[i][k] - at[k]) < 1;
+        if (same) return 1;
+    }
+    if (!ps || strncmp(ps, "ps_568666b7bc8b5e3c", 19) || b[10] < -0.5f || !(b[132] > 0)) return 0;
+    static int on = -1, said;
+    if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
+    if (on && said < 40) { said++; fprintf(stderr, "[spread-picture] at %.0f %.0f box %.0f %.0f %.0f %.0f\n", at[0], at[1], at[2], at[3], at[4], at[5]); }
+    memcpy(pictures[picture_n++ % 16], at, sizeof at);
+    return 1;
+}
+static int titled;   /* (the start screen is drawn: its wide bars, lately) */
+static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
     int pages = b[10] < -0.5f;   /* (the main menu's pages: through a view of 45 degrees, 1303.7 away, where a unit is a pixel) */
     if (fabsf(b[7]) > 1e-6f || b[5] < 0) {   /* (text: its own place is in the first matrix, its own y goes down) */
@@ -170,8 +189,15 @@ static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
         fit[1] = 1 / more; fit[0] = 96 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
-    if (!pages && fabsf(h - 376) < 1 && w > 150 && w < 620 && fabsf(m[1]) < 1e-3f) {   /* (the chosen fighter's picture, painted aside and pasted on the panel: as a tile) */
-        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
+    if (!pages && picture(ps, b)) {
+        fit[2] = more;
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && hi[1] > 539 && lo[0] < -959 && hi[0] < -800 && h > 90 && h < 125) return plate(lo[0], hi[0], mid, h);   /* (the back button's plate, in the corner) */
+    if (titled > 0) titled--;
+    if (!pages && s[0] == 2040 && s[1] >= 50 && s[1] <= 200) titled = 600;
+    else if (!pages && titled > 0 && w < 1400 && fabsf(mid) < 260 && fabsf(fit[5]) < 700) {   /* (the start screen's logo: all its pieces round one middle) */
+        fit[1] = 1 / more; fit[0] = 30 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
     if (!pages && w > 1380 && h > 300 && h < 500 && fabsf(mid - 236) < 12) {   /* (READY TO FIGHT!: all its pieces round one middle) */
@@ -184,8 +210,8 @@ static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
         return TALL_LOWER_FREE;
     }
     int round_ = w > 0.74f * h && w < 1.35f * h;
-    if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: a little larger, its tiles leave a taller hole) */
-        fit[2] = sqrtf(more); fit[1] = fit[2] / more;
+    if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: larger, a circle over all of its tiles' taller hole and the line round it; what lies behind it a little larger) */
+        fit[2] = s[0] > 530 ? sqrtf(more) : more * 1.035f; fit[1] = fit[2] / more;
     } else if (!pages && w > 2.6f * h && h > 24) return plate(lo[0], hi[0], mid, h);   /* (a bar) */
     else if (h > 24 && end_of_plate(lo[0], hi[0], mid, h)) return TALL_LEAVE;
     else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && (h <= 260 || (round_ && h <= 330))) fit[1] = 1 / more;
@@ -233,7 +259,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (bank && bank[10] < -0.5f && fabsf(bank[5] - 2.41421f) < 1e-3f && bank[132] == 1920 && bank[133] == 1080 && fabsf(bank[27] + 1303.675f) < 0.1f && fabsf(bank[16] - 1) < 1e-3f) pages_drawn++;
     if (spread && bank && bank[10] < -0.5f) {
         up[1] = 1;
-        int what = spread_draw(more, bank, up);
+        int what = spread_draw(more, ps, bank, up);
         return spread_said(vs, ps, bank, what, *up, "page");
     }
     if (results_on && !spread && bank && results_low(bank)) {
@@ -242,13 +268,24 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     }
     if (spread && bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && bank[5] < 0 && bank[5] > -8 / 1080.0f && bank[0] > 0 && bank[0] < 8 / 1920.0f && fabsf(bank[1]) < 1e-5f) {   /* (text a little larger or smaller than its own size: words with an outline) */
         up[1] = 1;
-        int what = spread_draw(more, bank, up);
+        int what = spread_draw(more, ps, bank, up);
         return spread_said(vs, ps, bank, what, *up, "own-text");
     }
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
-    if (spread) { up[1] = 1; int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
+    if (spread) { up[1] = 1; int what = spread_draw(more, ps, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
+    /* Loading: each fighter's shadow picture is half the screen wide and just as tall as it: over its half of the screen, as a tile */
+    {
+        const float *m = bank + 16, *s = bank + 132, w = s[0] * m[0], h = s[1] * m[5], mid = m[7] + (s[3] - s[1] / 2) * m[5], at = m[3] + (s[2] + s[0] / 2) * m[0];
+        static int on = -1, said;
+        if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
+        if (on && said < 300 && w > 400 && h > 700) { said++; fprintf(stderr, "[full-big] %.12s %.12s box %.0f %.0f middle %.0f %.0f turned %.3f\n", vs ? vs : "-", ps ? ps : "-", w, h, at, mid, m[1]); }
+        if (!results_on && fabsf(m[1]) < 1e-3f && w > 470 && w < 1000 && h > 1075 && h < 1110 && fabsf(mid) < 8) {
+            up[1] = 1; up[2] = more; up[3] = at - w / 2; up[4] = at + w / 2; up[5] = at;
+            return TALL_LOWER_FREE;
+        }
+    }
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
      * same place: four draws in all */
     static int bubble_left;
