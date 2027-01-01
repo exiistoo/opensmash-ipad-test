@@ -94,8 +94,26 @@ The address and key of the account service are **not** in the public copy (`acco
 - **Compiled for iOS:** yes, on GitHub's Mac, branch `ipad-launcher`. Releases are named `launcher-N`, about 30 MB, unsigned.
 - **Do not use launcher-7** (Skia missing) **or launcher-8** (no scene declaration, so perhaps no window). Use launcher-9 or later.
 - **Run on the laptop only** (`preview.sh`, drawn at 1210x834 points): Play, private room, mods, news, profile and all settings pages; settings written to the right files; the complete save applied to a copy of an iPad save, with its backup; Play and Host hand over the right variables.
-- **launcher-9** (commit 25ff6d8): built, contents checked, not run yet.
-- **On the iPad** (run by the game's session): launcher-7 started .NET with the game's addresses held, then stopped on the missing Skia. Still open: the launcher's page, touch, the memory left for the game, sign-in, and the hand-over to SDL's window.
+- **On the iPad** (run by the game's session): launcher-12 opens, every page works by touch, and Vanilla > Play starts Smash at 60 FPS. Tapping "Sign in" ended it: interpreted code has no ready call for a pair of two references. The next build compiles everything ahead and uses an object there.
+- **Not run on the iPad yet:** sign-in after that fix, a controller in the menus, the update notice, mods, Host and Join.
+
+### Controllers in the menus
+
+`OpenSmash.iPad/Pads.cs` reads Apple's GameController; the launcher's own pad code does the rest. Checked on the laptop with a made-up DualSense (`preview.sh pad:dpdown,south`): signs, moving, choosing, turning pages, the Controls page. Compare the name and type with the game's log line `[input] player N: ...` on a real one.
+
+### Update notice
+
+Said once for each new stable release, at the start. It does not install: the app is made and signed on a computer. The last one told is in `config/ipad_release_told.txt`.
+
+### Mods
+
+File mods only (skins, stages, effects), no code plugins. They are baked on a computer and are all on with Modded, all off with Vanilla.
+
+1. On the computer: bake with `mods.py apply` in a private copy, then `ipad_mods.py` packs the result without its gaps and compares every byte.
+2. Copy `on-device/mods/dump` into the app's `Documents/dump`: `modules/romfs_mods.bin`, `.layers`, `.cfg`, and `mods/ipad_mods.json`, `mods/applied.json`. Do not replace `modules/romfs.cfg`.
+3. At Play the launcher makes `romfs.cfg` the one or the other (the game's own is kept as `romfs_vanilla.cfg`) and writes `dump/skyline/mods.txt`. With mods in it, the game turns ARCropolis' code fixes on. `SSBU_CODE_PATCHES=0` turns them off for a test.
+
+A `romfs_mods.bin` of the wrong length counts as no mods. Online, a game with mods only meets one with the same mods; the iPad's fingerprint of them is made from `mods/<name>`, which is not copied, so Modded rooms with a computer will not match yet.
 
 Two traps found in the finished app, for later updates:
 - SkiaSharp's newest iOS part wants the iOS 26.2 SDK. With 26.0, NuGet silently takes the one for computers, without the native library. The project names the iOS 18 part, and the build stops if the library is missing.

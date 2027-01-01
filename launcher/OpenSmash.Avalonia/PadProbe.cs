@@ -44,9 +44,12 @@ namespace OpenSmash.Launcher
     // build-linux/lib (the program's rpath $ORIGIN/lib, tools/linux/build_linux.py), else the system's.
     internal static class PadSources
     {
+        /// <summary>an iPad's controllers, from the app</summary>
+        internal static Func<IPadSource>? OnIPad;
+
         public static IPadSource ForProject(string repo)
         {
-            if (IPad.On) return new NoPads();   // (not read by the launcher yet: the game starts its own SDL in this process)
+            if (IPad.On) return OnIPad?.Invoke() ?? new NoPads();   // (from the app, OpenSmash.iPad/Pads.cs. The game starts its own SDL in this process)
             // (before a folder is chosen there is no project: what is beside the launcher itself, on Linux else the system's)
             string game = OpenSmash.Core.Project.IsProject(repo) ? OpenSmash.Core.Project.GameDirectory(repo) : repo;
             if (OperatingSystem.IsWindows()) return new SdlPadSource(OwnCopy(Path.Combine(game, "SDL3.dll")), repo);

@@ -17,6 +17,7 @@ namespace OpenSmash
         /// <summary>the game's own code, made on the player's computer and put in the app there</summary>
         public static string GameLibrary => Path.Combine(AppContext.BaseDirectory, "Frameworks", "ssbu_game.dylib");
 
+        public const string ModsTogether = "On the iPad they are all on with Modded and all off with Vanilla. To change which ones there are, make them ready on your computer and copy them here again.";
         public const string NotHere = "This part needs a computer. Do it in OpenSmash there, then copy the files to the iPad.";
 
         /// <summary>opens a page or a folder: the app's (OpenSmash.iPad)</summary>

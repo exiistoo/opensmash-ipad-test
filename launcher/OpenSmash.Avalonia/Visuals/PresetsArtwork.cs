@@ -204,6 +204,7 @@ public sealed partial class ClassicSurface
             return true;
         }
         if (ModsHeld && (id.StartsWith("modtoggle:") || id.StartsWith("modrow:") || id.StartsWith("modpick:"))) { Refuse(Avalonia.Input.Key.Right); return true; }   // (PresetNote says why)
+        if (id == "act:presets" && IPad.On) { Alert("Your mods go together", IPad.ModsTogether); return true; }
         if (id == "act:presets") { Navigate("presets"); return true; }
         if (!id.StartsWith("ps:")) return false;
         var p = _presets.Find(_presetEdit);

@@ -28,6 +28,8 @@ public sealed partial class MainWindow
             var ticket = pass.IsCompletedSuccessfully ? pass.Result : AccountPassLater(p.Root);
             string lines = Lines(Online(p, WithPrivatePlay(ticket)));
             Updater.Log(p.Root, await Task.Run(() => CompleteSave.Apply(p.Root)) is { Length: > 0 } said ? said : "complete save: nothing to do");
+            bool modded = Surface.LaunchMode != "vanilla";
+            if (!GameData(p, modded)) { Surface.Alert("The game didn't start", "The game's data could not be switched. The app's folder has its log files."); return; }
             if (IPad.PlayGame is not { } play) { Surface.Alert("The game didn't start", "This copy of the app has no game in it."); return; }
             await Task.Delay(300);   // (the starting screen is seen)
             Surface.GivePads(); PresenceStop(); _serviceTimer?.Stop(); _healTimer?.Stop();
@@ -41,6 +43,60 @@ public sealed partial class MainWindow
             Surface.Alert("The game didn't start", UiLocale.Format("It stopped with code {0}. The app's folder has its log files.", code));
         }
         finally { _playPreflight = false; Surface.StartingGame = false; if (!handed) Surface.StartCanStop = true; Surface.InvalidateVisual(); }
+    }
+
+    // The mods (ipad_mods.py makes their files on a computer): dump/modules/romfs_mods.cfg, .layers and .bin, and their list in
+    // dump/mods/ipad_mods.json. The game reads whichever map romfs.cfg is; the game's own one is kept beside it.
+    static string? ModsReady(OpenSmash.Core.Project p)
+    {
+        try
+        {
+            string json = File.ReadAllText(p.PathIn("dump", "mods", "ipad_mods.json")); using var list = System.Text.Json.JsonDocument.Parse(json);
+            // (a copy that was cut short would stop the game: as if there were none)
+            return File.Exists(p.PathIn("dump", "modules", "romfs_mods.cfg")) && File.Exists(p.PathIn("dump", "modules", "romfs_mods.layers"))
+                && new FileInfo(p.PathIn("dump", "modules", "romfs_mods.bin")) is { Exists: true } bin && bin.Length == list.RootElement.GetProperty("bytes").GetInt64() ? json : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return null; }
+    }
+    string ModsOnIPad() => _project is { } p && ModsReady(p) is { } json ? json : "{}";
+
+    /// <summary>the game's data with the mods or without: what tools/mods.py apply and vanilla do. False: it could not be written</summary>
+    internal static bool GameData(OpenSmash.Core.Project p, bool modded)
+    {
+        string cfg = p.PathIn("dump", "modules", "romfs.cfg"), own = p.PathIn("dump", "modules", "romfs_vanilla.cfg"), listed = p.PathIn("dump", "skyline", "mods.txt");
+        void Write(string to, string text) { Directory.CreateDirectory(Path.GetDirectoryName(to)!); File.WriteAllText(to + ".new", text); File.Move(to + ".new", to, true); }
+        try
+        {
+            string now = File.ReadAllText(cfg); bool has = now.Contains("romfs_mods.layers");
+            if (!has && (!File.Exists(own) || File.ReadAllText(own) != now)) Write(own, now);
+            string? json = modded ? ModsReady(p) : null; string names = "";
+            if (json != null) { using var list = System.Text.Json.JsonDocument.Parse(json); names = string.Concat(list.RootElement.GetProperty("mods").EnumerateArray().Select(m => m.GetProperty("name").GetString() + "\n")); }
+            string want = File.ReadAllText(json != null ? p.PathIn("dump", "modules", "romfs_mods.cfg") : own);
+            if (want != now) Write(cfg, want);
+            // (the game counts the mods in it: with some, ARCropolis' fixes for added costumes are on)
+            if (names != "" || File.Exists(listed)) Write(listed, names);
+            Updater.Log(p.Root, json != null ? "the game's data: with the mods" : modded ? "the game's data: no mods here" : "the game's data: its own");
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or KeyNotFoundException or InvalidOperationException) { Updater.Log(p.Root, "the game's data: " + e.Message); return false; }
+    }
+
+    /// <summary>a newer OpenSmash is out: said once for each. It cannot be fetched here, the app for the iPad is made on a computer</summary>
+    async Task NewReleaseIPad()
+    {
+        try
+        {
+            if (_project is not { } p) return;
+            using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var release = await Releases.LatestAsync("stable", patience.Token);
+            if (_closed || release?.Version is not { } newest || newest.CompareTo(Updater.Current) <= 0) return;
+            string told = Path.Combine(p.Root, "config", "ipad_release_told.txt"), version = newest.ToString();
+            if (File.Exists(told) && File.ReadAllText(told).Trim() == version) return;
+            Surface.TellAfter(UiLocale.Format("OpenSmash {0} is out", version), UiLocale.Format("This app is {0}. Online play needs the same version as the other players. The new app for the iPad has to be made and installed from your computer.", Updater.Current));
+            Directory.CreateDirectory(Path.GetDirectoryName(told)!); File.WriteAllText(told, version + "\n");
+        }
+        // (no connection, or an answer that is none: asked again at the next start)
+        catch (Exception e) { if (_project != null) Updater.Log(_project.Root, "new release: " + e.GetType().Name + " " + e.Message); }
     }
 
     /// <summary>what tools/mac/launch.sh go_online says to the game: the lobby and its code, the name, and whether players may meet directly</summary>

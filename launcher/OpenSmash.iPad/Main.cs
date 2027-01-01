@@ -19,6 +19,7 @@ static class Start
         WriteErrors();
         IPad.PlayGame = opensmash_play_game;
         IPad.Open = Open;
+        OpenSmash.Launcher.PadSources.OnIPad = () => new SystemPads();
         IPad.CloseOpened = () => { opened?.DismissViewController(true, null); opened = null; };
         try { UIApplication.Main(args, null, typeof(AppDelegate)); }
         catch (Exception e) { Note("main", e.ToString()); throw; }
