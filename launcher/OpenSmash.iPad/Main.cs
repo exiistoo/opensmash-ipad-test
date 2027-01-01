@@ -19,6 +19,7 @@ static class Start
         WriteErrors();
         IPad.PlayGame = opensmash_play_game;
         IPad.Open = Open;
+        IPad.CloseOpened = () => { opened?.DismissViewController(true, null); opened = null; };
         try { UIApplication.Main(args, null, typeof(AppDelegate)); }
         catch (Exception e) { Note("main", e.ToString()); throw; }
     }
@@ -35,7 +36,7 @@ static class Start
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Note("ended by", e.ExceptionObject?.ToString());
         // (an error that leaves .NET for Apple's code, as out of a start that UIKit called)
         ObjCRuntime.Runtime.MarshalManagedException += (_, e) => Note("left .NET", e.Exception.ToString());
-        AppDomain.CurrentDomain.FirstChanceException += (_, e) => { if (!writing && met < 60 && Interlocked.Increment(ref met) <= 60) Note("met", e.Exception.GetType() + ": " + e.Exception.Message + "\n" + e.Exception.StackTrace); };
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) => { if (!writing && met < 60 && !e.Exception.Message.Contains("resolv.conf") && Interlocked.Increment(ref met) <= 60) Note("met", e.Exception.GetType() + ": " + e.Exception.Message + "\n" + e.Exception.StackTrace); };
     }
     static void Note(string how, string? what)
     {
@@ -47,12 +48,18 @@ static class Start
     }
 
     // A page opens over the launcher, not in Safari: an app that is left stands still, and could not hear the answer of a sign-in.
+    static SFSafariViewController? opened;
     static void Open(string what)
     {
         if (what.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && NSUrl.FromString(what) is { } page)
         {
-            var window = UIApplication.SharedApplication.ConnectedScenes.OfType<UIWindowScene>().SelectMany(s => s.Windows).FirstOrDefault(w => w.IsKeyWindow);
-            if (window?.RootViewController is { } top) { top.PresentViewController(new SFSafariViewController(page), true, null); return; }
+            var window = UIApplication.SharedApplication.ConnectedScenes.OfType<UIWindowScene>().SelectMany(s => s.Windows).OrderByDescending(w => w.IsKeyWindow).FirstOrDefault(w => w.RootViewController != null);
+            if (window?.RootViewController is { } top)
+            {
+                void Show() => top.PresentViewController(opened = new SFSafariViewController(page), true, null);
+                if (top.PresentedViewController is { } before) { before.DismissViewController(false, Show); return; }   // (an earlier page: only one at a time can be shown)
+                Show(); return;
+            }
         }
         // (a folder of the app's: in Files)
         var url = Path.IsPathRooted(what) ? NSUrl.FromString("shareddocuments://" + Uri.EscapeDataString(what).Replace("%2F", "/")) : NSUrl.FromString(what);

@@ -22,6 +22,9 @@ namespace OpenSmash
         /// <summary>opens a page or a folder: the app's (OpenSmash.iPad)</summary>
         public static Action<string> Open = _ => { };
 
+        /// <summary>takes the page that Open showed over the launcher away again, if it is still there: the app's. From the window's thread</summary>
+        public static Action CloseOpened = () => { };
+
         /// <summary>starts the game in this process: the app's. The Documents folder and NAME=VALUE lines. 0: it starts once the launcher is back in its run loop, and the app ends with it</summary>
         public static Func<string, string, int> PlayGame;
     }

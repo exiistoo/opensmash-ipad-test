@@ -170,7 +170,7 @@ public sealed partial class MainWindow
                 {
                     c.Error = SignInSays(e); Updater.Log(root, "sign-in: " + e);
                 }
-                finally { c.Busy = false; _discordCancel?.Dispose(); _discordCancel = null; }
+                finally { c.Busy = false; _discordCancel?.Dispose(); _discordCancel = null; IPad.CloseOpened(); }   // (iPad: its page lies over the launcher)
                 if (!c.SignedIn && _account.SignedIn) c.Me = _account.Me;   // (the session kept from last time was taken up meanwhile)
                 Surface.InvalidateVisual();
                 await AccountLoadGsp(root);
