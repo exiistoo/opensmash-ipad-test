@@ -309,7 +309,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     int menu = menus && !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     in_menu = menu;
     tags_on = full && inside;
-    edges_on = (full && inside) || (menu && menus == 2);
+    edges_on = full || (menu && menus == 2);
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
 
