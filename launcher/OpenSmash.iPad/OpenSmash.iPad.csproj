@@ -17,6 +17,7 @@
     <UseInterpreter>true</UseInterpreter>
     <!-- (the launcher's own two may not be interpreted: some of their calls into compiled code then end the app, as "Sign in" did) -->
     <MtouchInterpreter>-all</MtouchInterpreter>
+    <MtouchUseLlvm>false</MtouchUseLlvm>   <!-- (still all compiled ahead; LLVM, on by default in Release, takes most of the build's 20 to 30 minutes) -->
     <!-- (.NET's own web client, as on a computer: Apple's refuses the launcher's settings with an exception) -->
     <UseNativeHttpHandler>false</UseNativeHttpHandler>
     <!-- (signed by the player's own sideloader) -->
