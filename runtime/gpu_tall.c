@@ -229,6 +229,12 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[1] = 1 / more; fit[0] = 236 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
+    if (pages && ((s[0] == s[1] && ((s[0] == 452 || s[0] == 544 || s[0] == 500) ? s[2] == -s[0] / 2 : s[0] == 250 && s[2] == -250)) || (s[0] == 300 && s[1] == 40 && s[2] == -300) || (s[0] == 0 && fabsf(fabsf(m[0]) - 1.034f) < .008f))) {
+        /* (the round picture in the middle, its two rings, the arrow and the chosen tile's part round it: one size larger, all round one place, so that they stay a circle and as far from each other as they are made;
+         * the tiles' hole is taller here, and at 1.16 the whole still ends before the word Smash) */
+        fit[2] = 1.16f; fit[1] = fit[2] / more; fit[5] = m[3] * unit; fit[0] = m[7] * unit * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
     if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return plate(lo[0], hi[0], mid, h);
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
