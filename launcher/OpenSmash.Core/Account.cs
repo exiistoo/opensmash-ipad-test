@@ -196,7 +196,7 @@ namespace OpenSmash.Core
                 timeout.CancelAfter(TimeSpan.FromMinutes(10));
                 // (a browser opens connections ahead that say nothing: they are read side by side, or the first one held up the
                 // answer, and the window with it, and then ended the sign-in)
-                var open = new List<Task<(TcpClient From, string Line)>>();
+                var open = new List<Task<Heard>>();
                 var next = listener.AcceptTcpClientAsync(timeout.Token).AsTask();
                 try
                 {
@@ -210,7 +210,7 @@ namespace OpenSmash.Core
                             continue;
                         }
                         var said = open.First(t => t.IsCompleted); open.Remove(said);
-                        var (c, line) = await said;
+                        var heard = await said; TcpClient c = heard.From; string line = heard.Line;
                         using (c)
                         {
                             if (line == "") continue;
@@ -251,7 +251,8 @@ namespace OpenSmash.Core
         public const string Failed = "The sign-in did not work: ";
 
         /// <summary>the first line a connection sends; "" when it ends, or nothing more is waited for, without one. Never throws</summary>
-        static async Task<(TcpClient, string)> FirstLine(TcpClient c, CancellationToken cancel)
+        sealed class Heard { public TcpClient From; public string Line; }   // (an object, not a tuple: the iPad)
+        static async Task<Heard> FirstLine(TcpClient c, CancellationToken cancel)
         {
             var line = new StringBuilder(); var buf = new byte[2048];
             try
@@ -261,11 +262,11 @@ namespace OpenSmash.Core
                 {
                     line.Append(Encoding.ASCII.GetString(buf, 0, n));
                     string so = line.ToString(); int end = so.IndexOf('\n');
-                    if (end >= 0) return (c, so.Substring(0, end).TrimEnd('\r'));
+                    if (end >= 0) return new Heard { From = c, Line = so.Substring(0, end).TrimEnd('\r') };
                 }
             }
             catch (Exception e) when (e is IOException || e is OperationCanceledException || e is SocketException || e is ObjectDisposedException || e is InvalidOperationException) { }
-            return (c, "");
+            return new Heard { From = c, Line = "" };
         }
 
         /// <summary>what came back to the loopback address: "GET /callback/&lt;state&gt;?code=.. HTTP/1.1" (Supabase's PKCE) or

@@ -15,8 +15,8 @@
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <!-- (compiled ahead of time; the interpreter, which makes no code, takes only what the compiler could not foresee) -->
     <UseInterpreter>true</UseInterpreter>
-    <!-- (while it is being tested the launcher's own two are interpreted, so that others can be put in their place without a Mac. For the finished app: -all alone) -->
-    <MtouchInterpreter>-all,OpenSmash.Avalonia,OpenSmash.Core</MtouchInterpreter>
+    <!-- (the launcher's own two may not be interpreted: some of their calls into compiled code then end the app, as "Sign in" did) -->
+    <MtouchInterpreter>-all</MtouchInterpreter>
     <!-- (.NET's own web client, as on a computer: Apple's refuses the launcher's settings with an exception) -->
     <UseNativeHttpHandler>false</UseNativeHttpHandler>
     <!-- (signed by the player's own sideloader) -->
