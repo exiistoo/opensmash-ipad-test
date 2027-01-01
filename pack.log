@@ -1,0 +1,115 @@
+.
+./aot-instances.aotdata.arm64
+./archived-expanded-entitlements.xcent
+./Avalonia.aotdata.arm64
+./Avalonia.Base.aotdata.arm64
+./Avalonia.Base.dll
+./Avalonia.Controls.aotdata.arm64
+./Avalonia.Controls.dll
+./Avalonia.Controls.WebView.aotdata.arm64
+./Avalonia.Controls.WebView.dll
+./Avalonia.DesignerSupport.aotdata.arm64
+./Avalonia.DesignerSupport.dll
+./Avalonia.Dialogs.aotdata.arm64
+./Avalonia.Dialogs.dll
+./Avalonia.dll
+./Avalonia.HarfBuzz.aotdata.arm64
+./Avalonia.HarfBuzz.dll
+./Avalonia.iOS.aotdata.arm64
+./Avalonia.iOS.dll
+./Avalonia.Markup.aotdata.arm64
+./Avalonia.Markup.dll
+./Avalonia.Markup.Xaml.aotdata.arm64
+./Avalonia.Markup.Xaml.dll
+./Avalonia.Metal.aotdata.arm64
+./Avalonia.Metal.dll
+./Avalonia.OpenGL.aotdata.arm64
+./Avalonia.OpenGL.dll
+./Avalonia.Remote.Protocol.aotdata.arm64
+./Avalonia.Remote.Protocol.dll
+./Avalonia.Skia.aotdata.arm64
+./Avalonia.Skia.dll
+./Avalonia.Themes.Fluent.aotdata.arm64
+./Avalonia.Themes.Fluent.dll
+./Avalonia.Vulkan.aotdata.arm64
+./Avalonia.Vulkan.dll
+./Frameworks
+./Frameworks/libHarfBuzzSharp.framework
+./Frameworks/libSkiaSharp.framework
+./Frameworks/OpenSmashRuntime.framework
+./HarfBuzzSharp.aotdata.arm64
+./HarfBuzzSharp.dll
+./Info.plist
+./Microsoft.iOS.aotdata.arm64
+./Microsoft.iOS.dll
+./Microsoft.Win32.Primitives.aotdata.arm64
+./Microsoft.Win32.Primitives.dll
+./Microsoft.Win32.Registry.aotdata.arm64
+./Microsoft.Win32.Registry.dll
+./OpenSmash.Avalonia.aotdata.arm64
+./OpenSmash.Avalonia.dll
+./OpenSmash.Core.aotdata.arm64
+./OpenSmash.Core.dll
+./PkgInfo
+./runtimeconfig.bin
+./SkiaSharp.aotdata.arm64
+./SkiaSharp.dll
+./SmashTest
+./SmashTest.aotdata.arm64
+./SmashTest.dll
+./System.aotdata.arm64
+./System.Collections.aotdata.arm64
+./System.Collections.Concurrent.aotdata.arm64
+./System.Collections.Concurrent.dll
+./System.Collections.dll
+./System.Collections.Immutable.aotdata.arm64
+./System.Collections.Immutable.dll
+./System.Collections.NonGeneric.aotdata.arm64
+./System.Collections.NonGeneric.dll
+./System.Collections.Specialized.aotdata.arm64
+./System.Collections.Specialized.dll
+./System.ComponentModel.aotdata.arm64
+./System.ComponentModel.dll
+./System.ComponentModel.Primitives.aotdata.arm64
+./System.ComponentModel.Primitives.dll
+./System.ComponentModel.TypeConverter.aotdata.arm64
+./System.ComponentModel.TypeConverter.dll
+./System.Console.aotdata.arm64
+./System.Console.dll
+./System.Diagnostics.DiagnosticSource.aotdata.arm64
+./System.Diagnostics.DiagnosticSource.dll
+SmashTest:
+	@rpath/libHarfBuzzSharp.framework/libHarfBuzzSharp (compatibility version 1.0.0, current version 1.0.0)
+	@rpath/libSkiaSharp.framework/libSkiaSharp (compatibility version 1.0.0, current version 1.0.0)
+	@rpath/OpenSmashRuntime.framework/OpenSmashRuntime (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox (compatibility version 1.0.0, current version 1000.0.0)
+	/System/Library/Frameworks/CloudKit.framework/CloudKit (compatibility version 1.0.0, current version 2300.147.3)
+	/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (compatibility version 150.0.0, current version 4040.1.0)
+	/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics (compatibility version 64.0.0, current version 1957.0.0)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 4040.1.0)
+	/System/Library/Frameworks/Intents.framework/Intents (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/IOSurface.framework/IOSurface (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/Metal.framework/Metal (compatibility version 1.0.0, current version 370.63.0)
+	/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices (compatibility version 1.0.0, current version 1226.0.0)
+	/System/Library/Frameworks/OpenGLES.framework/OpenGLES (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/QuartzCore.framework/QuartzCore (compatibility version 1.2.0, current version 1193.18.21)
+	/System/Library/Frameworks/SafariServices.framework/SafariServices (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/Security.framework/Security (compatibility version 1.0.0, current version 61901.0.87)
+	/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration (compatibility version 1.0.0, current version 1385.0.7)
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 9088.1.113)
+	/System/Library/Frameworks/UniformTypeIdentifiers.framework/UniformTypeIdentifiers (compatibility version 1.0.0, current version 709.0.0)
+	/System/Library/Frameworks/WebKit.framework/WebKit (compatibility version 1.0.0, current version 622.1.22)
+	/System/Library/Frameworks/GSS.framework/GSS (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/CFNetwork.framework/CFNetwork (compatibility version 1.0.0, current version 3860.100.1)
+	/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)
+	/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)
+	/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/libicucore.A.dylib (compatibility version 1.0.0, current version 76.1.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.63.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+.: code object is not signed at all
+Frameworks/libHarfBuzzSharp.framework: replacing existing signature
+Frameworks/libSkiaSharp.framework: replacing existing signature
+ 86M	Payload
+-rw-r--r--  1 runner  staff  32210987 Jan  1 08:50 SmashTest-launcher.ipa
