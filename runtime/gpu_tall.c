@@ -128,22 +128,39 @@ static int over_screen(const float *b) {
 /* A menu made for the taller screen: everything stays at its place on the stretched page (so a cursor still meets what it points at), plates and
  * backgrounds grow with it, and text, icons and pictures keep their own shape round their own middle. *up: as a bubble's. */
 static volatile int spread;
-static int spread_draw(float more, const float *b, float *up) {
+static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
-    if (fabsf(b[7]) > 1e-6f || (b[10] < 0 && fabsf(b[11]) > 1e-4f && fabsf(b[11] / b[10]) > 0.5f)) {   /* (text: its own place is in the first matrix) */
-        *up = b[7] * 540 * (1 - 1 / more);   /* (a text's own y goes down, its place on the screen up) */
+    int pages = b[10] < -0.5f;   /* (the main menu's pages: through a view of 45 degrees, 1303.7 away, where a unit is a pixel) */
+    if (fabsf(b[7]) > 1e-6f || b[5] < 0) {   /* (text: its own place is in the first matrix, its own y goes down) */
+        float w = pages ? b[11] : 1;
+        if (!(w > 1e-3f)) return TALL_LEAVE;
+        fit[1] = 1 / more; fit[0] = b[7] / w * 540 * (1 - fit[1]);
         return TALL_LOWER_FREE;
+    }
+    float unit = 1;
+    if (pages) {
+        if (!(b[27] < -1) || fabsf(b[5] - 2.41421f) > 0.2f) return TALL_LEAVE;
+        unit = b[5] * 540 / -b[27];
     }
     float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
     for (int k = 0; k < 4; k++) {
         float x = (float)(k & 1) * s[0] + s[2], y = s[3] - (float)(k >> 1) * s[1];
-        float p[2] = {m[0] * x + m[1] * y + m[3], m[4] * x + m[5] * y + m[7]};
+        float p[2] = {(m[0] * x + m[1] * y + m[3]) * unit, (m[4] * x + m[5] * y + m[7]) * unit};
         for (int i = 0; i < 2; i++) { lo[i] = fminf(lo[i], p[i]); hi[i] = fmaxf(hi[i], p[i]); }
     }
-    float w = hi[0] - lo[0], h = hi[1] - lo[1];
+    float w = hi[0] - lo[0], h = hi[1] - lo[1], mid = (lo[1] + hi[1]) / 2;
+    fit[5] = (lo[0] + hi[0]) / 2;
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
-    if (w > 330 || h > 260) return TALL_LEAVE;
-    *up = (lo[1] + hi[1]) / 2 * (1 - 1 / more);
+    if (!pages && w > 118 && w < 175 && h > 66 && h < 100 && fabsf(m[1]) < 1e-3f) {   /* (a fighter's tile: as tall as the page makes it, wider by as much, its sides cut) */
+        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
+        return TALL_LOWER_FREE;
+    }
+    int round_ = w > 0.74f * h && w < 1.35f * h;
+    if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: a little larger, its tiles leave a taller hole) */
+        fit[2] = sqrtf(more); fit[1] = fit[2] / more;
+    } else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && h <= 260) fit[1] = 1 / more;
+    else return TALL_LEAVE;
+    fit[0] = mid * (1 - fit[1]);
     return TALL_LOWER_FREE;
 }
 
@@ -153,6 +170,7 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     static u32 seen[4096];
     if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
     if (!on || lines >= 1500) return what;
+    if (b && b[132] == 246 && b[133] == 421) return what;   /* (confetti) */
     u32 key = 2166136261u;
     for (const char *q = vs ? vs : ""; *q; q++) key = (key ^ (u8)*q) * 16777619u;
     if (b) {
@@ -168,15 +186,20 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     return what;
 }
 
-int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float *up) {
-    *up = 0;
+int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[TALL_FIT]) {
+    up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = 0;
     if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
     /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
+    if (spread && bank && bank[10] < -0.5f) {
+        up[1] = 1;
+        int what = spread_draw(more, bank, up);
+        return spread_said(vs, ps, bank, what, *up, "page");
+    }
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
-    if (spread) { int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
+    if (spread) { up[1] = 1; int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
     if (results_on && bottom_band(bank)) return spread_said(vs, ps, bank, TALL_LEAVE, 0, "band");
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
