@@ -177,6 +177,17 @@ void mods_start(const char *data_dir) {
         if (host != code_patches) fprintf(stderr, "[mods] the room's host has the code patches %s: so has this game, this time\n", host ? "on" : "off");
         code_patches = host;
     }
+    int net_private_play(void);
+    if (net_private_play() == 1 && !running) {   /* (a room hosted: as the friend last refused for it has them, net_relay.c host_patches_note) */
+        snprintf(path, sizeof path, "%s/config/host_code_patches.txt", root);
+        if ((t = read_all(path, 64))) {
+            if (*t == '0' || *t == '1') {
+                code_patches = *t == '1';
+                fprintf(stderr, "[mods] hosting: the code patches %s, as the last refused friend's game has them\n", code_patches ? "on" : "off");
+            }
+            free(t);
+        }
+    }
 #endif
     const char *env = getenv("SSBU_CODE_PATCHES");   /* (test runs) */
     if (env && (*env == '0' || *env == '1')) code_patches = *env == '1';
