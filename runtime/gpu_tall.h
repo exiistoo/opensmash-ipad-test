@@ -29,6 +29,7 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 
 void tall_install(void);                  /* (host.c, at the start) */
 void tall_screen(unsigned w, unsigned h); /* (the renderer, at each present: the screen's size; the choice for the draws up to the next) */
-int tall_bars(void);                      /* picture = full keeps 16:9 now: an online fight. Else what the camera does not follow (menus) is stretched */
+int tall_bars(void);                      /* picture = full keeps 16:9 now: an online fight. Else black is filled around what the camera does not follow (menus) */
+int display_fill(void);                   /* (gpu_display.c: fill it now) */
 float tall_more(void);                    /* how much more of the height is seen now; 1: not in use */
 int display_picture_full(void);           /* (gpu_display.c: picture = full) */
