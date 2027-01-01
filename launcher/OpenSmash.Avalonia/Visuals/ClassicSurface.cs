@@ -79,7 +79,7 @@ public sealed partial class ClassicSurface : Control
     bool Busy => GameRunning || ModsRunning || OperationRunning || _setupModding || _running;
     // The room left and right of a page, in 1/720 of the height; less in a window narrower than the launcher's own 16:9.
     float Gutter=>Math.Clamp(96-(1000-ClientSize.Width/_s)*.18f,28,96);
-    const float HeaderH=64, StatusH=48, ContentTop=164;
+    const float HeaderH=64, ContentTop=164; static readonly float StatusH=IPad.On?62:48;
     readonly List<ModInfo> _mods=[];
     readonly Dictionary<(int,int),Font> _fontCache=new();
     readonly Dictionary<(string,int),GraphicsPath> _pathCache=new();
@@ -353,7 +353,7 @@ public sealed partial class ClassicSurface : Control
     }
     protected override Avalonia.Size MeasureOverride(Avalonia.Size available) { _settingEdit.Measure(available);_marketplace?.Measure(available);return new(double.IsInfinity(available.Width)?1280:available.Width,double.IsInfinity(available.Height)?720:available.Height); }
     // One unit: 1/720 of the height. Setup's rows need their width, so a narrow window draws them smaller.
-    double PageScale(double width,double height)=>IsInstaller?Math.Min(height/720,width/1000):height/720;
+    double PageScale(double width,double height)=>IsInstaller?Math.Min(height/720,width/1000):IPad.On?Math.Min(height/720,width/1280):height/720;
     protected override Avalonia.Size ArrangeOverride(Avalonia.Size final)
     {
         _settingEdit.Arrange(_settingRect);ArrangeMarketplace(final);ArrangeRooms();ArrangePresets();return final;
