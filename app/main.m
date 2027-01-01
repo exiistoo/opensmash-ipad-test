@@ -20,21 +20,25 @@ void lt_line(const char *fmt, ...) {
     dispatch_async(dispatch_get_main_queue(), ^{ [text appendString:line]; view.text = text; });
 }
 
+/* As the game's renderer does (runtime/macos/gpu_metal.m): what the guest wrote is copied into a buffer of Metal's, and back. */
 int lt_metal(void *memory, size_t bytes) {
     @autoreleasepool {
         id<MTLDevice> device = MTLCreateSystemDefaultDevice();
-        id<MTLBuffer> buffer = [device newBufferWithBytesNoCopy:memory length:bytes options:MTLResourceStorageModeShared deallocator:nil];
-        if (!buffer) { lt_line("INFO  Metal made no buffer there"); return 0; }
+        id<MTLBuffer> from = [device newBufferWithLength:bytes / 2 options:MTLResourceStorageModeShared];
+        id<MTLBuffer> to = [device newBufferWithLength:bytes / 2 options:MTLResourceStorageModeShared];
+        if (!from || !to) { lt_line("INFO  Metal made no buffers"); return 0; }
         unsigned char *p = memory;
         for (size_t i = 0; i < bytes / 2; i += 4096) p[i] = (unsigned char)(i >> 12) | 1;
-        for (size_t i = bytes / 2; i < bytes; i += 4096) p[i] = 0;
+        memcpy(from.contents, p, bytes / 2);
         id<MTLCommandBuffer> commands = [[device newCommandQueue] commandBuffer];
         id<MTLBlitCommandEncoder> blit = [commands blitCommandEncoder];
-        [blit copyFromBuffer:buffer sourceOffset:0 toBuffer:buffer destinationOffset:bytes / 2 size:bytes / 2];
+        [blit copyFromBuffer:from sourceOffset:0 toBuffer:to destinationOffset:0 size:bytes / 2];
         [blit endEncoding];
         [commands commit];
         [commands waitUntilCompleted];
         if (commands.error) { lt_line("INFO  Metal: %s", commands.error.localizedDescription.UTF8String); return 0; }
+        for (size_t i = bytes / 2; i < bytes; i += 4096) p[i] = 0;   /* (a system call or memcpy on a page not yet written is taken by the fault handler too) */
+        memcpy(p + bytes / 2, to.contents, bytes / 2);
         for (size_t i = 0; i < bytes / 2; i += 4096) if (p[i + bytes / 2] != ((unsigned char)(i >> 12) | 1)) return 0;
         lt_line("INFO  graphics: %s", device.name.UTF8String);
         return 1;

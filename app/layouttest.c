@@ -158,7 +158,7 @@ int lt_run(void) {
     ok = VirtualAlloc(G2V(HEAP_BASE), heap, MEM_COMMIT, PAGE_READWRITE) != NULL && !ld64(HEAP_BASE + 0x4000);
     check(ok, "heap given back and taken again is empty");
 
-    check(lt_metal(G2V(ALIAS_BASE + 0x10000000ull), 16u << 20), "the graphics chip reads and writes the large area");
+    check(lt_metal(G2V(ALIAS_BASE + 0x10000000ull), 16u << 20), "data from the large area goes through the graphics chip and back");
     map_report("high, after", 0x7000000000ull, 0x8000000000ull, 0);
     map_report("system's part", 0x7000000000ull, 0x7100000000ull, 0);
     check(!bad_faults, "no unexpected faults");
