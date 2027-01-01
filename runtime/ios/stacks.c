@@ -5,6 +5,7 @@
  * Mach port is dead: a thread still runs on its stack while it ends). */
 #include <errno.h>
 #include <mach/mach.h>
+#include <mach/mach_error.h>
 #include <mach/mach_vm.h>
 #include <os/proc.h>
 #include <pthread.h>
@@ -48,7 +49,13 @@ static void collect(void) {
 /* (lock held) n places in a row with fresh pages, or -1. */
 static int take(int n) {
     int at = -1;
-    if (!ready) ready = pthread_key_create(&key, ending) ? -1 : 1;
+    if (!ready) {   /* (only mach_vm_map may put something up here; over what it made, mmap may too) */
+        mach_vm_address_t a = AT;
+        kern_return_t kr = mach_vm_map(mach_task_self(), &a, PLACES * PLACE, 0, VM_FLAGS_FIXED, MEMORY_OBJECT_NULL, 0, FALSE, VM_PROT_NONE,
+                                       VM_PROT_READ | VM_PROT_WRITE, VM_INHERIT_DEFAULT);
+        ready = kr != KERN_SUCCESS || pthread_key_create(&key, ending) ? -1 : 1;
+        fprintf(stderr, "[ios] the stacks' place: %s\n", mach_error_string(kr));
+    }
     if (ready < 0) return -1;
     collect();
     for (int i = 0, run = 0; i < PLACES && at < 0; i++) {
@@ -57,7 +64,7 @@ static int take(int n) {
     }
     if (at < 0) return -1;
     void *p = (void *)(uintptr_t)(AT + at * PLACE);
-    if (mmap(p, n * PLACE, PROT_READ | PROT_WRITE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0) == MAP_FAILED) return -1;   /* (the last one's pages go) */
+    if (mmap(p, n * PLACE, PROT_READ | PROT_WRITE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0) == MAP_FAILED) { perror("[ios] stack"); return -1; }   /* (the last one's pages go) */
     mprotect(p, GUARD, PROT_NONE);
     state[at] = TAKEN;
     for (int k = 1; k < n; k++) state[at + k] = MORE;
