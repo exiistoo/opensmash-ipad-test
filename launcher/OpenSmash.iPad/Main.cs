@@ -10,12 +10,14 @@ namespace OpenSmash.Apple;
 
 static class Start
 {
-    // The game's side (Runtime/opensmash_play.h). Its library has reserved the game's addresses before this program's first line ran.
-    [DllImport("@rpath/OpenSmashRuntime.framework/OpenSmashRuntime")]
-    static extern int opensmash_play_game([MarshalAs(UnmanagedType.LPUTF8Str)] string documents, [MarshalAs(UnmanagedType.LPUTF8Str)] string environment);
+    // (Start/opensmash_play.h) Its library has kept the game's addresses free since before this program's first line ran.
+    [DllImport("@rpath/OpenSmashStart.framework/OpenSmashStart")]
+    static extern int opensmash_play_game([MarshalAs(UnmanagedType.LPUTF8Str)] string documents, [MarshalAs(UnmanagedType.LPUTF8Str)] string arguments, [MarshalAs(UnmanagedType.LPUTF8Str)] string environment);
 
     static void Main(string[] args)
     {
+        // (the game's own tests and measurements, started over USB: past the launcher. The game then starts UIKit itself)
+        if (args.Contains("--straight") || args.Contains("--ios-test")) { Environment.Exit(opensmash_play_game(IPad.Documents, string.Concat(args.Where(a => a != "--straight").Select(a => a + "\n")), "")); return; }
         IPad.PlayGame = opensmash_play_game;
         IPad.Open = Open;
         UIApplication.Main(args, null, typeof(AppDelegate));

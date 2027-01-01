@@ -22,8 +22,8 @@ namespace OpenSmash
         /// <summary>opens a page or a folder: the app's (OpenSmash.iPad)</summary>
         public static Action<string> Open = _ => { };
 
-        /// <summary>starts the game in this process: the app's. The Documents folder and NAME=VALUE lines; the exit code if it ever comes back</summary>
-        public static Func<string, string, int> PlayGame;
+        /// <summary>starts the game in this process: the app's. The Documents folder, the game's words and NAME=VALUE lines; the exit code if it ever comes back</summary>
+        public static Func<string, string, string, int> PlayGame;
     }
 
     // In this namespace, and so found before System's by all of the launcher's code: an iPad seen from a computer is no Windows either.

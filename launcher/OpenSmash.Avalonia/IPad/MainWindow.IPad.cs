@@ -34,7 +34,7 @@ public sealed partial class MainWindow
             Surface.GameRunning = handed = true; _closed = true;
             await Surface.LetGoOfCard();   // (the launcher's pictures go: the game needs the memory)
             Content = null;                // (and with the page off the screen, its clock stops)
-            int code = play(p.Root, lines);
+            int code = play(p.Root, "dump/modules\n--status\n30\n--online\n", lines);   // (Commands.Play's words)
             // (it came back: it could not begin)
             _closed = false; Surface.GameRunning = false; Content = Surface; Surface.BackInSight();
             Surface.Alert("The game didn't start", UiLocale.Format("It stopped with code {0}. The log is log.txt in the app's folder.", code));

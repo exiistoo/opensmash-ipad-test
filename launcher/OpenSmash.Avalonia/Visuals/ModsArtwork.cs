@@ -361,6 +361,7 @@ public sealed partial class ClassicSurface
             _modEmpty = index >= 0 ? "" : _modFind != "" ? "Try another name, or clear the search." : _modShow == "on" ? "Every mod is off." : _modShow == "off" ? "Every mod is on." : "No mod has a warning.";
             var m = index >= 0 ? _modLines[index] : _mods.Count > 0
                 ? new ModLine { Title = UiLocaleText("No mods match"), About = UiLocaleText(_modEmpty) }
+                : IPad.On ? new ModLine { Title = "No mods here", About = "The launcher cannot add or switch mods on the iPad yet." }
                 : new ModLine { Title = UiLocaleText("No mods yet"), About = UiLocaleText("Get some in Browse mods, or add one from a file. New ones turn on by themselves.") };
             if (index < 0 && !_modsChecked) m = new ModLine { Title = UiLocaleText("Your mods") };
             string of = index >= 0 ? PictureKey(m) : ""; if (of != _modPictureFor) (_modPictureFor, _modPictureForAt) = (of, Now);
@@ -711,8 +712,8 @@ public sealed partial class ClassicSurface
             if (_modLines.Count == 0)
             {
                 bool none = _mods.Count == 0;
-                PaintEmptyRows(g, x, top + 5 * s, cw, 31 * s, 38 * s, Math.Max(1, (int)(view / 38)), !_modsChecked ? "Loading\u2026" : ModsWide ? "" : none ? "No mods yet" : "No mods match", !_modsChecked);
-                if (none && _modsChecked && !ModsWide)
+                PaintEmptyRows(g, x, top + 5 * s, cw, 31 * s, 38 * s, Math.Max(1, (int)(view / 38)), !_modsChecked ? "Loading\u2026" : ModsWide ? "" : none ? IPad.On ? "Mods can't be managed on the iPad yet" : "No mods yet" : "No mods match", !_modsChecked);
+                if (none && _modsChecked && !ModsWide && !IPad.On)
                 {
                     var st = PushModsIn(g, 5);
                     // (a sentence in each row, as large as the longer one fits)
