@@ -1454,6 +1454,9 @@ int display_clipboard_copy(const char *text) {
     if (mem && !done) GlobalFree(mem);
     CloseClipboard();
     return done;
+#elif defined RT_IOS
+    int ios_clipboard_copy(const char *text);   /* (ios/window.m) */
+    return ios_clipboard_copy(text);
 #else
     (void)text;
     return 0;

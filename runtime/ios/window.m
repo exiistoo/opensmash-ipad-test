@@ -361,3 +361,11 @@ int rt_window_ask_text(const char *prompt, const char *initial, char *text, size
 
 /* (gpu_window.h; hle_rb_core.c's net waits) A Mac's window title says the wait: there is none here. */
 void gfx_set_status(const char *text) { (void)text; }
+
+/* A hosted room's code, for the player to paste to a friend (gpu_display.c display_clipboard_copy; from the drawing thread). */
+int ios_clipboard_copy(const char *text) {
+    NSString *what = [NSString stringWithUTF8String:text];
+    if (!what) return 0;
+    dispatch_async(dispatch_get_main_queue(), ^{ UIPasteboard.generalPasteboard.string = what; });
+    return 1;
+}
