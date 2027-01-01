@@ -270,15 +270,24 @@ u32 fiber_rb_sweep_states(u32 most) {
  * more go, in frames without a rollback only: some 0.04 ms each. In a frame with one (busy) none, but past FIGHT_FULL, where eight
  * go in every frame: with a rollback in each there is no other, and Linux ends at some 32,000 (two mappings each). By how many wait
  * and not by the rollbacks' depth: deep ones with quiet frames between leave none behind. SSBU_RB_FIBER_SCALE=0: two, never busy. */
+#ifdef RT_IOS   /* (an iPad app has room for some 250 more: ios/stacks.c) */
+#define FIGHT_FULL 128
+#define FIGHT_MORE 64
+#define FIGHT_SOME 24
+#endif
 #ifndef FIGHT_FULL
 #define FIGHT_FULL 8000
+#endif
+#ifndef FIGHT_MORE
+#define FIGHT_MORE 512
+#define FIGHT_SOME 128
 #endif
 static int fight_scale_want = -1;
 static u32 fight_share(u32 waiting, int busy) {
     if (fight_scale_want < 0) { const char *e = getenv("SSBU_RB_FIBER_SCALE"); fight_scale_want = !(e && *e == '0'); }
     if (!fight_scale_want) return busy ? 0 : 2;
     if (waiting > FIGHT_FULL) return 8;
-    return busy ? 0 : waiting > 512 ? 8 : waiting > 128 ? 4 : 2;
+    return busy ? 0 : waiting > FIGHT_MORE ? 8 : waiting > FIGHT_SOME ? 4 : 2;
 }
 u32 fiber_rb_sweep_fight(int busy) {
     AcquireSRWLockShared(&lock);
