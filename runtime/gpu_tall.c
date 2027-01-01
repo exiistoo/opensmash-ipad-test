@@ -200,7 +200,7 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     static u32 seen[4096];
     if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
     static int results_lines;
-    if (!on || (results_on ? results_lines >= 600 : lines >= 1500)) return what;
+    if (!on || (results_on ? results_lines >= 600 : lines >= 9000)) return what;
     if (b && b[132] == 246 && b[133] == 421) return what;   /* (confetti) */
     u32 key = 2166136261u;
     for (const char *q = vs ? vs : ""; *q; q++) key = (key ^ (u8)*q) * 16777619u;
@@ -214,7 +214,7 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     if (b) {   /* (no more than some of a size: a page that turns would fill the log) */
         static u8 sizes[1024];
         u8 *n = &sizes[(u32)(b[132] * 31 + b[133] * 7 + b[134]) % 1024];
-        if (*n >= 10 && !results_on) return what;
+        if (*n >= 40 && !results_on) return what;
         ++*n;
     }
     if (results_on) results_lines++; else lines++;
