@@ -120,7 +120,7 @@ static volatile int spread;
 static int spread_draw(float more, const float *b, float *up) {
     const float *m = b + 16, *s = b + 132;
     if (fabsf(b[7]) > 1e-6f || (b[10] < 0 && fabsf(b[11]) > 1e-4f && fabsf(b[11] / b[10]) > 0.5f)) {   /* (text: its own place is in the first matrix) */
-        *up = b[7] / b[5] * (1 - 1 / more);
+        *up = b[7] * 540 * (1 - 1 / more);   /* (a text's own y goes down, its place on the screen up) */
         return TALL_LOWER_FREE;
     }
     float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
@@ -136,15 +136,36 @@ static int spread_draw(float more, const float *b, float *up) {
     return TALL_LOWER_FREE;
 }
 
+/* SSBU_TEST_UNMOVED=1: a menu's draws, each kind and place once */
+static int spread_said(const char *vs, const char *ps, const float *b, int what, float up, const char *why) {
+    static int on = -1, lines;
+    static u32 seen[4096];
+    if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
+    if (!on || lines >= 1500) return what;
+    u32 key = 2166136261u;
+    for (const char *q = vs ? vs : ""; *q; q++) key = (key ^ (u8)*q) * 16777619u;
+    if (b) {
+        const int at[] = {0, 3, 5, 7, 19, 23, 132, 133};
+        for (int i = 0; i < 8; i++) key = (key ^ (u32)(i32)(b[at[i]] * (i < 4 ? 50000 : 0.1f))) * 16777619u;
+    }
+    u32 *slot = &seen[key % 4096];
+    if (*slot == key) return what;
+    *slot = key; lines++;
+    if (!b) fprintf(stderr, "[spread] %s %.12s %.12s no bank\n", why, vs ? vs : "-", ps ? ps : "-");
+    else fprintf(stderr, "[spread] %s what %d up %.0f %.12s %.12s p %.5f %.5f %.5f %.5f | %.5f %.4f m %.3f %.3f %.1f / %.3f %.3f %.1f z %.3f box %.0f %.0f %.0f %.0f\n", why, what, up, vs ? vs : "-", ps ? ps : "-",
+                 b[0], b[3], b[5], b[7], b[10], b[11], b[16], b[17], b[19], b[20], b[21], b[23], b[27], b[132], b[133], b[134], b[135]);
+    return what;
+}
+
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float *up) {
     *up = 0;
     if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
     /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
-    if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return TALL_LOWER_FREE;
-    if (over_screen(bank)) return TALL_LEAVE;
-    if (spread) return spread_draw(more, bank, up);
+    if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : TALL_LOWER_FREE;
+    if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
+    if (spread) { int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
      * same place: four draws in all */
     static int bubble_left;
