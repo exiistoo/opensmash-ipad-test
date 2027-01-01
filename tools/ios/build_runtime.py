@@ -49,7 +49,7 @@ def sources():
     linux = [os.path.join(RUNTIME, "linux", n) for n in ("win32.c", "upnp.c", "eh.cpp")]
     mac = [os.path.join(RUNTIME, "macos", n) for n in sorted(os.listdir(os.path.join(RUNTIME, "macos")))
            if n.endswith((".c", ".m", ".cpp", ".S")) and n != "window.m"]
-    return own + linux + mac + [os.path.join(RUNTIME, "ios", n) for n in ("main.m", "window.m")]
+    return own + linux + mac + [os.path.join(RUNTIME, "ios", n) for n in ("main.m", "window.m", "stacks.c")]
 
 
 def generated():

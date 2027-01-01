@@ -1,0 +1,110 @@
+/* Thread stacks for iPadOS. An app without extended addressing has only a gigabyte or two of ordinary address space left
+ * beside the game's library, and the game's threads ask for 256 MiB of stack each (kernel.c HOST_STACK). The 4 GiB just
+ * below the guest window (0x7000000000) are free and nothing else is ever put there, so the big stacks live in it:
+ * 128 places of 32 MiB, each with a guard page at its foot. A place is used again once its thread is really gone (its
+ * Mach port is dead: a thread still runs on its stack while it ends). */
+#include <errno.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#include <os/proc.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <sys/mman.h>
+
+#define AT 0x7000000000ull
+#define PLACE (32ull << 20)
+#define PLACES 128
+#define GUARD 16384ull
+#define MAIN_PLACES 4   /* (the game's first thread: 128 MiB) */
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_key_t key;
+static enum { FREE, TAKEN, ENDING, MORE } state[PLACES];   /* MORE: a part of the place before it */
+static mach_port_t port[PLACES];
+static int ready;
+
+static void ending(void *place) {   /* (on the thread, as it ends) */
+    int i = (int)(intptr_t)place - 1;
+    pthread_mutex_lock(&lock);
+    port[i] = mach_thread_self();   /* (a reference of ours, which outlives the thread) */
+    state[i] = ENDING;
+    pthread_mutex_unlock(&lock);
+}
+
+static void collect(void) {
+    for (int i = 0; i < PLACES; i++) {
+        mach_port_type_t type;
+        if (state[i] != ENDING) continue;
+        if (mach_port_type(mach_task_self(), port[i], &type) == KERN_SUCCESS && !(type & MACH_PORT_TYPE_DEAD_NAME)) continue;
+        mach_port_deallocate(mach_task_self(), port[i]);
+        state[i] = FREE;
+        for (int k = i + 1; k < PLACES && state[k] == MORE; k++) state[k] = FREE;
+    }
+}
+
+/* A place for a stack of `size` bytes asked for, set in the attributes. Returns it (rt_ios_stack_mine, rt_ios_stack_drop), or 0
+ * for an ordinary stack: a small one, or no place left. */
+int rt_ios_stack(pthread_attr_t *a, size_t size) {
+    if (size <= 16u << 20) return 0;
+    int n = size >= 512u << 20 ? MAIN_PLACES : 1, at = -1;
+    pthread_mutex_lock(&lock);
+    if (!ready) ready = pthread_key_create(&key, ending) ? -1 : 1;
+    if (ready > 0) {
+        collect();
+        for (int i = 0, run = 0; i < PLACES && at < 0; i++) {
+            run = state[i] == FREE ? run + 1 : 0;
+            if (run == n) at = i - n + 1;
+        }
+    }
+    if (at >= 0) {
+        void *p = (void *)(uintptr_t)(AT + at * PLACE);
+        size_t bytes = n * PLACE;
+        if (mmap(p, bytes, PROT_READ | PROT_WRITE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0) == MAP_FAILED) at = -1;   /* (fresh pages: the last thread's go) */
+        else {
+            mprotect(p, GUARD, PROT_NONE);
+            if (pthread_attr_setstack(a, (char *)p + GUARD, bytes - GUARD)) at = -1;
+        }
+    }
+    if (at >= 0) {
+        state[at] = TAKEN;
+        for (int k = 1; k < n; k++) state[at + k] = MORE;
+    }
+    pthread_mutex_unlock(&lock);
+    if (at < 0) fprintf(stderr, "[ios] no place for a %zu MB stack: an ordinary one of 8 MB\n", size >> 20);
+    if (at < 0) pthread_attr_setstacksize(a, 8u << 20);
+    return at + 1;
+}
+
+void rt_ios_stack_mine(int place) { if (place) pthread_setspecific(key, (void *)(intptr_t)place); }
+
+void rt_ios_stack_drop(int place) {   /* (its thread never started) */
+    if (!place) return;
+    pthread_mutex_lock(&lock);
+    int i = place - 1;
+    state[i] = FREE;
+    for (int k = i + 1; k < PLACES && state[k] == MORE; k++) state[k] = FREE;
+    pthread_mutex_unlock(&lock);
+}
+
+/* How much ordinary address space is left: for the log. */
+void rt_ios_space(const char *when) {
+    mach_vm_address_t a = 0x100000000ull, end = 0x1000000000ull, last = a;
+    uint64_t total = 0, most = 0;
+    int used = 0;
+    while (last < end) {
+        mach_vm_size_t size = 0;
+        vm_region_basic_info_data_64_t vi;
+        mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+        mach_port_t object;
+        if (mach_vm_region(mach_task_self(), &a, &size, VM_REGION_BASIC_INFO_64, (vm_region_info_t)&vi, &count, &object) != KERN_SUCCESS || a > end) a = end;
+        if (a > last) { total += a - last; if (a - last > most) most = a - last; }
+        last = a += size;
+        if (!size) break;
+    }
+    pthread_mutex_lock(&lock);
+    for (int i = 0; i < PLACES; i++) used += state[i] != FREE;
+    pthread_mutex_unlock(&lock);
+    fprintf(stderr, "[ios] address space %s: %llu MB free, %llu MB in one piece; %d of %d stack places used; %.0f MB of memory still allowed\n", when,
+            total >> 20, most >> 20, used, PLACES, os_proc_available_memory() / 1048576.0);
+}

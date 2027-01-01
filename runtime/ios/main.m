@@ -24,6 +24,7 @@ int ssbu_main(int argc, char **argv);   /* (host.c's main, renamed for this buil
 int rt_guest_window(void);
 int rt_window_init(void);
 void *rt_metal_layer(void);
+void rt_ios_space(const char *when);
 
 static char modules[1100];
 
@@ -151,6 +152,7 @@ static int SDLCALL app_main(int argc, char **argv) {
         run_tests(argv);
         for (;;) SDL_WaitEventTimeout(NULL, 100);
     }
+    rt_ios_space("before the game");
     return ssbu_main(argc, argv);
 }
 

@@ -2643,7 +2643,13 @@ static void status_threads(void) {
     frames_then = frames;
 }
 
+#ifdef RT_IOS
+void rt_ios_space(const char *when);   /* (ios/stacks.c) */
+#endif
 static void print_status(void) {
+#ifdef RT_IOS
+    rt_ios_space("now");
+#endif
     fprintf(stderr, "\n[status] %.0f s into %s; GPU: %llu submissions, %llu command lists, %llu draws, %llu clears, %llu compute launches (%llu run, %llu GPU-resident buffers made, %llu given up); %llu frames presented\n",
             (double)rt_now_ns() / 1e9, phase, gpu_stat_batches, gpu_stat_lists, gpu_stat_draws, gfx_stat_clears, gpu_stat_dispatches,
             gfx_stat_dispatched, gfx_stat_residents, gfx_stat_residents_retired,

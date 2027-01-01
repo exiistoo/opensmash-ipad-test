@@ -202,6 +202,9 @@ typedef struct Obj {
     pthread_t thread;
     volatile RtTid tid;
     LPTHREAD_START_ROUTINE fn;
+#ifdef RT_IOS
+    int stack_place;
+#endif
     void *param;
     int fd;                        /* files */
     DIR *dir;                      /* searches: the names found, in order, and the next one */
@@ -545,8 +548,18 @@ void rt_thread_signal_stack(void) {
  * is the system's (glibc: the thread's own structure and thread-local variables), never the rollback's to put back. */
 static __thread void *entry_frame;
 
+#ifdef RT_IOS   /* (ios/stacks.c) */
+int rt_ios_stack(pthread_attr_t *a, size_t size);
+void rt_ios_stack_mine(int place);
+void rt_ios_stack_drop(int place);
+void rt_ios_space(const char *when);
+#endif
+
 static void *thread_start(void *arg) {
     Obj *o = arg;
+#ifdef RT_IOS
+    rt_ios_stack_mine(o->stack_place);
+#endif
     entry_frame = __builtin_frame_address(0);
     o->tid = self_tid();
     rt_thread_signal_stack();
@@ -570,6 +583,9 @@ HANDLE CreateThread(void *security, SIZE_T stack, LPTHREAD_START_ROUTINE fn, LPV
     if (!stack) stack = 8u << 20;
     stack = (stack + 0xFFFF) & ~(SIZE_T)0xFFFF;
     pthread_attr_setstacksize(&a, stack);
+#ifdef RT_IOS
+    int place = o->stack_place = rt_ios_stack(&a, stack);
+#endif
 #ifdef __APPLE__
     /* The game's threads (the guest's, the renderer, audio, input) keep pace with frames: on
      * Apple silicon a thread's class decides between the performance and efficiency cores.
@@ -578,6 +594,13 @@ HANDLE CreateThread(void *security, SIZE_T stack, LPTHREAD_START_ROUTINE fn, LPV
 #endif
     int err = pthread_create(&o->thread, &a, thread_start, o);
     pthread_attr_destroy(&a);
+#ifdef RT_IOS
+    if (err) {
+        fprintf(stderr, "[ios] a thread with a %zu MB stack: %s\n", (size_t)stack >> 20, strerror(err));
+        rt_ios_space("then");
+        rt_ios_stack_drop(place);
+    }
+#endif
     if (err) { o->refs = 1; obj_release(o); last_error = rt_win32_error(err); return NULL; }
     if (id) { while (!o->tid) sched_yield(); *id = (DWORD)o->tid; }
     return o;
