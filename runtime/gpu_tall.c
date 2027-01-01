@@ -100,7 +100,8 @@ int tall_scene(TallScene *s, u64 scene, int fight, int line) {
 }
 
 /* A panel's box (width, height, x and y offset at +0x210; y down in the box, up on the screen) through its place (+0x40, +0x50), in the
- * screen's 1920 x 1080 from the middle: over all of it? */
+ * screen's 1920 x 1080 from the middle: over all of it (or, in a menu, all of its height and half its width: a page's background beside the side bar)? */
+static volatile int in_menu;
 static int over_screen(const float *b) {
     const float *m = b + 16, *s = b + 132;
     float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
@@ -110,7 +111,7 @@ static int over_screen(const float *b) {
         float p[2] = {m[0] * x + m[3], m[5] * y + m[7]};
         for (int i = 0; i < 2; i++) { lo[i] = fminf(lo[i], p[i]); hi[i] = fmaxf(hi[i], p[i]); }
     }
-    return lo[0] < -959 && hi[0] > 959 && lo[1] < -539 && hi[1] > 539;
+    return (in_menu ? hi[0] - lo[0] > 960 : lo[0] < -959 && hi[0] > 959) && lo[1] < -539 && hi[1] > 539;
 }
 
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float *up) {
@@ -247,6 +248,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     shown = full;
     /* Menus and the results: the same for their 2D, so that the game's own backgrounds cover the screen and the rest keeps its shape */
     int menu = !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
+    in_menu = menu;
     tags_on = full && inside;
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
