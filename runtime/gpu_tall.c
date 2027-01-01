@@ -415,6 +415,12 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     static TallScene scene;
     static int shown, said;
     int line = line_at && rt_now_ns() - line_at < 250000000ull, fight = game_fight_on() && !game_fight_stale();
+    /* before the fighters are there (the fighter select, loading) it is a menu; so is World of Light's title, which counts as a fight without them */
+    static u64 lined_scene;
+    static int lined;
+    if (*P(u64, 0x71052b8f00ull) != lined_scene) { lined_scene = *P(u64, 0x71052b8f00ull); lined = 0; }
+    if (line) lined = 1;
+    fight = fight && lined;
     int inside = tall_scene(&scene, *P(u64, 0x71052b8f00ull), fight, line), online = net_match_on() && !(net_private_play() && display_uw_online());
     int fighting = fight || (scene.fought && !scene.over), on = display_picture_full();   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
     static int results = -1;
@@ -425,11 +431,6 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     if (pages_drawn != pages_were) { pages_were = pages_drawn; page_at = rt_now_ns(); }
     const int paged = !fight && page_at && rt_now_ns() - page_at < 250000000ull;
     if (paged) { scene.fought = scene.over = 0; fighting = 0; }
-    /* before the fighters are there (the fighter select, loading) it is a menu */
-    static u64 lined_scene;
-    static int lined;
-    if (scene.scene != lined_scene) { lined_scene = scene.scene; lined = 0; }
-    if (line && !paged) lined = 1;
     if (paged) lined = 0;
     int want = on && !online && (scene.over ? results : inside && (lined || fight || scene.fought));
     int full = 0;
