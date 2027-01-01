@@ -103,7 +103,7 @@ The address and key of the account service are **not** in the public copy (`acco
 |---|---|---|---|
 | launcher-14, sign-in | f6033f6, branch `ipad-launcher-intel` | fix of the sign-in crash, nothing else new | built 04:07, contents checked, handed to the game's session; not run on the iPad |
 | run 18 | 4787ffc on `ipad-launcher-intel` (88deaff merged) | controllers in the menus, update notice, sign-in goes on listening for half a minute when its page opens another app; mods off | compiling since 04:08. The same code on the Apple-chip Mac (run 17) failed after 15 minutes |
-| after it | newest on `ipad-launcher`, here only | the same with `MtouchUseLlvm` false, to compile sooner; compare "The app" with 1470 s (build 12) | `publish.sh --push` once run 18 has passed. Intel Mac only for now |
+| after it | newest on `ipad-launcher`, here only | the same with `MtouchUseLlvm` false, to compile sooner, and iPadOS Game Mode allowed in Info.plist (gain not measured); compare "The app" with 1470 s (build 12) | `publish.sh --push` once run 18 has passed. Intel Mac only for now |
 
 - The crash, from the iPad's log (`runs/L12b.txt`): Mono's interpreter at `interp.c:2737` needed `gsharedvt_out_sig (intptr, ValueTuple<long,long>&, intptr)`, which cannot be compiled on the device. If the compiled build ends there too, rethink; do not vary settings. Never swap laptop-built DLLs into a compiled build.
 - After the next build: check its contents (frameworks, scene manifest, commit), send its number to the game's session.

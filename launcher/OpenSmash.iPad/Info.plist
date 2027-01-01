@@ -24,4 +24,10 @@
 <key>GCSupportsControllerUserInteraction</key><true/>
 <key>NSLocalNetworkUsageDescription</key><string>OpenSmash finds the players of local matches on your network.</string>
 <key>NSBluetoothAlwaysUsageDescription</key><string>OpenSmash can use game controllers over Bluetooth.</string>
+	<key>LSSupportsGameMode</key>
+	<true/>
+	<key>GCSupportsGameMode</key>
+	<true/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.games</string>
 </dict></plist>
