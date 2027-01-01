@@ -1017,7 +1017,11 @@ static int undo_lost;   /* (memory ran out for the record: the older states are 
  * are given back to the system (undo_window). */
 #define UNDO_SPAN (1u << 20)   /* pages: 4 GB a record at most (more than every page of guest memory a fight has) */
 #define UNDO_STEP 256u         /* pages: 1 MB, a block */
+#ifdef RT_IOS
+#define UNDO_BLOCKS 1024u      /* (1 GB of address: an iPad app has little; a match uses 150 to 424 MB) */
+#else
 #define UNDO_BLOCKS 32768u     /* (32 GB of address) */
+#endif
 static u8 *undo_mem;
 static u16 undo_free[UNDO_BLOCKS], undo_bare[UNDO_BLOCKS];   /* blocks committed and in no record, the last given back on top; and given back to the system */
 static u32 undo_nfree, undo_nbare, undo_top, undo_out;       /* (undo_top: never used from here on; undo_out: blocks in records) */

@@ -448,6 +448,26 @@ static void decommit_range(Reservation *r, u64 lo, u64 hi) {
     if (w) ww_unlock();
 }
 
+#ifdef RT_IOS
+/* The runtime's own big blocks (rollback's copies of guest memory are some 2.5 GB) go in the 4 GiB of the window that the guest has no
+ * use for, between its heap and its stacks: outside the window an iPad app has about 1 GB, which the system needs. (mem_lock held) */
+#define OWN_BASE 0x7600000000ull
+#define OWN_END  0x7700000000ull
+static u64 own_place(u64 bytes) {
+    static u64 next = OWN_BASE;
+    if (!window_ready || bytes < (1u << 20) || bytes > OWN_END - OWN_BASE) return 0;
+    for (int round = 0; round < 2; round++, next = OWN_BASE)
+        for (u64 at = next; at + bytes <= OWN_END;) {
+            u64 past = 0;
+            for (int i = 0; i < nreservations && !past; i++)
+                if (at < reservations[i].base + reservations[i].size && reservations[i].base < at + bytes) past = reservations[i].base + reservations[i].size;
+            if (!past) { next = at + bytes; return at; }
+            at = round_up(past, HPAGE);
+        }
+    return 0;
+}
+#endif
+
 LPVOID VirtualAlloc(LPVOID address, SIZE_T size, DWORD type, DWORD protect) {
     u64 a = (u64)(uintptr_t)address;
     if (!size || a + size < a) { SetLastError(ERROR_INVALID_PARAMETER); return NULL; }
@@ -470,6 +490,14 @@ LPVOID VirtualAlloc(LPVOID address, SIZE_T size, DWORD type, DWORD protect) {
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
         return NULL;
     }
+#ifdef RT_IOS
+    u64 place = address ? 0 : own_place(bytes);
+    if (place) {
+        lo = place;
+        hi = lo + bytes;
+        own = commit_all = 0;
+    } else
+#endif
     if (!address) {   /* anywhere: an ordinary mapping */
         void *p = mmap(NULL, bytes, commit_all ? prot_of(protect) : PROT_NONE, MAP_PRIVATE | MAP_ANON, TAG, 0);
         if (p == MAP_FAILED) { pthread_mutex_unlock(&mem_lock); SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL; }
