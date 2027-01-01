@@ -1,6 +1,7 @@
 /* picture = full (gpu_tall.h). Camera fields and the scene's place as in docs/ULTRAWIDE.md. */
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include "gpu_tall.h"
 
 #define WIDE (16.0f / 9)
@@ -63,8 +64,57 @@ int tall_scene(TallScene *s, u64 scene, int fight, int line) {
     return scene && !s->over;
 }
 
-int tall_squeezes(float more, u32 w, u32 h, int depth_on, int reads_screen, int covers) {
-    return more > 1.001f && w >= 1280 && (u64)w * 9 == (u64)h * 16 && !depth_on && !reads_screen && !covers;
+/* A panel's box (width, height, x and y offset at +0x210; y down in the box, up on the screen) through its place (+0x40, +0x50), in the
+ * screen's 1920 x 1080 from the middle: over all of it? */
+static int over_screen(const float *b) {
+    const float *m = b + 16, *s = b + 132;
+    float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+    if (fabsf(m[1]) > 1e-3f || fabsf(m[4]) > 1e-3f) return 0;   /* (turned) */
+    for (int k = 0; k < 4; k++) {
+        float x = (float)(k & 1) * s[0] + s[2], y = s[3] - (float)(k >> 1) * s[1];
+        float p[2] = {m[0] * x + m[3], m[5] * y + m[7]};
+        for (int i = 0; i < 2; i++) { lo[i] = fminf(lo[i], p[i]); hi[i] = fmaxf(hi[i], p[i]); }
+    }
+    return lo[0] < -959 && hi[0] > 959 && lo[1] < -539 && hi[1] > 539;
+}
+
+int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float *up) {
+    *up = 0;
+    if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
+    if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
+    /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
+     * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
+    if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return TALL_LOWER_FREE;
+    if (over_screen(bank)) return TALL_LEAVE;
+    /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then the ring and the arrow at the same place */
+    static int bubble_left;
+    static float bubble[2], bubble_up;
+    int portrait = vs && ps && !strncmp(vs, "vs_545fbedf170d65dd", 19) && !strncmp(ps, "ps_fa756623279bf8bb", 19);
+    if (portrait) {
+        bubble[0] = bank[19]; bubble[1] = bank[23];
+        bubble_up = bank[23] * (1 - 1 / more);
+        bubble_left = 3;
+    }
+    if (bubble_left > 0) {
+        if (fabsf(bank[19] - bubble[0]) < 120 && fabsf(bank[23] - bubble[1]) < 120) {
+            bubble_left--;
+            *up = bubble_up;
+            return TALL_LOWER_FREE;
+        }
+        bubble_left = 0;
+    }
+    /* (a panel's z is -1, and a text's that through the screen's -1/300) */
+    const float z = TALL_MARK - 1;
+    return fabsf(bank[27] - z) < 1e-3f || (bank[10] < 0 && fabsf(bank[11] / bank[10] - z) < 1e-3f) ? TALL_LOWER_FREE : TALL_LOWER;
+}
+
+/* The game puts a tag where its fighter is on the whole screen; the HUD is then drawn 1 / more as high. */
+int tall_tag(float more, const char *name, float *y, float *z) {
+    if (!(more > 1.001f) || strncmp(name, "set_cursor_", 11)) return 0;
+    if (!(name[11] == 'p' || (name[11] >= '0' && name[11] <= '9')) || name[12] < '0' || name[12] > '9') return 0;   /* (p1.., items' 00..; not a menu's set_cursor_area) */
+    *y *= more;
+    *z += TALL_MARK;
+    return 1;
 }
 
 void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *bottom) {
@@ -85,6 +135,37 @@ float tall_more(void) { return more_now; }
 int net_match_on(void);      /* (hle_rb_core.c) */
 int game_fight_on(void);     /* (hle_fight_test.c) */
 int game_fight_stale(void);
+/* nn::ui2d's Pane::Calculate (main+0x58700), called through its classes' tables: there the runtime's own goes first, for the tags (docs/ULTRAWIDE.md
+ * has the panes' fields; Windows hooks the function itself). Only once `full` is in use, and it does nothing outside it. */
+#define CALCULATE 0x7100058700ull
+static const u64 calculate_at[] = {0x7104f18ee0ull, 0x7104f3f8a8ull, 0x7104f3f9c0ull, 0x7104f40200ull, 0x7105240080ull};
+static void pane_calculate(Cpu *c) {
+    u64 pane = c->x[0];
+    float *y = NULL, was[2];
+    const char *name = P(char, pane + 0xb0);
+    if (more_next > 1 && name[0] == 's' && name[4] == 'c') {
+        float now[2] = {was[0] = *P(float, pane + 0x34), was[1] = *P(float, pane + 0x38)};
+        if (tall_tag(more_next, name, &now[0], &now[1])) {
+            static int said;
+            if (said < 8) { said++; fprintf(stderr, "[full] tag %.24s at %.1f, put at %.1f\n", name, was[0], now[0]); }
+            y = G2W(pane + 0x34, 8);
+            y[0] = now[0]; y[1] = now[1];
+        }
+    }
+    rt_lookup(CALCULATE)(c);
+    if (y) { y[0] = was[0]; y[1] = was[1]; }
+}
+static void tags_follow(void) {
+    static int done;
+    if (done) return;
+    done = 1;
+    u64 ours = rt_native(pane_calculate, "picture = full: player tags");
+    int n = 0;
+    for (u32 i = 0; i < sizeof calculate_at / sizeof *calculate_at; i++)
+        if (*P(u64, calculate_at[i]) == CALCULATE) { *(u64 *)G2W(calculate_at[i], 8) = ours; n++; }
+    fprintf(stderr, "[full] player tags: %d of %d tables\n", n, (int)(sizeof calculate_at / sizeof *calculate_at));
+}
+
 static u64 line_at;
 static void line_seen(Cpu *c, const u64 args[8], void *ctx) { (void)c; (void)args; (void)ctx; line_at = rt_now_ns(); }
 
@@ -116,6 +197,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
                     (unsigned long long)cam, was.fov[0], was.px, was.py, want, fight, (unsigned long long)s->frames, (unsigned long long)s->misses);
         }
     }
+    if (full) tags_follow();
     shown = full;
     more_next = full ? WIDE / screen_shape : 1;
 }

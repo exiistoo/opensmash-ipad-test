@@ -3695,8 +3695,16 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     bind_resources(regs, cb, SHADER_VERTEX, vs, &params, vbind);
     if (ps) bind_resources(regs, cb, SHADER_PIXEL, ps, &params, pbind);
     /* picture = full: 2D keeps its own shape on a picture that is stretched over the screen (gpu_tall.h) */
-    if (tall_squeezes(tall_more(), rt_w, rt_h, dk.depth_on, draw_reads_screen, 0))
-        tall_place(tall_more(), (float)rt_h * rt_sy, &vp.originY, &vp.height, &sc[1], &sc[3]);
+    if (tall_more() > 1 && !dk.depth_on) {
+        float bank[TALL_BANK / 4] = {0};
+        const CbBinding *b3 = &cb[STAGE_VERTEX][3];
+        if (b3->address) read_gpu(b3->address, b3->size < sizeof bank ? b3->size : (u32)sizeof bank, bank);
+        float up;
+        int what = tall_draw(tall_more(), rt_w, rt_h, dk.depth_on, draw_reads_screen, vs->name, ps ? ps->name : NULL, bank, &up);
+        i32 top = sc[1], bottom = sc[3];
+        if (what != TALL_LEAVE) tall_place(tall_more(), (float)rt_h * rt_sy, &vp.originY, &vp.height, &sc[1], &sc[3]);
+        if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= params.fix[1] * up * (float)rt_h * rt_sy / 1080; }
+    }
     GBuf *ibuf = NULL;
     u32 ioff = 0;
     MTLIndexType itype = MTLIndexTypeUInt16;
