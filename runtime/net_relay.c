@@ -3389,3 +3389,45 @@ void net_status(char *out, size_t n) {
     snprintf(out, n, "Netplay: %sroom %s, %ld player%s, %s 10.13.%u.%u, ping %ld ms%s", hosted, room, (long)members, members == 1 ? "" : "s",
              name, my_ip >> 8 & 255, my_ip & 255, (long)net_ping_own((int)ping_ms, -1), share);   /* (a room's relay is a player's game: half the way) */
 }
+
+/* ---- the launcher's Join: whether the host's game has the code patches on ----------------- */
+/* Asked before the game reads its own switch (hle_mod_switch.c mods_start), so a game that joins a room plays as its host does and is
+ * not refused for "other mods" when that switch is all that differs. A JOIN with no game version: the host's relay refuses it, adds
+ * nobody and says its own mods with it (relay_packet's 'W' 'D' detail). 1 on, 0 off, -1 no Join or no answer. */
+int net_private_host_patches(void) {
+    u32 ip;
+    u16 to_port;
+    if (net_private_play() != 2 || !room_code_read(private_target(), &ip, &to_port)) return -1;
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == INVALID_SOCKET) return -1;
+#ifdef _WIN32
+    DWORD timeout = 500;
+#else
+    struct timeval timeout = {0, 500000};
+#endif
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout, sizeof timeout);
+    struct sockaddr_in to = {0};
+    to.sin_family = AF_INET;
+    to.sin_port = htons(to_port);
+    to.sin_addr.s_addr = htonl(ip);
+    u8 ask[JOIN_SIZE] = {0}, got[REJECT_SIZE + 2 + BUILD_LEN + 5 + MOD_SET_MAX];
+    relay_header(ask, T_JOIN);
+    for (int i = 0; i < 8; i++) { unsigned r; rand_s(&r); ask[4 + i] = (u8)r; }
+    memcpy(ask + 12, room, strlen(room));
+    memcpy(ask + 12 + NAME_LEN, "asks", 4);
+    memset(ask + 12 + 2 * NAME_LEN, '-', BUILD_LEN);
+    const int detail = REJECT_SIZE + 2 + BUILD_LEN + 5;
+    int on = -1;
+    for (int tries = 0; tries < 6 && on < 0; tries++) {
+        sendto(s, (const char *)ask, sizeof ask, 0, (struct sockaddr *)&to, sizeof to);
+        int n = (int)recv(s, (char *)got, sizeof got, 0);
+        if (n < detail + 1 || got[0] != MAGIC0 || got[1] != MAGIC1 || got[3] != T_REJECT || memcmp(got + 4, ask + 4, 8)) continue;
+        if (got[REJECT_SIZE] != 'W' || got[REJECT_SIZE + 1] != 'D' || !got[detail - 1]) break;   /* (an older host, which names no mods) */
+        Mod theirs[MODS_MAX];
+        int count = mods_read(got + detail, n - detail, theirs, MODS_MAX);
+        if (count < 0) break;
+        on = mod_find(theirs, count, MOD_CODE_PATCHES) >= 0;
+    }
+    closesocket(s);
+    return on;
+}

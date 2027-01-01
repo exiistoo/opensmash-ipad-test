@@ -170,6 +170,14 @@ void mods_start(const char *data_dir) {
         free(t);
     }
     code_patches = mod_switch_code_patches(setting, running);
+#ifdef RT_IOS   /* (a room joined by its code: as the host's game has them, for this start) */
+    int net_private_host_patches(void);   /* (net_relay.c) */
+    int host = net_private_host_patches();
+    if (host >= 0) {
+        if (host != code_patches) fprintf(stderr, "[mods] the room's host has the code patches %s: so has this game, this time\n", host ? "on" : "off");
+        code_patches = host;
+    }
+#endif
     const char *env = getenv("SSBU_CODE_PATCHES");   /* (test runs) */
     if (env && (*env == '0' || *env == '1')) code_patches = *env == '1';
     fprintf(stderr, "[mods] %d mod%s run; %s: %s%s\n", running, running == 1 ? "" : "s", MOD_SWITCH_CODE_TITLE, code_patches ? "on" : "off",
