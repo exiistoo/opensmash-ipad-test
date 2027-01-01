@@ -3241,7 +3241,7 @@ static void start(void) {
                 fprintf(stderr, "[net] hosting the relay on UDP port %u, room %s\n", port, room);
                 lan_announce_start();   /* (before UPnP's share file, which says whether the room is announced) */
                 const char *upnp = getenv("SSBU_NET_UPNP");   /* 0: leave the router alone */
-                if (upnp && !strcmp(upnp, "0")) { lan_address(); upnp_state = 3; }
+                if (upnp && !strcmp(upnp, "0")) { lan_address(); upnp_state = 3; write_share_file(); }
                 else CloseHandle(CreateThread(NULL, 0, upnp_thread, NULL, 0, NULL));
             }
         }
