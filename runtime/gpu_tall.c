@@ -183,6 +183,7 @@ static int titled;   /* (the start screen is drawn: its wide bars, lately) */
  * too narrow for the ring, which stays a circle. So the hole is made round again in the picture's size: a black disc, after the tiles and before the
  * first piece of the ring (gpu_metal.m draws it). */
 #define RING 1.14f         /* (the picture and its rings, larger than made: as far as the hole's gap leaves the word Smash whole) */
+#define SMASH_LEFT -46     /* (the word Smash and the sign over it: clear of the larger ring) */
 static int tiles_seen;     /* (since the last disc) */
 static float disc[3];      /* its middle and radius, in the page's 1920 x 1080; 0: none now */
 int tall_disc(float at[3]) {
@@ -198,6 +199,7 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         float w = pages ? b[11] : 1;
         if (!(w > 1e-3f)) return TALL_LEAVE;
         fit[1] = 1 / more; fit[0] = b[7] / w * 540 * (1 - fit[1]);
+        if (pages && b[0] > 1e-3f && b[5] < 0 && fabsf(b[3] / b[0] + 547.7f) < 9 && fabsf(b[7] / -b[5] - 66.8f) < 9) fit[6] = SMASH_LEFT * 1303.7f / (w + 1);   /* (the word Smash) */
         return TALL_LOWER_FREE;
     }
     float unit = 1;
@@ -273,7 +275,7 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
     int round_ = w > 0.74f * h && w < 1.35f * h;
     if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: larger, a circle over all of its tiles' taller hole and the line round it; what lies behind it a little larger) */
         fit[2] = s[0] > 530 ? sqrtf(more) : more * 1.035f; fit[1] = fit[2] / more;
-        if (s[0] == 420 && s[1] == 420 && s[3] == 0 && m[3] > -620 && m[3] < -460) fit[6] = -46;   /* (the word Smash and its sign, one picture: clear of the larger ring) */
+        if (s[0] == 420 && s[1] == 420 && s[3] == 0 && m[3] > -620 && m[3] < -460) fit[6] = SMASH_LEFT * unit;   /* (the sign over the word Smash) */
     } else if (!pages && w > 2.6f * h && (h > 24 || w > 8 * h)) return plate(lo[0], hi[0], mid, h);   /* (a bar, or the thin middle of a framed one) */
     else if (h > 24 && end_of_plate(lo[0], hi[0], mid, h)) return TALL_LEAVE;
     else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && (h <= 260 || (round_ && h <= 330))) fit[1] = 1 / more;
@@ -333,7 +335,7 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     if (b) {   /* (no more than some of a size: a page that turns would fill the log) */
         static u8 sizes[1024];
         u8 *n = &sizes[(u32)(b[132] * 31 + b[133] * 7 + b[134]) % 1024];
-        if (*n >= 40 && !results_on) return what;
+        if (*n >= 40 && !results_on && b[5] > 0) return what;   /* (texts have no size: all) */
         ++*n;
     }
     if (results_on) results_lines++; else lines++;
