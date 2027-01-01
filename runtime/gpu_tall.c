@@ -86,14 +86,15 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return TALL_LOWER_FREE;
     if (over_screen(bank)) return TALL_LEAVE;
-    /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then the ring and the arrow at the same place */
+    /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
+     * same place: four draws in all */
     static int bubble_left;
     static float bubble[2], bubble_up;
     int portrait = vs && ps && !strncmp(vs, "vs_545fbedf170d65dd", 19) && !strncmp(ps, "ps_fa756623279bf8bb", 19);
     if (portrait) {
         bubble[0] = bank[19]; bubble[1] = bank[23];
         bubble_up = bank[23] * (1 - 1 / more);
-        bubble_left = 3;
+        bubble_left = 4;
     }
     if (bubble_left > 0) {
         if (fabsf(bank[19] - bubble[0]) < 120 && fabsf(bank[23] - bubble[1]) < 120) {
