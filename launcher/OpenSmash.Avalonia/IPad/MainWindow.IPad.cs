@@ -29,7 +29,7 @@ public sealed partial class MainWindow
             string lines = Lines(Online(p, WithPrivatePlay(ticket)));
             Updater.Log(p.Root, await Task.Run(() => CompleteSave.Apply(p.Root)) is { Length: > 0 } said ? said : "complete save: nothing to do");
             bool modded = Surface.LaunchMode != "vanilla";
-            if (!GameData(p, modded)) { Surface.Alert("The game didn't start", "The game's data could not be switched. The app's folder has its log files."); return; }
+            if (IPad.Mods && !GameData(p, modded)) { Surface.Alert("The game didn't start", "The game's data could not be switched. The app's folder has its log files."); return; }
             if (IPad.PlayGame is not { } play) { Surface.Alert("The game didn't start", "This copy of the app has no game in it."); return; }
             await Task.Delay(300);   // (the starting screen is seen)
             Surface.GivePads(); PresenceStop(); _serviceTimer?.Stop(); _healTimer?.Stop();
@@ -49,6 +49,7 @@ public sealed partial class MainWindow
     // dump/mods/ipad_mods.json. The game reads whichever map romfs.cfg is; the game's own one is kept beside it.
     static string? ModsReady(OpenSmash.Core.Project p)
     {
+        if (!IPad.Mods) return null;
         try
         {
             string json = File.ReadAllText(p.PathIn("dump", "mods", "ipad_mods.json")); using var list = System.Text.Json.JsonDocument.Parse(json);

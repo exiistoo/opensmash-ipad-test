@@ -362,7 +362,7 @@ public sealed partial class ClassicSurface
             _modEmpty = index >= 0 ? "" : _modFind != "" ? "Try another name, or clear the search." : _modShow == "on" ? "Every mod is off." : _modShow == "off" ? "Every mod is on." : "No mod has a warning.";
             var m = index >= 0 ? _modLines[index] : _mods.Count > 0
                 ? new ModLine { Title = UiLocaleText("No mods match"), About = UiLocaleText(_modEmpty) }
-                : IPad.On ? new ModLine { Title = "No mods here", About = "Mods are made ready on your computer and copied to this iPad." }
+                : IPad.On ? new ModLine { Title = "No mods here", About = IPad.Mods ? "Mods are made ready on your computer and copied to this iPad." : "Mods come to the iPad in a later version." }
                 : new ModLine { Title = UiLocaleText("No mods yet"), About = UiLocaleText("Get some in Browse mods, or add one from a file. New ones turn on by themselves.") };
             if (index < 0 && !_modsChecked) m = new ModLine { Title = UiLocaleText("Your mods") };
             string of = index >= 0 ? PictureKey(m) : ""; if (of != _modPictureFor) (_modPictureFor, _modPictureForAt) = (of, Now);

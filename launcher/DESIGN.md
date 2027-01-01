@@ -97,6 +97,18 @@ The address and key of the account service are **not** in the public copy (`acco
 - **On the iPad** (run by the game's session): launcher-12 opens, every page works by touch, and Vanilla > Play starts Smash at 60 FPS. Tapping "Sign in" ended it: interpreted code has no ready call for a pair of two references. The next build compiles everything ahead and uses an object there.
 - **Not run on the iPad yet:** sign-in after that fix, a controller in the menus, the update notice, mods, Host and Join.
 
+### Builds and next step (2027-01-01, about 04:10)
+
+| Build | Commit | What | State |
+|---|---|---|---|
+| sign-in | f6033f6, branch `ipad-launcher-intel` (same code as 79c7f2a) | fix of the sign-in crash, nothing else new | compiling since 03:41; `ci2.sh` waits for it |
+| next | newest on `ipad-launcher` | controllers in the menus, update notice, sign-in goes on listening for half a minute when its page opens another app | queued for an Apple-chip Mac; merge into `ipad-launcher-intel` and push once the sign-in build there is done (a push there before that cancels it) |
+
+- The crash, from the iPad's log (`runs/L12b.txt`): Mono's interpreter at `interp.c:2737` needed `gsharedvt_out_sig (intptr, ValueTuple<long,long>&, intptr)`, which cannot be compiled on the device. If the compiled build ends there too, rethink; do not vary settings. Never swap laptop-built DLLs into a compiled build.
+- After the sign-in build: check its contents (frameworks, scene manifest, commit), send its number to the game's session.
+- To test on the iPad: the page opens and closes by itself, the account is still there after a restart (`config/session.dat`), Host, Join by code, the official lobby. A room by code needs no account; the lobby does.
+- **Mods are switched off** (`IPad.Mods` in `OpenSmash.Core/IPad.cs`; `OPENSMASH_IPAD_MODS=1` on the laptop) until sign-in and a whole match have worked. The files are ready in `on-device/mods`.
+
 ### Controllers in the menus
 
 `OpenSmash.iPad/Pads.cs` reads Apple's GameController; the launcher's own pad code does the rest. Checked on the laptop with a made-up DualSense (`preview.sh pad:dpdown,south`): signs, moving, choosing, turning pages, the Controls page. Compare the name and type with the game's log line `[input] player N: ...` on a real one.
