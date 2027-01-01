@@ -1,16 +1,16 @@
 name: iPad launcher
 on:
   push:
-    branches: [ipad-launcher]
+    branches: [ipad-launcher-intel]
 permissions:
   contents: read
 concurrency:
-  group: launcher
+  group: launcher-intel
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     permissions:
       contents: write   # (to publish the build as a prerelease)
     env:
@@ -20,6 +20,13 @@ jobs:
       AVALONIA_TELEMETRY_OPTOUT: 1
     steps:
       - uses: actions/checkout@v4
+      - name: The .NET and the Xcode that this needs
+        run: |
+          ls -d /Applications/Xcode*; dotnet --list-sdks
+          test -d "$DEVELOPER_DIR" || { echo "::error::no Xcode 26.0.1: $(ls -d /Applications/Xcode* | tr '\n' ' ')"; exit 1; }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.405
       - name: .NET's iOS parts
         run: |
           echo '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' > global.json
@@ -58,5 +65,5 @@ jobs:
         run: |
           mkdir log && cp setup.log build.log pack.log log/ 2>/dev/null || true
           echo "${{ github.sha }} ${{ github.run_number }} ${{ job.status }}" > log/state.txt
-          cd log && git init -q -b launcher-log && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Log of launcher build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" launcher-log
+          cd log && git init -q -b launcher-log-intel && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Log of launcher build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" launcher-log-intel
