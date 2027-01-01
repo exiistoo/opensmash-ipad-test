@@ -3716,6 +3716,17 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
         else up = 0;
         if (top <= 0 && bottom >= (i32)((float)rt_h * rt_sy)) { sc[1] = top; sc[3] = bottom; }   /* (only the game's own cut is kept: its panels go to the screen's edges) */
         if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= (params.fix[1] < 0 ? -1 : 1) * up * (float)rt_h * rt_sy / 1080; }
+        static int text_log = -1, text_lines;
+        static u32 text_seen[1024];
+        if (text_log < 0) text_log = getenv("SSBU_TEST_UNMOVED") != NULL;
+        if (text_log && bank[5] < 0 && text_lines < 900) {   /* (test: each text's place once) */
+            u32 key = (u32)(i32)(bank[3] * 200) * 7919u + (u32)(i32)(bank[7] * 200) + 1, *slot = &text_seen[key % 1024];
+            if (*slot != key) {
+                *slot = key; text_lines++;
+                fprintf(stderr, "[spread-text] what %d up %.0f x%.3f at %.0f %.0f w %.4f cut %d %d %d %d (was %d %d) view %.0f %.0f %.0f %.0f depth %d screen %d %s\n", what, up, fit[1], bank[3] * 960, bank[7] * 540, bank[11],
+                        sc[0], sc[1], sc[2], sc[3], top, bottom, vp.originX, vp.originY, vp.width, vp.height, dk.depth_on, draw_reads_screen, ps ? ps->name : "-");
+            }
+        }
         if (what == TALL_LOWER_FREE && fit[2] != 1) {   /* (wider too, round its own middle: by the viewport, which cuts nothing off) */
             const double px = (double)rt_w * rt_sx / 1920, mid = fit[5];
             vp.originX = (960 + mid) * px + (vp.originX - (960 + mid) * px) * fit[2];

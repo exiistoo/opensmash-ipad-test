@@ -138,7 +138,7 @@ static int plate(float l, float r, float mid, float h) {
 }
 static int end_of_plate(float l, float r, float mid, float h) {
     for (int i = 0; i < 256; i++)
-        if (plates[i].h > 0 && fabsf(plates[i].h - h) < 3 && fabsf(plates[i].mid - mid) < 2 && (fabsf(plates[i].l - r) < 3 || fabsf(plates[i].r - l) < 3)) return 1;
+        if (plates[i].h > 0 && fabsf(plates[i].h - h) < 3 && fabsf(plates[i].mid - mid) < 2 && (fabsf(plates[i].l - r) < 3 || fabsf(plates[i].r - l) < 3 || (l > plates[i].l - 3 && r < plates[i].r + 3))) return 1;
     return 0;
 }
 static int off_origin(float at, float size) {   /* (a panel lies round its place, or from it; a piece of a framed one does not) */
@@ -167,7 +167,7 @@ static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
     float w = hi[0] - lo[0], h = hi[1] - lo[1], mid = (lo[1] + hi[1]) / 2;
     fit[5] = (lo[0] + hi[0]) / 2;
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
-    if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return TALL_LEAVE;
+    if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return plate(lo[0], hi[0], mid, h);
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
         return TALL_LOWER_FREE;
