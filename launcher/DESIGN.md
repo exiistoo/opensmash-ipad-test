@@ -54,7 +54,7 @@ int opensmash_play_game(const char *documents, const char *environment);
 
 ## What the game side should still check or change
 
-1. **Online words.** `ssbu_ios_start` starts the game with `--status 10` only. The launcher now passes `SSBU_NET_RELAY`, `SSBU_NET_ROOM`, `SSBU_NET_NAME`, `SSBU_NET_DIRECT` as `tools/mac/launch.sh` does, which is enough to turn rollback on. The Mac start also passes `--online`; add it, or `settings_online()` stays false.
+1. **Online words.** Done in 643cc43, says the game's session (`--online`). The launcher also passes `SSBU_NET_RELAY`, `SSBU_NET_ROOM`, `SSBU_NET_NAME`, `SSBU_NET_DIRECT` as `tools/mac/launch.sh` does, which is enough to turn rollback on.
 2. **`env.txt` comes last.** `rt_ios_folder` runs after the launcher's variables are set and overwrites them. Empty it before a real test, mainly of `SSBU_*` network lines and bench switches.
 3. **Tests over USB.** With the launcher in front, `--ios-test` and the bench need Play pressed. An `env.txt` line read in the launcher's `Main` could press it. Not made.
 4. **SDL's window** must appear above the launcher's `UIWindow` in the same scene. Not tried.
@@ -89,4 +89,14 @@ The address and key of the account service are **not** in the public copy (`acco
 
 ## State
 
-@STATE@
+2027-01-01.
+
+- **Compiled for iOS:** yes, on GitHub's Mac, branch `ipad-launcher`. Releases are named `launcher-N`, about 30 MB, unsigned.
+- **Do not use launcher-7** (Skia missing) **or launcher-8** (no scene declaration, so perhaps no window). Use launcher-9 or later.
+- **Run on the laptop only** (`preview.sh`, drawn at 1210x834 points): Play, private room, mods, news, profile and all settings pages; settings written to the right files; the complete save applied to a copy of an iPad save, with its backup; Play and Host hand over the right variables.
+- **launcher-9** (commit 25ff6d8): built, contents checked, not run yet.
+- **On the iPad** (run by the game's session): launcher-7 started .NET with the game's addresses held, then stopped on the missing Skia. Still open: the launcher's page, touch, the memory left for the game, sign-in, and the hand-over to SDL's window.
+
+Two traps found in the finished app, for later updates:
+- SkiaSharp's newest iOS part wants the iOS 26.2 SDK. With 26.0, NuGet silently takes the one for computers, without the native library. The project names the iOS 18 part, and the build stops if the library is missing.
+- Avalonia 12 makes its window only through scenes, so `Info.plist` needs `UIApplicationSceneManifest`.

@@ -16,9 +16,34 @@ static class Start
 
     static void Main(string[] args)
     {
+        WriteErrors();
         IPad.PlayGame = opensmash_play_game;
         IPad.Open = Open;
-        UIApplication.Main(args, null, typeof(AppDelegate));
+        try { UIApplication.Main(args, null, typeof(AppDelegate)); }
+        catch (Exception e) { Note("main", e.ToString()); throw; }
+    }
+
+    // Documents/log-launcher.txt, new at each start: what ended the launcher, and the first errors it met, also those it dealt with.
+    static readonly object Gate = new();
+    static string? log;
+    static int met;
+    [ThreadStatic] static bool writing;
+    static void WriteErrors()
+    {
+        log = Path.Combine(IPad.Documents, "log-launcher.txt");
+        try { File.WriteAllText(log, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} started\n"); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log = null; return; }
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Note("ended by", e.ExceptionObject?.ToString());
+        // (an error that leaves .NET for Apple's code, as out of a start that UIKit called)
+        ObjCRuntime.Runtime.MarshalManagedException += (_, e) => Note("left .NET", e.Exception.ToString());
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) => { if (!writing && met < 60 && Interlocked.Increment(ref met) <= 60) Note("met", e.Exception.GetType() + ": " + e.Exception.Message + "\n" + e.Exception.StackTrace); };
+    }
+    static void Note(string how, string? what)
+    {
+        if (log == null || writing) return;
+        writing = true;
+        try { lock (Gate) File.AppendAllText(log, $"{DateTime.Now:HH:mm:ss.fff} {how}: {what}\n\n"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        finally { writing = false; }
     }
 
     // A page opens over the launcher, not in Safari: an app that is left stands still, and could not hear the answer of a sign-in.
