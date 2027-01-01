@@ -193,7 +193,7 @@ static int spread_draw(float more, const char *ps, const float *b, float fit[TAL
         fit[2] = more;
         return TALL_LOWER_FREE;
     }
-    if (!pages && hi[1] > 539 && lo[0] < -959 && hi[0] < -800 && h > 90 && h < 125) return plate(lo[0], hi[0], mid, h);   /* (the back button's plate, in the corner) */
+    if (!pages && hi[1] > 539 && lo[0] < -959 && hi[0] < -780 && h > 60 && h < 125) return plate(lo[0], hi[0], mid, h);   /* (the back button's plate, in the corner) */
     if (titled > 0) titled--;
     if (!pages && s[0] == 2040 && s[1] >= 50 && s[1] <= 200) titled = 600;
     else if (!pages && titled > 0 && w < 1400 && fabsf(mid) < 260 && fabsf(fit[5]) < 700) {   /* (the start screen's logo: all its pieces round one middle) */
@@ -271,13 +271,29 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         int what = spread_draw(more, ps, bank, up);
         return spread_said(vs, ps, bank, what, *up, "own-text");
     }
+    if (!spread && !results_on) {   /* (SSBU_TEST_UNMOVED=1: what is drawn flat in a filled fight or its loading without the HUD's mapping, each program once) */
+        static int on = -1;
+        static u32 seen[256];
+        if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
+        if (on && bank && (fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f || fabsf(bank[16] * bank[132]) > 1500)) {
+            u32 key = 2166136261u;
+            for (const char *q = vs ? vs : ""; *q; q++) key = (key ^ (u8)*q) * 16777619u;
+            for (const char *q = ps ? ps : ""; *q; q++) key = (key ^ (u8)*q) * 16777619u;
+            key = (key ^ (u32)(i32)(bank[132] + bank[133] * 3)) * 16777619u;
+            if (seen[key % 256] != key) {
+                seen[key % 256] = key;
+                fprintf(stderr, "[full-flat] %.12s %.12s p %.5f %.5f %.5f %.5f | %.4f m %.3f %.3f %.1f / %.3f %.3f %.1f box %.0f %.0f %.0f %.0f\n", vs ? vs : "-", ps ? ps : "-", bank[0], bank[3], bank[5], bank[7], bank[10],
+                        bank[16], bank[17], bank[19], bank[20], bank[21], bank[23], bank[132], bank[133], bank[134], bank[135]);
+            }
+        }
+    }
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, ps, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* Loading: each fighter's shadow picture is half the screen wide and just as tall as it: over its half of the screen, as a tile */
     {
-        const float *m = bank + 16, *s = bank + 132, w = s[0] * m[0], h = s[1] * m[5], mid = m[7] + (s[3] - s[1] / 2) * m[5], at = m[3] + (s[2] + s[0] / 2) * m[0];
+        const float *m = bank + 16, *s = bank + 132, w = fabsf(s[0] * m[0]), h = fabsf(s[1] * m[5]), mid = m[7] + (s[3] - s[1] / 2) * m[5], at = m[3] + (s[2] + s[0] / 2) * m[0];
         static int on = -1, said;
         if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
         if (on && said < 300 && w > 400 && h > 700) { said++; fprintf(stderr, "[full-big] %.12s %.12s box %.0f %.0f middle %.0f %.0f turned %.3f\n", vs ? vs : "-", ps ? ps : "-", w, h, at, mid, m[1]); }
