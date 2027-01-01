@@ -210,7 +210,8 @@ static int screen_chain(u64 p) {
         if (!screen_like(p) && !(*P(u64, p + 0x18) && screen_group(p))) return 0;
     return p == 0;
 }
-static int edge_panel(u64 pane, float more, const char *name, float *y, float *z) {
+static volatile int edges_on, results_on;
+static int edge_panel(u64 pane, float more, const char *name, float *y) {
     u64 parent = *P(u64, pane + 0x18);
     if (!parent || !strncmp(name, "set_cursor_", 11) || !strcmp(name, "720p") || !strncmp(name, "set_parts_arrow_", 16) || !strncmp(name, "set_panel_bg_", 13) ||
         !strcmp(P(char, parent + 0xb0), "timeup") || !screen_chain(parent) || screen_like(pane) || screen_group(pane)) return 0;
@@ -219,11 +220,14 @@ static int edge_panel(u64 pane, float more, const char *name, float *y, float *z
     if (lo >= 540 || hi <= -540) { *y *= more; return 1; }   /* (put away past the edge: past the screen's) */
     int top = hi >= 420, bottom = lo <= -420;
     if (top == bottom) return 0;
+    if (top && results_on) return 0;   /* (the winner's place stays by the name) */
+    for (u64 q = pane; q; q = *P(u64, q + 0x18)) {   /* (lists a cursor walks by place: as host.c) */
+        const char *n = P(char, q + 0xb0);
+        if (!strcmp(n, "menu_L") || !strcmp(n, "anim_T_00") || !strcmp(n, "option_menu")) return 0;
+    }
     *y += (top ? 540 : -540) * (more - 1);
-    *z += TALL_MARK;   /* (not cut where the middle ends) */
     return 1;
 }
-static volatile int edges_on;
 static void pane_calculate(Cpu *c) {
     u64 pane = c->x[0];
     float *y = NULL, was[2], more = more_next;
@@ -237,7 +241,7 @@ static void pane_calculate(Cpu *c) {
     } else if (more > 1) {
         float now[2] = {was[0] = *P(float, pane + 0x34), was[1] = *P(float, pane + 0x38)};
         int tag = tags_on && tall_tag(more, name, &now[0], &now[1]);
-        if (tag || (edges_on && edge_panel(pane, more, name, &now[0], &now[1]))) {
+        if (tag || (edges_on && edge_panel(pane, more, name, &now[0]))) {
             static char seen[4096];
             char key[40];
             snprintf(key, sizeof key, "|%.30s|", name);
@@ -249,7 +253,10 @@ static void pane_calculate(Cpu *c) {
             y[0] = now[0]; y[1] = now[1];
         }
     }
+    float *k = NULL, k0 = 0;   /* (the yellow frame just past the 16:9 screen's edges: hidden, as host.c does) */
+    if (edges_on && !strcmp(name, "edge_y")) { k = G2W(pane + 0x48, 4); k0 = *k; *k = 0; }
     rt_lookup(CALCULATE)(c);
+    if (k) *k = k0;
     if (y) { y[0] = was[0]; y[1] = was[1]; }
 }
 static void tags_follow(void) {
@@ -277,7 +284,12 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     int fighting = fight || (scene.fought && !scene.over), on = display_picture_full();   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
     static int results = -1;
     if (results < 0) { const char *e = getenv("SSBU_TEST_RESULTS"); results = e ? atoi(e) : 1; }   /* (test: 0, the results' camera is left alone) */
-    int want = on && !online && (inside || results);
+    /* before the fighters are there (the fighter select, loading) it is a menu */
+    static u64 lined_scene;
+    static int lined;
+    if (scene.scene != lined_scene) { lined_scene = scene.scene; lined = 0; }
+    if (line) lined = 1;
+    int want = on && !online && (scene.over ? results : inside && (lined || fight || scene.fought));
     int full = 0;
     u64 a = *P(u64, 0x7105337ce8ull), cam = 0;
     if (a && (a = *P(u64, a + 0x490))) cam = *P(u64, a + 0xd8) ? *P(u64, a + 0xe0) : 0x7105334060ull;
@@ -309,7 +321,8 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     int menu = menus && !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     in_menu = menu;
     tags_on = full && inside;
-    edges_on = full || (menu && menus == 2);
+    edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
+    results_on = scene.over;
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
 

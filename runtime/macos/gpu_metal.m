@@ -3703,6 +3703,8 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
         int what = tall_draw(tall_more(), rt_w, rt_h, dk.depth_on, draw_reads_screen, vs->name, ps ? ps->name : NULL, bank, &up);
         i32 top = sc[1], bottom = sc[3];
         if (what != TALL_LEAVE) tall_place(tall_more(), (float)rt_h * rt_sy, &vp.originY, &vp.height, &sc[1], &sc[3]);
+        else up = 0;
+        if (top <= 0 && bottom >= (i32)((float)rt_h * rt_sy)) { sc[1] = top; sc[3] = bottom; }   /* (only the game's own cut is kept: its panels go to the screen's edges) */
         if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= params.fix[1] * up * (float)rt_h * rt_sy / 1080; }
     }
     GBuf *ibuf = NULL;
