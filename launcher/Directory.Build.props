@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!-- (the release this is made from: the launcher names itself by it) -->
+    <Version>0.6.8</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <DefineConstants>$(DefineConstants);IPAD</DefineConstants>
+    <NoWarn>$(NoWarn);CA1416;CA1422</NoWarn>
+  </PropertyGroup>
+</Project>

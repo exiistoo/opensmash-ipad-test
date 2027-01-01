@@ -1,0 +1,47 @@
+name: iPad launcher
+on:
+  push:
+    branches: [ipad-launcher]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: write   # (to publish the build as a prerelease)
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      AVALONIA_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: .NET's iOS parts
+        run: |
+          dotnet --version && xcodebuild -version
+          sudo dotnet workload install ios --version 10.0.405.2
+          dotnet workload list
+      - name: The stand-in for the game's runtime
+        run: bash launcher/OpenSmash.iPad/Runtime/build_stand_in.sh "$RUNNER_TEMP"
+      - name: The app
+        run: |
+          set -o pipefail
+          dotnet build launcher/OpenSmash.iPad/OpenSmash.iPad.csproj -c Release --tl:off -v m -p:OpenSmashRuntimeFramework="$RUNNER_TEMP/OpenSmashRuntime.framework" 2>&1 | tee build.log || {
+            grep -E "error" build.log | sort -u | head -8 | while read -r l; do echo "::error::${l:0:3500}"; done; exit 1; }
+      - name: Sign ad hoc and pack
+        run: |
+          app=$(find launcher/OpenSmash.iPad/bin/Release -name SmashTest.app -maxdepth 4 | head -1)
+          mkdir -p out/Payload && ditto "$app" out/Payload/SmashTest.app && cd out/Payload/SmashTest.app
+          find . -maxdepth 2 | sort | head -80
+          otool -L SmashTest | head -40; codesign -d --entitlements - . 2>&1 | head -20 || true
+          for f in Frameworks/*; do codesign -f -s - "$f"; done
+          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/launcher/OpenSmash.iPad/Entitlements.plist" --generate-entitlement-der .
+          cd ../.. && zip -qry SmashTest-launcher.ipa Payload && du -sh Payload && ls -l SmashTest-launcher.ipa
+      - name: Publish the test app (no game files in it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "launcher-${{ github.run_number }}" out/SmashTest-launcher.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Untested launcher build ${{ github.run_number }}" \
+            --notes "Unsigned and untested: OpenSmash 0.6.8's launcher (GPL v3) changed to run on an iPad, an unofficial experiment. No game files, no game. Built from $GITHUB_SHA."
