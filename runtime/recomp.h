@@ -215,8 +215,8 @@ static inline void stv128(Cpu *c, int n, u64 a) { memcpy(RT_HOST(a), &c->v[n], 1
 #endif
 #define RT_MARK_SHIFT 8
 #define RT_MARK_REACH 128
-#ifdef RT_IOS   /* the table: [0x7790000000, 0x77A0000000), between the guest's thread-local regions and the fonts (host.h) */
-#define RT_MARK_OF(a) ((u8 *)(uintptr_t)(0x7720000000ull + ((u64)(a) >> RT_MARK_SHIFT)))
+#ifdef RT_IOS   /* the table: [0x7370000000, 0x7380000000), above NATIVE_BASE's megabyte (host.h); its base is one instruction (occ_arm.c mb) */
+#define RT_MARK_OF(a) ((u8 *)(uintptr_t)(0x7300000000ull + ((u64)(a) >> RT_MARK_SHIFT)))
 #elif defined(__APPLE__)
 /* macOS: inside rt_guest_window() at guest offset [0x60000000, 0x80000000) (512 MB, unused by the game).
  * Uses RT_MEMBASE (already in x17 in occ_arm.c), so no extra register is reserved. */
