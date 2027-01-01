@@ -225,7 +225,7 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[1] = 1 / more; fit[0] = 30 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
-    if (!pages && w > 1380 && h > 300 && h < 500 && fabsf(mid - 236) < 12) {   /* (READY TO FIGHT!: all its pieces round one middle) */
+    if (!pages && w > 1250 && h > 260 && h < 520 && fabsf(mid - 226) < 34) {   /* (READY TO FIGHT!: all its pieces round one middle; its words, 1400 x 320 at 212 and a little smaller or larger as they come, too) */
         fit[1] = 1 / more; fit[0] = 236 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
