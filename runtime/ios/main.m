@@ -25,6 +25,7 @@ int rt_guest_window(void);
 int rt_window_init(void);
 void *rt_metal_layer(void);
 void rt_ios_space(const char *when);
+int rt_ios_stacks(void);
 
 static char modules[1100];
 
@@ -161,6 +162,7 @@ int main(int argc, char **argv) {
     NSOperatingSystemVersion v = NSProcessInfo.processInfo.operatingSystemVersion;
     fprintf(stderr, "[ios] OpenSmash iPad test, iPadOS %ld.%ld.%ld, %.0f MB allowed\n", (long)v.majorVersion, (long)v.minorVersion, (long)v.patchVersion,
             os_proc_available_memory() / 1048576.0);
+    step("stacks", rt_ios_stacks());
     step("address-window", rt_guest_window());   /* (now, before UIKit and Metal can take any of it) */
     return SDL_RunApp(argc, argv, app_main, NULL);
 }

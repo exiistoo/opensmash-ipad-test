@@ -46,16 +46,34 @@ static void collect(void) {
     }
 }
 
+/* The places reserved: first thing in main, before anything of the system's settles there (Metal or SDL does).
+ * Only mach_vm_map may put something up here; over what it made, mmap may too. */
+int rt_ios_stacks(void) {
+    mach_vm_address_t a = AT;
+    if (ready) return ready > 0;
+    kern_return_t kr = mach_vm_map(mach_task_self(), &a, PLACES * PLACE, 0, VM_FLAGS_FIXED, MEMORY_OBJECT_NULL, 0, FALSE, VM_PROT_NONE,
+                                   VM_PROT_READ | VM_PROT_WRITE, VM_INHERIT_DEFAULT);
+    ready = kr != KERN_SUCCESS || pthread_key_create(&key, ending) ? -1 : 1;
+    if (kr != KERN_SUCCESS) {
+        fprintf(stderr, "[ios] the stacks' place: %s; there already:", mach_error_string(kr));
+        for (int n = 0; n < 12; n++) {
+            mach_vm_size_t size = 0;
+            vm_region_basic_info_data_64_t vi;
+            mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+            mach_port_t object;
+            if (mach_vm_region(mach_task_self(), &a, &size, VM_REGION_BASIC_INFO_64, (vm_region_info_t)&vi, &count, &object) != KERN_SUCCESS || a >= AT + PLACES * PLACE) break;
+            fprintf(stderr, " %#llx+%#llx", a, size);
+            a += size;
+        }
+        fprintf(stderr, "\n");
+    }
+    return ready > 0;
+}
+
 /* (lock held) n places in a row with fresh pages, or -1. */
 static int take(int n) {
     int at = -1;
-    if (!ready) {   /* (only mach_vm_map may put something up here; over what it made, mmap may too) */
-        mach_vm_address_t a = AT;
-        kern_return_t kr = mach_vm_map(mach_task_self(), &a, PLACES * PLACE, 0, VM_FLAGS_FIXED, MEMORY_OBJECT_NULL, 0, FALSE, VM_PROT_NONE,
-                                       VM_PROT_READ | VM_PROT_WRITE, VM_INHERIT_DEFAULT);
-        ready = kr != KERN_SUCCESS || pthread_key_create(&key, ending) ? -1 : 1;
-        fprintf(stderr, "[ios] the stacks' place: %s\n", mach_error_string(kr));
-    }
+    if (!ready) rt_ios_stacks();
     if (ready < 0) return -1;
     collect();
     for (int i = 0, run = 0; i < PLACES && at < 0; i++) {

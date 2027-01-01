@@ -32,6 +32,7 @@ static int on = -1;
 static int play = 0;   /* SSBU_BENCH_PLAY=1: the player's own pads play the match (the menus stay the bench's) */
 static struct { char name[32]; int kind, costume; } want[2] = {{"", -1, 0}, {"mario", -1, 0}};
 static double seconds = 20, menu_timeout = 180;
+static int skip;
 static double menu_speed = 1;   /* SSBU_BENCH_SPEED: the menus' presses this many times as fast */
 static volatile double setup_at = -1, match_at = -1, last_frame = -1;
 static volatile long frames;
@@ -57,6 +58,7 @@ int bench_on(void) {
     if (getenv("SSBU_BENCH_SECONDS")) seconds = atof(getenv("SSBU_BENCH_SECONDS"));
     play = getenv("SSBU_BENCH_PLAY") && atoi(getenv("SSBU_BENCH_PLAY"));
     if (getenv("SSBU_BENCH_SPEED") && atof(getenv("SSBU_BENCH_SPEED")) > 0) menu_speed = atof(getenv("SSBU_BENCH_SPEED"));
+    skip = getenv("SSBU_BENCH_SKIP") && atoi(getenv("SSBU_BENCH_SKIP"));
     if (getenv("SSBU_BENCH_MENU_TIMEOUT")) menu_timeout = atof(getenv("SSBU_BENCH_MENU_TIMEOUT"));
     fprintf(stderr, "[bench] %s c%02d vs %s c%02d, %.0f s of play\n", want[0].name, want[0].costume, want[1].name, want[1].costume, seconds);
     CloseHandle(CreateThread(NULL, 0, bench_watch, NULL, 0, NULL));
@@ -183,8 +185,9 @@ u64 bench_buttons(i32 *lx, i32 *ly) {
     t *= menu_speed;
     for (u32 i = 0; i < sizeof MENUS / sizeof *MENUS; i++)
         if (t >= MENUS[i].at && t < MENUS[i].at + 0.25 * menu_speed) buttons |= 1ull << MENUS[i].button;
-    /* (a new save's "Joins the Battle!" and "New stage added!" screens: X skips each) */
-    if (!buttons && real > 6 && t < CSS_FIRST && real - (int)real < 0.12) buttons |= 1ull << B_X;
+    /* (SSBU_BENCH_SKIP=1, a new save only: X skips its "Joins the Battle!" and "New stage added!" screens. On any other save X opens
+     * the rules' editor) */
+    if (skip && !buttons && real > 6 && t < CSS_FIRST && real - (int)real < 0.12) buttons |= 1ull << B_X;
     if (t >= CSS_FIRST) {
         int attempt = (int)((t - CSS_FIRST) / CSS_EVERY);
         double into = t - CSS_FIRST - attempt * CSS_EVERY;
