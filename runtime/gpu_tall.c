@@ -120,6 +120,27 @@ static int over_screen(const float *b) {
     return (in_menu ? hi[0] - lo[0] > 960 : lo[0] < -959 && hi[0] > 959) && lo[1] < -539 && hi[1] > 539;
 }
 
+/* A filled fight or its loading: a pane that covers all but the edge of the screen, moved a little or on its side (a flash) */
+static int nearly_over_screen(const float *b) {
+    const float *m = b + 16, *s = b + 132;
+    float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+    int flat = fabsf(m[1]) < 1e-3f && fabsf(m[4]) < 1e-3f, side = fabsf(m[0]) < 1e-3f && fabsf(m[5]) < 1e-3f;
+    if (!flat && !side) return 0;
+    for (int k = 0; k < 4; k++) {
+        float x = (float)(k & 1) * s[0] + s[2], y = s[3] - (float)(k >> 1) * s[1];
+        float p[2] = {m[0] * x + m[1] * y + m[3], m[4] * x + m[5] * y + m[7]};
+        for (int i = 0; i < 2; i++) { lo[i] = fminf(lo[i], p[i]); hi[i] = fmaxf(hi[i], p[i]); }
+    }
+    int near_ = lo[0] < -900 && hi[0] > 900 && lo[1] < -500 && hi[1] > 500;
+    static int on = -1, said;
+    if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
+    if (on && said < 400 && hi[0] - lo[0] > 1500 && hi[1] - lo[1] > 700) {
+        said++;
+        fprintf(stderr, "[full-pane] x %.1f to %.1f y %.1f to %.1f side %d near %d\n", lo[0], hi[0], lo[1], hi[1], side, near_);
+    }
+    return near_;
+}
+
 /* A menu made for the taller screen: everything stays at its place on the stretched page (so a cursor still meets what it points at), plates and
  * backgrounds grow with it, and text, icons and pictures keep their own shape round their own middle. *up: as a bubble's. */
 static volatile int spread;
@@ -294,6 +315,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, ps, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
+    if (!results_on && nearly_over_screen(bank)) return TALL_LEAVE;
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* Loading: each fighter's shadow picture is half the screen wide and just as tall as it: over its half of the screen, as a tile */
     {
