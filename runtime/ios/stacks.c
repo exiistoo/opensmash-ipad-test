@@ -1,7 +1,8 @@
 /* Thread stacks for iPadOS. An app without extended addressing has only a gigabyte or two of ordinary address space left
- * beside the game's library, and the game's threads ask for 256 MiB of stack each (kernel.c HOST_STACK). The 4 GiB just
- * below the guest window (0x7000000000) are free and nothing else is ever put there, so the big stacks live in it:
- * 1024 places of 4 MiB, eight for a thread, one for a fiber, with a guard page at the foot of each stack. A place is used again once its thread is really gone (its
+ * beside the game's library, and the game's threads ask for 256 MiB of stack each (kernel.c HOST_STACK). Of the 4 GiB just
+ * below the guest window, the system puts the game's library (1 GB in one piece, which fits nowhere else) in the lower half;
+ * the big stacks live in the upper one, from 0x7080000000:
+ * 512 places of 4 MiB, eight for a thread, one for a fiber, with a guard page at the foot of each stack. A place is used again once its thread is really gone (its
  * Mach port is dead: a thread still runs on its stack while it ends). */
 #include <errno.h>
 #include <mach/mach.h>
@@ -13,9 +14,9 @@
 #include <stdio.h>
 #include <sys/mman.h>
 
-#define AT 0x7000000000ull
+#define AT 0x7080000000ull
 #define PLACE (4ull << 20)
-#define PLACES 1024
+#define PLACES 512
 #define THREAD_PLACES 8
 #define GUARD 16384ull
 #define MAIN_PLACES 32   /* (the game's first thread: 128 MiB) */
