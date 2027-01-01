@@ -4290,12 +4290,12 @@ __declspec(noinline) int rb_save(Cpu *c, u64 frame) {
 #ifdef __linux__
     hold_asleep = !keep_hold;   /* (a load straight after it needs them awake) */
 #endif
-    int held = hold(c->thread, &n);
+    int got = hold(c->thread, &n);   /* (not named held: that is the flag set below for the load that follows) */
 #ifdef __linux__
     hold_asleep = 0;
 #endif
     rb_park_quick_ms = quick;
-    if (!held) {
+    if (!got) {
         if (quick <= 0 && ++save_fails % 60 == 0) fprintf(stderr, "[rb] hold: %u saves in a row the threads didn't stop for\n", save_fails);
         refused++;
         return 0;
