@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the launcher's window is on an iPad, where there are no windows: a control that fills the screen and has the members of Avalonia's
-// Window that MainWindow uses. The page is kept 16:9 in the middle, as the desktop window's is.
+// Window that MainWindow uses. The page fills it, as tall as the screen is (ClassicSurface.PageScale).
 using Avalonia;
-using Avalonia.Layout;
 using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
@@ -68,13 +67,6 @@ public class IPadWindow : UserControl
         if (IsActive == yes) return;
         IsActive = yes;
         if (yes && _shown) Activated?.Invoke(this, EventArgs.Empty);
-    }
-
-    protected override Avalonia.Size ArrangeOverride(Avalonia.Size final)
-    {
-        double w = Math.Min(final.Width, final.Height * 16 / 9), h = w * 9 / 16;
-        foreach (var child in VisualChildren.OfType<Layoutable>()) child.Arrange(new Rect((final.Width - w) / 2, (final.Height - h) / 2, w, h));
-        return final;
     }
 }
 
