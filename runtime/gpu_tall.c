@@ -246,8 +246,8 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         tiles_seen = 0;
         disc[0] = m[3] * unit; disc[1] = m[7] * unit; disc[2] = 304 * RING / 1.035f * fabsf(m[0]) * unit;
     }
-    if (pages && s[0] == 260 && s[1] == 412 && s[2] == -260 && s[3] == 412) {   /* (the white round the ring at the chosen tile Smash: wider with the ring, by its middle at 9, 29) */
-        fit[2] = RING; fit[1] = 1.19f / more; fit[5] = 9; fit[0] = 29 * (1 - fit[1]);
+    if (pages && s[0] == 260 && s[1] == 412 && s[2] == -260 && s[3] == 412) {   /* (the white round the ring at the chosen tile Smash: wider with the ring, by its inner edge, which meets the tile's frame) */
+        fit[2] = (306 * RING - 46) / 260; fit[1] = 1.19f / more; fit[5] = hi[0]; fit[0] = 29 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
     if (pages && ((s[0] == s[1] && ((s[0] == 452 || s[0] == 544 || s[0] == 500) ? s[2] == -s[0] / 2 : s[0] == 250 && (s[2] == -250 || s[2] == 0) && (s[3] == 250 || s[3] == 0)))   /* (the last: in four quarters) */
@@ -273,6 +273,7 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
     int round_ = w > 0.74f * h && w < 1.35f * h;
     if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: larger, a circle over all of its tiles' taller hole and the line round it; what lies behind it a little larger) */
         fit[2] = s[0] > 530 ? sqrtf(more) : more * 1.035f; fit[1] = fit[2] / more;
+        if (s[0] == 420 && s[1] == 420 && s[3] == 0 && m[3] > -620 && m[3] < -460) fit[6] = -46;   /* (the word Smash and its sign, one picture: clear of the larger ring) */
     } else if (!pages && w > 2.6f * h && (h > 24 || w > 8 * h)) return plate(lo[0], hi[0], mid, h);   /* (a bar, or the thin middle of a framed one) */
     else if (h > 24 && end_of_plate(lo[0], hi[0], mid, h)) return TALL_LEAVE;
     else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && (h <= 260 || (round_ && h <= 330))) fit[1] = 1 / more;
