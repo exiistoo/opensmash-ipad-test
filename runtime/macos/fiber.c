@@ -7,6 +7,7 @@
  * Its first 0x500 bytes are the block rollback netplay saves and restores whole (hle_fiber.c), laid
  * out as Windows' and Linux's: StackBase (the stack's top) at +0x10, StackLimit at +0x18,
  * DeallocationStack at +0x20, the CONTEXT at +0x30 with the saved stack pointer at +0x30+0x98. */
+#include <TargetConditionals.h>
 #include <mach/vm_statistics.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,12 +57,22 @@ LPVOID ConvertThreadToFiberEx(LPVOID param, DWORD flags) {
 LPVOID ConvertThreadToFiber(LPVOID param) { return ConvertThreadToFiberEx(param, 0); }
 
 #define GUARD 0x10000
+#if TARGET_OS_IPHONE   /* (ios/stacks.c: 64 MB each would not fit) */
+void *rt_ios_fiber_stack(size_t *size);
+void rt_ios_fiber_stack_free(void *p, size_t size);
+#define munmap rt_ios_fiber_stack_free
+#endif
 
 LPVOID CreateFiberEx(SIZE_T commit, SIZE_T reserve, DWORD flags, LPFIBER_START_ROUTINE fn, LPVOID param) {
     (void)flags;
     size_t size = reserve ? reserve : commit ? commit : (1u << 20);
     size = (size + 0xFFFF) & ~(size_t)0xFFFF;
+#if TARGET_OS_IPHONE
+    u8 *stack = rt_ios_fiber_stack(&size);
+    if (stack != MAP_FAILED) size -= GUARD;
+#else
     u8 *stack = mmap(NULL, size + GUARD, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, VM_MAKE_TAG(VM_MEMORY_STACK), 0);
+#endif
     if (stack == MAP_FAILED) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL; }
     mprotect(stack, GUARD, PROT_NONE);   /* a guard below */
     Fiber *f = calloc(1, sizeof *f);
