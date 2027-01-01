@@ -216,7 +216,7 @@ static int spread_draw(float more, const char *ps, const float *b, float fit[TAL
     int round_ = w > 0.74f * h && w < 1.35f * h;
     if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: larger, a circle over all of its tiles' taller hole and the line round it; what lies behind it a little larger) */
         fit[2] = s[0] > 530 ? sqrtf(more) : more * 1.035f; fit[1] = fit[2] / more;
-    } else if (!pages && w > 2.6f * h && h > 24) return plate(lo[0], hi[0], mid, h);   /* (a bar) */
+    } else if (!pages && w > 2.6f * h && (h > 24 || w > 8 * h)) return plate(lo[0], hi[0], mid, h);   /* (a bar, or the thin middle of a framed one) */
     else if (h > 24 && end_of_plate(lo[0], hi[0], mid, h)) return TALL_LEAVE;
     else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && (h <= 260 || (round_ && h <= 330))) fit[1] = 1 / more;
     else return plate(lo[0], hi[0], mid, h);
