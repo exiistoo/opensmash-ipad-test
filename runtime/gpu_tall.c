@@ -171,7 +171,7 @@ static int picture(const char *ps, const float *b) {
         for (int k = 0; k < 6 && same; k++) same = fabsf(pictures[i][k] - at[k]) < 1;
         if (same) return 1;
     }
-    if (!ps || strncmp(ps, "ps_568666b7bc8b5e3c", 19) || b[10] < -0.5f || !(b[132] > 0)) return 0;
+    if (!ps || strncmp(ps, "ps_568666b7bc8b5e3c", 19) || b[10] < -0.5f || !(b[132] > 0) || b[132] > 1300) return 0;   /* (1400 x 320: the shimmer on READY TO FIGHT!) */
     static int on = -1, said;
     if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
     if (on && said < 40) { said++; fprintf(stderr, "[spread-picture] at %.0f %.0f box %.0f %.0f %.0f %.0f\n", at[0], at[1], at[2], at[3], at[4], at[5]); }
