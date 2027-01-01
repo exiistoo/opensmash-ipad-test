@@ -3714,7 +3714,17 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
             }
         }
         else up = 0;
-        if (top <= 0 && bottom >= (i32)((float)rt_h * rt_sy)) { sc[1] = top; sc[3] = bottom; }   /* (only the game's own cut is kept: its panels go to the screen's edges) */
+        if (what != TALL_LEAVE) {   /* (only the game's own cut is kept: its panels go to the screen's edges, and a cut that ends at an edge of its picture goes there with them) */
+            const i32 all = (i32)((float)rt_h * rt_sy);
+            static int cut_log = -1, cut_lines;
+            if (cut_log < 0) cut_log = getenv("SSBU_TEST_UNMOVED") != NULL;
+            if (cut_log && what != TALL_LOWER_FREE && cut_lines < 60 && (top <= 0) != (bottom >= all)) {
+                static i32 cut_was[2] = {-1, -1};
+                if (cut_was[0] != top || cut_was[1] != bottom) { cut_was[0] = top; cut_was[1] = bottom; cut_lines++; fprintf(stderr, "[full-cut] %d to %d of %d, was put at %d to %d\n", top, bottom, all, sc[1], sc[3]); }
+            }
+            if (top <= 0) sc[1] = top;
+            if (bottom >= all) sc[3] = bottom;
+        }
         if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= (params.fix[1] < 0 ? -1 : 1) * up * (float)rt_h * rt_sy / 1080; }
         static int text_log = -1, text_lines;
         static u32 text_seen[1024];
