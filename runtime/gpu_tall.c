@@ -139,7 +139,7 @@ static int end_of_plate(float l, float r, float mid, float h) {
 static int off_origin(float at, float size) {   /* (a panel lies round its place, or from it; a piece of a framed one does not) */
     return fabsf(at) > 0.6f && fabsf(fabsf(at) - size / 2) > 0.6f && fabsf(fabsf(at) - size) > 0.6f;
 }
-static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
+static int spread_draw(float more, const float *b, int portrait, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
     int pages = b[10] < -0.5f;   /* (the main menu's pages: through a view of 45 degrees, 1303.7 away, where a unit is a pixel) */
     if (fabsf(b[7]) > 1e-6f || b[5] < 0) {   /* (text: its own place is in the first matrix, its own y goes down) */
@@ -162,6 +162,18 @@ static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
     float w = hi[0] - lo[0], h = hi[1] - lo[1], mid = (lo[1] + hi[1]) / 2;
     fit[5] = (lo[0] + hi[0]) / 2;
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
+    if (pages && lo[0] < -950 && hi[0] < -350 && w > 250 && h > 800) {   /* (a page's picture at the left: wider by as much as it is taller, out past the screen's side; its inner edge stays) */
+        fit[2] = more; fit[5] = hi[0];
+        return TALL_LOWER_FREE;
+    }
+    if (pages && fabsf(fit[5]) < 2 && w > 940 && w < 948 && h > 130 && h < 530 && hi[1] < 420) {   /* (World of Light's name, in two pieces: round the middle of both) */
+        fit[1] = 1 / more; fit[0] = 96 * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && portrait && w > 200 && h > 200) {   /* (the chosen fighter's picture: as a tile) */
+        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
+        return TALL_LOWER_FREE;
+    }
     if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return plate(lo[0], hi[0], mid, h);
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
@@ -172,7 +184,7 @@ static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
         fit[2] = sqrtf(more); fit[1] = fit[2] / more;
     } else if (!pages && w > 2.6f * h && h > 24) return plate(lo[0], hi[0], mid, h);   /* (a bar) */
     else if (h > 24 && end_of_plate(lo[0], hi[0], mid, h)) return TALL_LEAVE;
-    else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && h <= 260) fit[1] = 1 / more;
+    else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && (h <= 260 || (round_ && h <= 330))) fit[1] = 1 / more;
     else return plate(lo[0], hi[0], mid, h);
     fit[0] = mid * (1 - fit[1]);
     return TALL_LOWER_FREE;
@@ -217,7 +229,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (bank && bank[10] < -0.5f && fabsf(bank[5] - 2.41421f) < 1e-3f && bank[132] == 1920 && bank[133] == 1080 && fabsf(bank[27] + 1303.675f) < 0.1f && fabsf(bank[16] - 1) < 1e-3f) pages_drawn++;
     if (spread && bank && bank[10] < -0.5f) {
         up[1] = 1;
-        int what = spread_draw(more, bank, up);
+        int what = spread_draw(more, bank, vs && !strncmp(vs, "vs_545fbedf170d65dd", 19), up);
         return spread_said(vs, ps, bank, what, *up, "page");
     }
     if (results_on && !spread && bank && results_low(bank)) {
@@ -226,7 +238,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     }
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
-    if (spread) { up[1] = 1; int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
+    if (spread) { up[1] = 1; int what = spread_draw(more, bank, vs && !strncmp(vs, "vs_545fbedf170d65dd", 19), up); return spread_said(vs, ps, bank, what, *up, "own"); }
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
      * same place: four draws in all */
