@@ -131,6 +131,18 @@ def play_parts(objects, libs):
     subprocess.run(["zip", "-qry", os.path.join(OUT, "play.zip"), "."], cwd=play, check=True)
 
 
+def play_test():
+    """out/PlayTest.ipa: a small app with the launcher's parts in it, which presses Play by itself (tools/ios/playtest.m)."""
+    app = os.path.join(OUT, "playtest", "Payload", "SmashTest.app")
+    subprocess.run(["ditto", APP, app], check=True)
+    subprocess.run(["ditto", os.path.join(OUT, "play"), os.path.join(app, "Frameworks")], check=True)
+    subprocess.run([CLANG, *TARGET, "-O1", "-fobjc-arc", os.path.join(ROOT, "tools", "ios", "playtest.m"), "-framework", "UIKit", "-framework", "Foundation",
+                    os.path.join(OUT, "play", "OpenSmashRuntime.framework", "OpenSmashRuntime"), "-Wl,-rpath,@executable_path/Frameworks", "-o", os.path.join(app, "SmashTest")], check=True)
+    subprocess.run(["plutil", "-replace", "UIApplicationSceneManifest", "-json", '{"UIApplicationSupportsMultipleScenes":false}', os.path.join(app, "Info.plist")], check=True)
+    subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", os.path.join(APP_FILES, "entitlements.plist"), "--generate-entitlement-der", app], check=True)
+    subprocess.run(["zip", "-qry", os.path.join(OUT, "PlayTest.ipa"), "Payload"], cwd=os.path.join(OUT, "playtest"), check=True)
+
+
 def main():
     t0 = time.time()
     shutil.rmtree(OUT, ignore_errors=True)
@@ -160,6 +172,7 @@ def main():
     subprocess.run(["codesign", "-f", "-s", "-", os.path.join(APP, "Frameworks", "SDL3.framework")], check=True)
     subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", os.path.join(APP_FILES, "entitlements.plist"), "--generate-entitlement-der", APP], check=True)
     subprocess.run(["zip", "-qry", "SmashTest.ipa", "Payload"], cwd=OUT, check=True)
+    play_test()
     print(f"{os.path.getsize(os.path.join(OUT, 'SmashTest.ipa')) / 1e6:.1f} MB in {time.time() - t0:.0f} s")
 
 

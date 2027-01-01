@@ -27,6 +27,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${{ github.run_number }}" out/SmashTest.ipa out/play.zip out/ssbu.syms out/play.syms --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "build-${{ github.run_number }}" out/SmashTest.ipa out/play.zip out/PlayTest.ipa out/ssbu.syms out/play.syms --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --title "Untested build ${{ github.run_number }}" \
             --notes "Unsigned and untested: an unofficial experiment in progress. No game files. Built from $GITHUB_SHA."
