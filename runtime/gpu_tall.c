@@ -128,6 +128,21 @@ static int over_screen(const float *b) {
 /* A menu made for the taller screen: everything stays at its place on the stretched page (so a cursor still meets what it points at), plates and
  * backgrounds grow with it, and text, icons and pictures keep their own shape round their own middle. *up: as a bubble's. */
 static volatile int spread;
+/* Plates drawn lately, grown with the page: what is as high, at the same height and touches one is an end piece of it and grows too */
+static struct { float l, r, mid, h; } plates[256];
+static unsigned plate_n;
+static int plate(float l, float r, float mid, float h) {
+    plates[plate_n++ % 256] = (typeof(plates[0])){l, r, mid, h};
+    return TALL_LEAVE;
+}
+static int end_of_plate(float l, float r, float mid, float h) {
+    for (int i = 0; i < 256; i++)
+        if (plates[i].h > 0 && fabsf(plates[i].h - h) < 3 && fabsf(plates[i].mid - mid) < 2 && (fabsf(plates[i].l - r) < 3 || fabsf(plates[i].r - l) < 3)) return 1;
+    return 0;
+}
+static int off_origin(float at, float size) {   /* (a panel lies round its place, or from it; a piece of a framed one does not) */
+    return fabsf(at) > 0.6f && fabsf(fabsf(at) - size / 2) > 0.6f && fabsf(fabsf(at) - size) > 0.6f;
+}
 static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
     int pages = b[10] < -0.5f;   /* (the main menu's pages: through a view of 45 degrees, 1303.7 away, where a unit is a pixel) */
@@ -151,15 +166,18 @@ static int spread_draw(float more, const float *b, float fit[TALL_FIT]) {
     float w = hi[0] - lo[0], h = hi[1] - lo[1], mid = (lo[1] + hi[1]) / 2;
     fit[5] = (lo[0] + hi[0]) / 2;
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
-    if (!pages && w > 118 && w < 175 && h > 66 && h < 100 && fabsf(m[1]) < 1e-3f) {   /* (a fighter's tile: as tall as the page makes it, wider by as much, its sides cut) */
+    if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return TALL_LEAVE;
+    if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
         return TALL_LOWER_FREE;
     }
     int round_ = w > 0.74f * h && w < 1.35f * h;
     if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: a little larger, its tiles leave a taller hole) */
         fit[2] = sqrtf(more); fit[1] = fit[2] / more;
-    } else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && h <= 260) fit[1] = 1 / more;
-    else return TALL_LEAVE;
+    } else if (!pages && w > 2.6f * h && h > 24) return plate(lo[0], hi[0], mid, h);   /* (a bar) */
+    else if (h > 24 && end_of_plate(lo[0], hi[0], mid, h)) return TALL_LEAVE;
+    else if (pages ? (w <= 260 && h <= 200) || (round_ && h <= 260) : w <= 330 && h <= 260) fit[1] = 1 / more;
+    else return plate(lo[0], hi[0], mid, h);
     fit[0] = mid * (1 - fit[1]);
     return TALL_LOWER_FREE;
 }
@@ -179,7 +197,14 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     }
     u32 *slot = &seen[key % 4096];
     if (*slot == key) return what;
-    *slot = key; lines++;
+    *slot = key;
+    if (b) {   /* (no more than some of a size: a page that turns would fill the log) */
+        static u8 sizes[1024];
+        u8 *n = &sizes[(u32)(b[132] * 31 + b[133] * 7 + b[134]) % 1024];
+        if (*n >= 10) return what;
+        ++*n;
+    }
+    lines++;
     if (!b) fprintf(stderr, "[spread] %s %.12s %.12s no bank\n", why, vs ? vs : "-", ps ? ps : "-");
     else fprintf(stderr, "[spread] %s what %d up %.0f %.12s %.12s p %.5f %.5f %.5f %.5f | %.5f %.4f m %.3f %.3f %.1f / %.3f %.3f %.1f z %.3f box %.0f %.0f %.0f %.0f\n", why, what, up, vs ? vs : "-", ps ? ps : "-",
                  b[0], b[3], b[5], b[7], b[10], b[11], b[16], b[17], b[19], b[20], b[21], b[23], b[27], b[132], b[133], b[134], b[135]);
