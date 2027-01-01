@@ -20,7 +20,7 @@ static class Start
         IPad.PlayGame = opensmash_play_game;
         IPad.Open = Open;
         OpenSmash.Launcher.PadSources.OnIPad = () => new SystemPads();
-        IPad.CloseOpened = () => { opened?.DismissViewController(true, null); opened = null; };
+        IPad.CloseOpened = () => { opened?.DismissViewController(true, null); opened = null; Rest(); };
         try { UIApplication.Main(args, null, typeof(AppDelegate)); }
         catch (Exception e) { Note("main", e.ToString()); throw; }
     }
@@ -50,6 +50,10 @@ static class Start
 
     // A page opens over the launcher, not in Safari: an app that is left stands still, and could not hear the answer of a sign-in.
     static SFSafariViewController? opened;
+    // (the page can lead to another app, as Discord's own: for the half minute or so that iOS gives, this one goes on listening)
+    static nint? awake;
+    static void StayAwake() => awake ??= UIApplication.SharedApplication.BeginBackgroundTask("sign-in", Rest);
+    static void Rest() { if (awake is not { } was) return; awake = null; UIApplication.SharedApplication.EndBackgroundTask(was); }
     static void Open(string what)
     {
         if (what.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && NSUrl.FromString(what) is { } page)
@@ -57,6 +61,7 @@ static class Start
             var window = UIApplication.SharedApplication.ConnectedScenes.OfType<UIWindowScene>().SelectMany(s => s.Windows).OrderByDescending(w => w.IsKeyWindow).FirstOrDefault(w => w.RootViewController != null);
             if (window?.RootViewController is { } top)
             {
+                StayAwake();
                 void Show() => top.PresentViewController(opened = new SFSafariViewController(page), true, null);
                 if (top.PresentedViewController is { } before) { before.DismissViewController(false, Show); return; }   // (an earlier page: only one at a time can be shown)
                 Show(); return;
