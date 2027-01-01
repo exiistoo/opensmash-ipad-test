@@ -194,9 +194,13 @@ static int spread_draw(float more, const char *ps, const float *b, float fit[TAL
         return TALL_LOWER_FREE;
     }
     if (!pages && hi[1] > 539 && lo[0] < -959 && hi[0] < -780 && h > 60 && h < 125) return plate(lo[0], hi[0], mid, h);   /* (the back button's plate, in the corner) */
+    if (!pages && fabsf(s[0] - 512) < 1 && fabsf(s[1] - 258) < 1 && fabsf(m[1]) < 1e-3f) {   /* (the stage select's large picture: as a tile) */
+        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
+        return TALL_LOWER_FREE;
+    }
     if (titled > 0) titled--;
     if (!pages && s[0] == 2040 && s[1] >= 50 && s[1] <= 200) titled = 600;
-    else if (!pages && titled > 0 && w < 1400 && fabsf(mid) < 260 && fabsf(fit[5]) < 700) {   /* (the start screen's logo: all its pieces round one middle) */
+    else if (!pages && titled > 0 && w < 1400 && fabsf(mid) < 340 && mid > -260 && fabsf(fit[5]) < 700) {   /* (the start screen's logo: all its pieces round one middle) */
         fit[1] = 1 / more; fit[0] = 30 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
