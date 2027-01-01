@@ -174,6 +174,10 @@ static int spread_draw(float more, const float *b, int portrait, float fit[TALL_
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
         return TALL_LOWER_FREE;
     }
+    if (!pages && w > 1380 && h > 300 && h < 500 && fabsf(mid - 236) < 12) {   /* (READY TO FIGHT!: all its pieces round one middle) */
+        fit[1] = 1 / more; fit[0] = 236 * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
     if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return plate(lo[0], hi[0], mid, h);
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
@@ -222,7 +226,17 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
 
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[TALL_FIT]) {
     up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = 0;
-    if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
+    const int face = vs && !strncmp(vs, "vs_545fbedf170d65dd", 19), flat = bank && bank[10] >= -0.5f && fabsf(bank[0] - 2 / 1920.0f) < 1e-5f && fabsf(bank[5] - 2 / 1080.0f) < 1e-5f;
+    static int faces = -1;
+    if (faces < 0) faces = getenv("SSBU_TEST_UNMOVED") ? 60 : 0;
+    if (face && faces && spread && bank) {   /* (test) */
+        static float was[3];
+        if (fabsf(was[0] - bank[19]) > 1 || fabsf(was[1] - bank[23]) > 1 || was[2] != bank[132]) {
+            faces--; was[0] = bank[19]; was[1] = bank[23]; was[2] = bank[132];
+            fprintf(stderr, "[spread-face] %.12s depth %d screen %d target %u %u p %.5f %.5f %.3f m %.3f %.1f / %.3f %.1f box %.0f %.0f %.0f %.0f\n", ps ? ps : "-", depth_on, reads_screen, w, h, bank[0], bank[5], bank[10], bank[16], bank[19], bank[21], bank[23], bank[132], bank[133], bank[134], bank[135]);
+        }
+    }
+    if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || (depth_on && !(spread && face && flat)) || (reads_screen && !(spread && face && flat))) return TALL_LEAVE;
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
     /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
@@ -235,6 +249,11 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (results_on && !spread && bank && results_low(bank)) {
         up[0] = -540 * (1 - 1 / more);
         return spread_said(vs, ps, bank, TALL_LOWER_FREE, *up, "results-low");
+    }
+    if (spread && bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && bank[5] < 0 && bank[5] > -8 / 1080.0f && bank[0] > 0 && bank[0] < 8 / 1920.0f && fabsf(bank[1]) < 1e-5f) {   /* (text a little larger or smaller than its own size: words with an outline) */
+        up[1] = 1;
+        int what = spread_draw(more, bank, 0, up);
+        return spread_said(vs, ps, bank, what, *up, "own-text");
     }
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
@@ -473,9 +492,13 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     /* Menus and the results: the same for their 2D, so that the game's own backgrounds cover the screen and the rest keeps its shape */
     static int menus = -1;
     if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 3; }   /* (3: spread over the screen, spread_draw; test 0: in 16:9 as they are made; 1: over their backgrounds; 2: their bars at the edges too) */
-    int menu = menus && !full && on && !fighting && !film_seen && !(inside && lined) && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
+    /* (loading's end, before the fight's camera moves: a flash over it covers the screen) */
+    static u64 filled_at;
+    const int between = !full && !online && !film_seen && filled_at && rt_now_ns() - filled_at < 1500000000ull;
+    int menu = menus && !full && on && (between || (!fighting && !(inside && lined))) && !film_seen && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     film_now = film_seen && on && !full && !fighting && !(inside && lined) && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     in_menu = menu;
+    if (full || (menu && !between)) filled_at = rt_now_ns();
     spread = menu && menus == 3;
     tags_on = full && inside;
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
