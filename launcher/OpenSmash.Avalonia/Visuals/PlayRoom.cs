@@ -35,7 +35,7 @@ public sealed partial class ClassicSurface
             ]);
         }
         // (the line under the two is about the one that is chosen)
-        bool join = !RoomLooking && _playOpen == id && _sel == 1; string same = panel.Id == "mods" ? "Everyone in the room needs the same mods." : "";
+        bool join = !RoomLooking && _playOpen == id && _sel == 1; string same = panel.Id != "mods" ? "" : !IPad.On || NoModsYet ? "Everyone in the room needs the same mods." : join ? "Only works if your friend has the same mods." : "Your friend does not need your mods.";
         string trust = UiLocaleText("Send it only to people you trust: it holds your internet address.");
         return new(id, "Private room", "", join ? "Your friend gets the code when they host." : "The game copies your room code when it starts.", RoomLooking ? [doing, stop] :
         [
@@ -153,6 +153,7 @@ public sealed partial class ClassicSurface
         switch (id)
         {
             case "play:room:host": if (!Busy && _roomAsking == null) ActionRequested?.Invoke("room:host"); return true;
+            case "play:room:join" when IPad.On && !NoModsYet && PanelOf(_playOpen) == "mods": if (_roomAsking == null) _ = ModdedJoin(); return true;   // (IPad/Rooms.cs)
             case "play:room:join": if (_roomAsking == null) OpenRoomCode(); return true;
             case "play:room:stop": if (Now - _roomAskedAt > .6) RoomStop(); return true;   // (not by the second half of a double click on what was there)
             case "play:room:code" when _padKey:   // (a controller has the keyboard on the screen: PadBoard.cs)

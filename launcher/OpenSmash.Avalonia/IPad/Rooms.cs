@@ -2,9 +2,10 @@
 namespace OpenSmash.Visuals;
 public sealed partial class ClassicSurface
 {
-    async Task NoModdedRooms()
+    // (a computer's host refuses other mods than its own, and says so only in the game, after its start)
+    async Task ModdedJoin()
     {
-        string answer = await RoomWarn("Rooms need Vanilla", "With mods on, this iPad can't join or host a room with other players. Vanilla can, and your mods stay here for next time.", "Use Vanilla", main: true);
-        if (answer == "yes") OpenRoomMenu("vanilla");
+        string answer = await RoomWarn("Joining needs the same mods", "Your friend's game only lets you in if it has the same mods as this iPad. If it doesn't, host the room from here, or join with Vanilla.", "Join", "Use Vanilla", main: true);
+        if (answer == "yes") OpenRoomCode(); else if (answer == "mid") OpenRoomMenu("vanilla");
     }
 }
