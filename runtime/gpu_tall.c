@@ -253,6 +253,19 @@ static void pane_calculate(Cpu *c) {
             y[0] = now[0]; y[1] = now[1];
         }
     }
+    static int unmoved = -1;   /* SSBU_TEST_UNMOVED=1: the panes that reach the top or bottom and are left where they are, each once */
+    if (unmoved < 0) unmoved = getenv("SSBU_TEST_UNMOVED") != NULL;
+    if (unmoved && edges_on && !y && *P(u64, pane + 0x18) && (*P(u8, pane + 0x58) & 1)) {
+        static char seen[16384];
+        float lo, hi;
+        char key[64];
+        snprintf(key, sizeof key, "|%.24s/%.24s%d|", P(char, *P(u64, pane + 0x18) + 0xb0), name, results_on);
+        if (pane_reach(pane, &lo, &hi, 99) && (lo <= -420 || hi >= 420) && !strstr(seen, key) && strlen(seen) + strlen(key) < sizeof seen) {
+            strcat(seen, key);
+            fprintf(stderr, "[full] unmoved%s %.30s under %.30s: x %.0f, width %.0f x %.2f, %.0f to %.0f, table %llx, chain %d\n", results_on ? " (results)" : "", name, P(char, *P(u64, pane + 0x18) + 0xb0),
+                    *P(float, pane + 0x30), *P(float, pane + 0x50), *P(float, pane + 0x48), lo, hi, (unsigned long long)*P(u64, pane), screen_chain(*P(u64, pane + 0x18)));
+        }
+    }
     float *k = NULL, k0 = 0;   /* (the yellow frame just past the 16:9 screen's edges: hidden, as host.c does) */
     if (edges_on && (!strcmp(name, "edge_y") || !strncmp(name, "set_parts_edge", 14))) {   /* (edge_y may be of a class that has its own Calculate: what holds it goes too) */
         static int said;
