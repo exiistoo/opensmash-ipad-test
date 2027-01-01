@@ -15,7 +15,7 @@ public sealed partial class ClassicSurface
     static string RowMark(string key) => key switch
     {
         "game_files" => "opt:card", "ui_language" => "opt:letter", "language" => "opt:speech", "volume" => "opt:sound",
-        "window" => "opt:window", "window_size" => "opt:resize", "aspect" => "opt:aspect", "render_scale" => "opt:scale", "pacing" => "opt:watch",
+        "window" => "opt:window", "window_size" => "opt:resize", "aspect" or "picture" => "opt:aspect", "render_scale" => "opt:scale", "pacing" => "opt:watch",
         "renderer" => "opt:cube", "gpu" => "opt:chip", "preload_shaders" => "opt:spark", "overlay" => "opt:meter", "hide_cursor" => "opt:pointer",
         "lobby" => "opt:online", "region" => "opt:pin", "code" or "room_password" => "opt:key", "server" or "room_server" => "opt:server", "direct" or "rooms_relay" => "opt:link",
         "name" or "room_nickname" => "person", "net_ping" or "max_ping" => "opt:bars", "online_delay" => "opt:watch", "room_format" => "opt:cube",

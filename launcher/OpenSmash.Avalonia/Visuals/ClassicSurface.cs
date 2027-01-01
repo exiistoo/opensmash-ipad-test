@@ -71,7 +71,7 @@ public sealed partial class ClassicSurface : Control
     float _s=1, _alpha=1;
     double Now => FrozenTime ?? _clock.Elapsed.TotalSeconds;
     double _shownAt=0, _viewAt=0, _lastTick, _pendingDt;
-    string _view="setup", _hover="", _pressed="", _launchMode="mods";
+    string _view="setup", _hover="", _pressed="", _launchMode=IPad.On?"vanilla":"mods";
     bool _built, _keys;
     int _sel;
     // (what the menus dim: not while the game starts, when the page is on its way out anyway)

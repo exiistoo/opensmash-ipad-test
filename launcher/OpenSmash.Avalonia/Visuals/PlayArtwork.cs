@@ -100,6 +100,7 @@ public sealed partial class ClassicSurface
             case "play:mods":
                 if (!Busy) { SetLaunchMode(id == "play:vanilla" ? "vanilla" : "mods"); ActionRequested?.Invoke("play"); }
                 return true;
+            case "play:mods:room" when IPad.On && !NoModsYet: _ = NoModdedRooms(); return true;   // (IPad/Rooms.cs)
             case "play:vanilla:room":
             case "play:mods:room": OpenRoomMenu(id == "play:vanilla:room" ? "vanilla" : "mods"); return true;   // (PlayRoom.cs)
             default: return ActivateModded(id) || ActivateRanked(id);   // (PlayModded.cs, ArenaArtwork.cs)
