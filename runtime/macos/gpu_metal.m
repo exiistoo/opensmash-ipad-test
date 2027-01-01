@@ -84,6 +84,7 @@ u64 gfx_stat_commits;
 /* The open render pass: its targets, and their size (the smallest's, on the host: render scale included). */
 static struct { Surface *color[8]; id<MTLTexture> view[8]; Surface *depth; id<MTLTexture> scratch; u32 w, h; } pass;
 static void forget_draw_state(void);
+static void black_disc(id<MTLRenderCommandEncoder> e, const float at[4]);   /* (the main menu, gpu_tall.c) */
 static NSMutableArray *gpu_times_cmds;    /* (SSBU_GPU_TIMES: the command buffers of the frame being timed) */
 
 static u64 completed(void) { return __atomic_load_n(&completed_serial, __ATOMIC_ACQUIRE); }
@@ -3697,6 +3698,7 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     if (ps) bind_resources(regs, cb, SHADER_PIXEL, ps, &params, pbind);
     tall_draws++;
     /* picture = full: 2D keeps its own shape on a picture that is stretched over the screen (gpu_tall.h) */
+    float disc[4] = {0};
     if (tall_more() > 1 && !dk.depth_on) {
         float bank[TALL_BANK / 4] = {0};
         const CbBinding *b3 = &cb[STAGE_VERTEX][3];
@@ -3704,6 +3706,12 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
         float fit[TALL_FIT], up;
         int what = tall_draw(tall_more(), rt_w, rt_h, dk.depth_on, draw_reads_screen, vs->name, ps ? ps->name : NULL, bank, fit);
         up = fit[0];
+        float at[3];
+        if (tall_disc(at)) {   /* (its middle and its radii in the target's pixels) */
+            const float px = (float)rt_w * rt_sx / 1920, py = (float)rt_h * rt_sy / 1080;
+            disc[0] = (960 + at[0]) * px; disc[1] = (540 - (params.fix[1] < 0 ? -1 : 1) * at[1]) * py;
+            disc[2] = at[2] * px; disc[3] = at[2] * py / tall_more();
+        }
         i32 top = sc[1], bottom = sc[3];
         if (what != TALL_LEAVE) {
             const double was_y = vp.originY, was_h = vp.height;
@@ -3762,6 +3770,7 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     id<MTLRenderCommandEncoder> e = render_pass(&tg);
     if (ibuf) need(ibuf, 0);
     resident();
+    if (disc[2] > 0 && tg.color[0]) black_disc(e, disc);
     if (!cur.known) {
         cur.pso = cur.ds = UNKNOWN_PTR;
         for (u32 s = 0; s < 2; s++) {
@@ -3830,6 +3839,9 @@ static const char BUILTIN_MSL[] =
     "fragment float4 psclear(constant float4 &k [[buffer(0)]]) { return k; }\n"
     "fragment uint4 psclear_u(constant float4 &k [[buffer(0)]]) { return as_type<uint4>(k); }\n"
     "fragment int4 psclear_i(constant float4 &k [[buffer(0)]]) { return as_type<int4>(k); }\n"
+    /* (black_disc) */
+    "fragment float4 psdisc(V i [[stage_in]], constant float4 &d [[buffer(0)]]) { float2 q = (i.pos.xy - d.xy) / d.zw; float r = length(q), w = fwidth(r);\n"
+    "  return float4(0, 0, 0, 1 - smoothstep(1 - w, 1 + w, r)); }\n"
     /* the 2D engine's blit: destination pixel p reads source point src0 + (p - dst0) * step */
     "struct R { float4 src0_step; float4 dst0_inv; };\n"
     "static float4 blit2d(V i, texture2d<float> t, sampler s, constant R &r) {\n"
@@ -3854,6 +3866,49 @@ static const char BUILTIN_MSL[] =
     "struct C { uint from, to, n, pad; };\n"
     "kernel void copy_bytes(device const uchar *src [[buffer(0)]], device uchar *dst [[buffer(1)]], constant C &c [[buffer(2)]],\n"
     "                       uint i [[thread_position_in_grid]]) { if (i < c.n) dst[c.to + i] = src[c.from + i]; }\n";
+
+/* A black disc with a soft edge in the open pass (the main menu's hole, gpu_tall.c): its middle and radii in pixels. The draw state is set anew after it. */
+static void black_disc(id<MTLRenderCommandEncoder> e, const float at[4]) {
+    static struct { u32 key[9]; id<MTLRenderPipelineState> pso; } made[8];
+    static id<MTLDepthStencilState> none;
+    static u32 n;
+    u32 key[9] = {0};
+    const int own_depth = pass.depth != NULL;
+    for (u32 i = 0; i < 8; i++) key[i] = pass.color[i] ? (u32)pass.view[i].pixelFormat : 0;
+    key[8] = own_depth ? (u32)pass.depth->tex.pixelFormat | (pass.depth->stencil ? 1u << 31 : 0) : pass.scratch ? (u32)pass.scratch.pixelFormat : 0;
+    id<MTLRenderPipelineState> pso = nil;
+    u32 i = 0;
+    for (; i < n; i++) if (!memcmp(made[i].key, key, sizeof key)) { pso = made[i].pso; break; }
+    if (i == n) {
+        if (n == 8) return;
+        MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
+        d.vertexFunction = [builtin newFunctionWithName:@"vs"];
+        d.fragmentFunction = [builtin newFunctionWithName:@"psdisc"];
+        for (u32 k = 0; k < 8; k++) { d.colorAttachments[k].pixelFormat = (MTLPixelFormat)key[k]; d.colorAttachments[k].writeMask = MTLColorWriteMaskNone; }
+        d.colorAttachments[0].writeMask = MTLColorWriteMaskRed | MTLColorWriteMaskGreen | MTLColorWriteMaskBlue;
+        d.colorAttachments[0].blendingEnabled = YES;
+        d.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
+        d.colorAttachments[0].destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+        d.depthAttachmentPixelFormat = (MTLPixelFormat)(key[8] & 0x7FFFFFFF);
+        if (key[8] >> 31) d.stencilAttachmentPixelFormat = d.depthAttachmentPixelFormat;
+        NSError *err = nil;
+        pso = [dev newRenderPipelineStateWithDescriptor:d error:&err];
+        if (!pso) fprintf(stderr, "[gfx] the menu's disc failed: %s\n", first_error(err));
+        memcpy(made[n].key, key, sizeof key);
+        made[n++].pso = pso;
+        if (!none) none = [dev newDepthStencilStateWithDescriptor:[MTLDepthStencilDescriptor new]];
+    }
+    if (!pso) return;
+    [e setRenderPipelineState:pso];
+    [e setDepthStencilState:none];
+    [e setCullMode:MTLCullModeNone];
+    [e setTriangleFillMode:MTLTriangleFillModeFill];
+    [e setViewport:(MTLViewport){0, 0, pass.w, pass.h, 0, 1}];
+    [e setScissorRect:(MTLScissorRect){0, 0, pass.w, pass.h}];
+    [e setFragmentBytes:at length:16 atIndex:0];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    forget_draw_state();
+}
 
 /* A pipeline of the vertex shader vs and a fragment function of BUILTIN_MSL, for one target. */
 static id<MTLRenderPipelineState> builtin_pipeline(const char *fn, MTLPixelFormat format, MTLColorWriteMask mask) {

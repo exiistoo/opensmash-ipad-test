@@ -179,6 +179,18 @@ static int picture(const char *ps, const float *b) {
     return 1;
 }
 static int titled;   /* (the start screen is drawn: its wide bars, lately) */
+/* The main menu's tiles end in a hole round the picture in the middle, which is part of how they are painted: on a taller page it is taller, and
+ * too narrow for the ring, which stays a circle. So the hole is made round again in the picture's size: a black disc, after the tiles and before the
+ * first piece of the ring (gpu_metal.m draws it). */
+#define RING 1.14f         /* (the picture and its rings, larger than made: as far as the hole's gap leaves the word Smash whole) */
+static int tiles_seen;     /* (since the last disc) */
+static float disc[3];      /* its middle and radius, in the page's 1920 x 1080; 0: none now */
+int tall_disc(float at[3]) {
+    if (!(disc[2] > 0)) return 0;
+    memcpy(at, disc, sizeof disc);
+    disc[2] = 0;
+    return 1;
+}
 static int spread_piece(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
     int pages = b[10] < -0.5f;   /* (the main menu's pages: through a view of 45 degrees, 1303.7 away, where a unit is a pixel) */
@@ -229,11 +241,28 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[1] = 1 / more; fit[0] = 236 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
+    if (pages && ((s[0] == 1004 && s[1] == 460) || (s[0] == 724 && s[1] == 260))) tiles_seen = 1;
+    if (pages && tiles_seen && s[0] == 250 && s[1] == 250 && s[2] == -250 && s[3] == 250) {
+        tiles_seen = 0;
+        disc[0] = m[3] * unit; disc[1] = m[7] * unit; disc[2] = 304 * RING / 1.035f * fabsf(m[0]) * unit;
+    }
+    if (pages && s[0] == 260 && s[1] == 412 && s[2] == -260 && s[3] == 412) {   /* (the white round the ring at the chosen tile Smash: wider with the ring, by its middle at 9, 29) */
+        fit[2] = RING; fit[1] = 1.19f / more; fit[5] = 9; fit[0] = 29 * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
     if (pages && ((s[0] == s[1] && ((s[0] == 452 || s[0] == 544 || s[0] == 500) ? s[2] == -s[0] / 2 : s[0] == 250 && (s[2] == -250 || s[2] == 0) && (s[3] == 250 || s[3] == 0)))   /* (the last: in four quarters) */
         || (s[0] == 300 && s[1] == 40 && s[2] == -300) || (s[0] == 0 && fabsf(fabsf(m[0]) - 1.034f) < .008f))) {
         /* (the round picture in the middle, its two rings, the arrow and the chosen tile's part round it: one size larger, all round one place, so that they stay a circle and as far from each other as they are made;
-         * the tiles' hole is taller here, and at 1.16 the whole still ends before the word Smash) */
-        fit[2] = 1.16f; fit[1] = fit[2] / more; fit[5] = m[3] * unit; fit[0] = m[7] * unit * (1 - fit[1]);
+         * the tiles' hole is taller here, and made as wide by the disc) */
+        fit[2] = RING; fit[1] = fit[2] / more; fit[5] = m[3] * unit; fit[0] = m[7] * unit * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && s[0] == 512 && s[1] == 964) {   /* (the rules' picture at the right: wider by as much as it is taller, its left side under the page) */
+        fit[2] = more;
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && s[0] == 160 && s[1] == 80 && s[2] == -160 && s[3] == 0) {   /* (the series' name on a stage's large picture: no tile, whatever its size) */
+        fit[1] = 1 / more; fit[0] = mid * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
     if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return plate(lo[0], hi[0], mid, h);
