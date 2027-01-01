@@ -84,6 +84,14 @@ def compile_one(src):
     return src, obj, r.returncode, r.stderr
 
 
+def say(text):
+    """An error, printed; on GitHub as annotations too, which can be read without its log (ten a step at most, 4 KB each here)."""
+    print(text)
+    if os.environ.get("GITHUB_ACTIONS"):
+        for i in range(0, min(len(text), 36000), 4000):
+            print("::error::" + text[i:i + 4000].replace("%", "%25").replace("\n", "%0A"))
+
+
 def main():
     t0 = time.time()
     shutil.rmtree(OUT, ignore_errors=True)
@@ -91,16 +99,18 @@ def main():
     with cf.ThreadPoolExecutor(os.cpu_count()) as pool:
         done = list(pool.map(compile_one, generated() + sources()))
     bad = [(s, e) for s, _o, c, e in done if c]
-    for s, e in bad:
-        print(f"FAILED {os.path.relpath(s, ROOT)}\n" + "\n".join([x for x in e.splitlines() if "error" in x][:12]))
     if bad:
+        say("\n".join(f"FAILED {os.path.relpath(s, ROOT)}\n" + "\n".join([x.replace(ROOT + "/", "") for x in e.splitlines() if "error" in x][:12]) for s, e in bad))
         raise SystemExit(f"{len(bad)} of {len(done)} files did not compile")
     print(f"{len(done)} files in {time.time() - t0:.0f} s")
     libs = codec_libs.build_static(OUT, CLANG, CFLAGS, AR, jobs=os.cpu_count())
     os.makedirs(os.path.join(APP, "Frameworks"))
     exe = os.path.join(APP, "SmashTest")
-    subprocess.run([CLANG, *TARGET, *[o for _s, o, _c, _e in done], *libs, "-F", SDL_IOS, *[a for f in FRAMEWORKS for a in ("-framework", f)], "-lc++",
-                    "-Wl,-rpath,@executable_path/Frameworks", "-Wl,-no_deduplicate", "-o", exe], check=True)
+    r = subprocess.run([CLANG, *TARGET, *[o for _s, o, _c, _e in done], *libs, "-F", SDL_IOS, *[a for f in FRAMEWORKS for a in ("-framework", f)], "-lc++",
+                    "-Wl,-rpath,@executable_path/Frameworks", "-Wl,-no_deduplicate", "-o", exe], capture_output=True, text=True)
+    if r.returncode:
+        say(r.stderr)
+        raise SystemExit("the link failed")
     with open(os.path.join(OUT, "ssbu.syms"), "w") as f:   # (names the addresses of a crash)
         subprocess.run(["xcrun", "nm", "-n", "--defined-only", exe], stdout=f, check=True)
     subprocess.run(["xcrun", "strip", "-S", exe], check=True)
