@@ -23,6 +23,11 @@
   <ItemGroup>
     <ProjectReference Include="../OpenSmash.Avalonia/OpenSmash.csproj" />
     <PackageReference Include="Avalonia.iOS" Version="12.1.6" />
+    <!-- (SkiaSharp's newest iOS part asks for the iOS 26.2 SDK, and with 26.0 NuGet takes the one for computers, without Skia itself: a crash
+         at the start. The iOS 18 part by name, then, and its native library) -->
+    <PackageReference Include="SkiaSharp" Version="3.119.4" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="SkiaSharp.NativeAssets.iOS" Version="3.119.4" />
+    <Reference Include="SkiaSharp"><HintPath>$(PkgSkiaSharp)/lib/net9.0-ios18.0/SkiaSharp.dll</HintPath></Reference>
     <NativeReference Include="$(OpenSmashRuntimeFramework)" Kind="Framework" Condition="'$(OpenSmashRuntimeFramework)' != ''" />
   </ItemGroup>
 </Project>

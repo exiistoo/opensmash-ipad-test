@@ -38,6 +38,7 @@ jobs:
           app=$(find launcher/OpenSmash.iPad/bin/Release -name SmashTest.app -maxdepth 4 | head -1)
           mkdir -p out/Payload && ditto "$app" out/Payload/SmashTest.app && cd out/Payload/SmashTest.app
           find . -maxdepth 2 | sort | head -80
+          for f in libSkiaSharp libHarfBuzzSharp OpenSmashRuntime; do test -f "Frameworks/$f.framework/$f" || { echo "::error::$f is not in the app"; exit 1; }; done
           otool -L SmashTest | head -40; codesign -d --entitlements - . 2>&1 | head -20 || true
           for f in Frameworks/*; do codesign -f -s - "$f"; done
           codesign -f -s - --entitlements "$GITHUB_WORKSPACE/launcher/OpenSmash.iPad/Entitlements.plist" --generate-entitlement-der .
