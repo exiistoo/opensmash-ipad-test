@@ -159,7 +159,7 @@ static int SDLCALL app_main(int argc, char **argv) {
 
 /* The same from the launcher's Play (play.m), on the main thread with UIKit running: no SDL_RunApp, which would start UIKit. */
 __attribute__((visibility("default"))) int ssbu_ios_start(void (*let_go)(void)) {
-    static char *argv[] = {"SmashTest", "--status", "10", NULL};
+    static char *argv[] = {"SmashTest", "--status", "10", "--online", NULL};   /* (--online: as the other systems' launchers start it) */
     rt_ios_folder();
     fprintf(stderr, "[ios] started by the launcher, %.0f MB allowed\n", os_proc_available_memory() / 1048576.0);
     rt_ios_space("with the launcher");
@@ -168,7 +168,7 @@ __attribute__((visibility("default"))) int ssbu_ios_start(void (*let_go)(void)) 
     step("address-window", rt_guest_window());
     SDL_SetMainReady();
     SDL_SetiOSEventPump(true);
-    return app_main(3, argv);
+    return app_main(4, argv);
 }
 
 int main(int argc, char **argv) {
