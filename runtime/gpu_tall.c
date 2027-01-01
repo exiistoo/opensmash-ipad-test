@@ -128,6 +128,7 @@ static int over_screen(const float *b) {
 /* A menu made for the taller screen: everything stays at its place on the stretched page (so a cursor still meets what it points at), plates and
  * backgrounds grow with it, and text, icons and pictures keep their own shape round their own middle. *up: as a bubble's. */
 static volatile int spread;
+static volatile unsigned pages_drawn;   /* (the main menu's pages: each draw that covers one) */
 /* Plates drawn lately, grown with the page: what is as high, at the same height and touches one is an end piece of it and grows too */
 static struct { float l, r, mid, h; } plates[256];
 static unsigned plate_n;
@@ -187,7 +188,8 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     static int on = -1, lines;
     static u32 seen[4096];
     if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
-    if (!on || lines >= 1500) return what;
+    static int results_lines;
+    if (!on || (results_on ? results_lines >= 600 : lines >= 1500)) return what;
     if (b && b[132] == 246 && b[133] == 421) return what;   /* (confetti) */
     u32 key = 2166136261u;
     for (const char *q = vs ? vs : ""; *q; q++) key = (key ^ (u8)*q) * 16777619u;
@@ -201,10 +203,10 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     if (b) {   /* (no more than some of a size: a page that turns would fill the log) */
         static u8 sizes[1024];
         u8 *n = &sizes[(u32)(b[132] * 31 + b[133] * 7 + b[134]) % 1024];
-        if (*n >= 10) return what;
+        if (*n >= 10 && !results_on) return what;
         ++*n;
     }
-    lines++;
+    if (results_on) results_lines++; else lines++;
     if (!b) fprintf(stderr, "[spread] %s %.12s %.12s no bank\n", why, vs ? vs : "-", ps ? ps : "-");
     else fprintf(stderr, "[spread] %s what %d up %.0f %.12s %.12s p %.5f %.5f %.5f %.5f | %.5f %.4f m %.3f %.3f %.1f / %.3f %.3f %.1f z %.3f box %.0f %.0f %.0f %.0f\n", why, what, up, vs ? vs : "-", ps ? ps : "-",
                  b[0], b[3], b[5], b[7], b[10], b[11], b[16], b[17], b[19], b[20], b[21], b[23], b[27], b[132], b[133], b[134], b[135]);
@@ -217,12 +219,13 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
     /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
+    if (bank && bank[10] < -0.5f && fabsf(bank[5] - 2.41421f) < 1e-3f && bank[132] == 1920 && bank[133] == 1080 && fabsf(bank[27] + 1303.675f) < 0.1f && fabsf(bank[16] - 1) < 1e-3f) pages_drawn++;
     if (spread && bank && bank[10] < -0.5f) {
         up[1] = 1;
         int what = spread_draw(more, bank, up);
         return spread_said(vs, ps, bank, what, *up, "page");
     }
-    if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : TALL_LOWER_FREE;
+    if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
     if (results_on && bottom_band(bank)) return spread_said(vs, ps, bank, TALL_LEAVE, 0, "band");
@@ -418,11 +421,18 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     int fighting = fight || (scene.fought && !scene.over), on = display_picture_full();   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
     static int results = -1;
     if (results < 0) { const char *e = getenv("SSBU_TEST_RESULTS"); results = e ? atoi(e) : 1; }   /* (test: 0, the results' camera is left alone) */
+    /* the main menu's pages are drawn (Spirits' after World of Light, whose opening counts as a fight): the fight is over and left */
+    static unsigned pages_were;
+    static u64 page_at;
+    if (pages_drawn != pages_were) { pages_were = pages_drawn; page_at = rt_now_ns(); }
+    const int paged = !fight && page_at && rt_now_ns() - page_at < 250000000ull;
+    if (paged) { scene.fought = scene.over = 0; fighting = 0; }
     /* before the fighters are there (the fighter select, loading) it is a menu */
     static u64 lined_scene;
     static int lined;
     if (scene.scene != lined_scene) { lined_scene = scene.scene; lined = 0; }
-    if (line) lined = 1;
+    if (line && !paged) lined = 1;
+    if (paged) lined = 0;
     int want = on && !online && (scene.over ? results : inside && (lined || fight || scene.fought));
     int full = 0;
     u64 a = *P(u64, 0x7105337ce8ull), cam = 0;
