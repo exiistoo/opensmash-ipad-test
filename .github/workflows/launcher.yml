@@ -4,6 +4,9 @@ on:
     branches: [ipad-launcher]
 permissions:
   contents: read
+concurrency:
+  group: launcher
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-26
