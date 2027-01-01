@@ -306,10 +306,30 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
     return what;
 }
 
+/* Loading's picture of the fighters against each other: the bar with a name lies against the top of the screen and the mist against
+ * its bottom, so they go there and not to the middle's edges. Known by the fighters' tiles, as tall as the screen, drawn just before. */
+static int versus;   /* (for the draws of about a frame) */
+static int versus_edge(const float *b, float *up, float more) {
+    const float edge = 540 * (1 - 1 / more);
+    if (fabsf(b[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(b[5]) - 2 / 1080.0f) > 1e-5f) return 0;
+    if (b[5] < 0) {   /* (the name, and whose it is) */
+        if (b[7] * 540 < 400 || b[7] * 540 > 540) return 0;
+        *up = edge;
+        return 1;
+    }
+    const float *m = b + 16, *s = b + 132, w = fabsf(s[0] * m[0]), h = fabsf(s[1] * m[5]), mid = m[7] + (s[3] - s[1] / 2) * m[5];
+    if (fabsf(m[1]) > 1e-3f) return 0;
+    if (w > 1900 && h > 480 && h < 540 && fabsf(mid + 285) < 4) *up = -edge;
+    else if (w > 300 && w < 1400 && h > 100 && h < 260 && mid > 350 && mid < 600) *up = edge;
+    else return 0;
+    return 1;
+}
+
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[TALL_FIT]) {
     up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = up[6] = 0;
     if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
+    if (!spread && vs && ps && !strncmp(vs, "vs_29eabd95014ab12a", 19) && !strncmp(ps, "ps_aafbb4e22", 12)) return TALL_LEAVE;   /* (loading's white flash, 1920 x 1080) */
     /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
     if (bank && bank[10] < -0.5f && fabsf(bank[5] - 2.41421f) < 1e-3f && bank[132] == 1920 && bank[133] == 1080 && fabsf(bank[27] + 1303.675f) < 0.1f && fabsf(bank[16] - 1) < 1e-3f) pages_drawn++;
@@ -322,6 +342,8 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         up[0] = -540 * (1 - 1 / more);
         return spread_said(vs, ps, bank, TALL_LOWER_FREE, *up, "results-low");
     }
+    if (versus > 0) versus--;
+    if (versus && !spread && !results_on && bank && versus_edge(bank, &up[0], more)) return TALL_LOWER_FREE;
     const int words = bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && bank[5] < 0 && bank[5] > -8 / 1080.0f && bank[0] > 0 && bank[0] < 8 / 1920.0f && fabsf(bank[1]) < 1e-5f;   /* (text a little larger or smaller than its own size: words with an outline) */
     if (!spread && !results_on && words && fabsf(bank[10]) > 1e-6f && fabsf(bank[11] / bank[10] - (TALL_MARK - 1)) > 1e-3f) return TALL_LOWER;   /* (in a fight, not a tag: the game's own cut goes with it) */
     if (spread && words) {
@@ -357,6 +379,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
         if (on && said < 300 && w > 400 && h > 700) { said++; fprintf(stderr, "[full-big] %.12s %.12s box %.0f %.0f middle %.0f %.0f turned %.3f\n", vs ? vs : "-", ps ? ps : "-", w, h, at, mid, m[1]); }
         if (!results_on && fabsf(m[1]) < 1e-3f && w > 470 && w < 1000 && h > 1075 && h < 1110 && fabsf(mid) < 8) {
+            versus = 200;
             up[1] = 1; up[2] = more; up[3] = at - w / 2; up[4] = at + w / 2; up[5] = at;
             return TALL_LOWER_FREE;
         }
