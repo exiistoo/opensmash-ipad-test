@@ -3090,6 +3090,7 @@ typedef struct StageBinds {
 
 /* Bind a stage's constant buffers and textures. */
 static int draw_reads_screen;   /* (the draw being bound samples a screen-shaped target: a full-screen pass, or depth read by an effect) */
+static unsigned tall_draws;   /* (draws since the last present: gpu_tall.h tall_film) */
 static void bind_resources(const u32 *regs, const CbBinding cb[STAGES][18], int stage, const Shader *s, DrawParams *params, StageBinds *out) {
     int mstage = stage == SHADER_VERTEX ? STAGE_VERTEX : STAGE_FRAGMENT;
     static u8 data[0x10000];
@@ -3694,6 +3695,7 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     draw_reads_screen = 0;
     bind_resources(regs, cb, SHADER_VERTEX, vs, &params, vbind);
     if (ps) bind_resources(regs, cb, SHADER_PIXEL, ps, &params, pbind);
+    tall_draws++;
     /* picture = full: 2D keeps its own shape on a picture that is stretched over the screen (gpu_tall.h) */
     if (tall_more() > 1 && !dk.depth_on) {
         float bank[TALL_BANK / 4] = {0};
@@ -3793,14 +3795,6 @@ static const char BUILTIN_MSL[] =
     "fragment float4 psa(V i [[stage_in]], texture2d<float> t [[texture(0)]], sampler s [[sampler(0)]]) {\n"   /* debug: alpha as grey */
     "  float a = t.sample(s, i.uv).a; return float4(a, a, a, 1); }\n"
     /* a clear of some channels: drawn, with a write mask (into an integer target: the colour's bits, as Direct3D's draw writes them) */
-    /* above and below a picture in the window (k: its left, top, width, height in the window's 0..1): its edge rows carried on (t: one of its rows) */
-    "struct E { float4 place; float row; };\n"
-    "fragment float4 psedge(V i [[stage_in]], texture2d<float> t [[texture(0)]], sampler s [[sampler(0)]], constant E &k [[buffer(0)]]) {\n"
-    "  float2 p = (i.uv - k.place.xy) / k.place.zw;\n"
-    "  if (all(p >= 0) && all(p <= 1)) return float4(0, 0, 0, 1);\n"
-    "  float2 q = clamp(p, k.row * 1.5, 1 - k.row * 1.5);\n"
-    "  return float4(t.sample(s, q, level(0)).rgb, 1);\n"
-    "}\n"
     "fragment float4 psclear(constant float4 &k [[buffer(0)]]) { return k; }\n"
     "fragment uint4 psclear_u(constant float4 &k [[buffer(0)]]) { return as_type<uint4>(k); }\n"
     "fragment int4 psclear_i(constant float4 &k [[buffer(0)]]) { return as_type<int4>(k); }\n"
@@ -4807,13 +4801,11 @@ void gfx_present(u64 guest, u32 width, u32 height) {
         enc_serial++;
         pass.w = (u32)back.width; pass.h = (u32)back.height;
         MTLViewport fit = {fit_x, fit_y, fit_w, fit_h, 0, 1};
-        if (tall_menu() && (fit_w < back.width || fit_h < back.height)) {
-            struct { float place[4], row, pad[3]; } k = {{(float)fit_x / back.width, (float)fit_y / back.height, (float)fit_w / back.width, (float)fit_h / back.height}, 1.0f / final_h, {0}};
-            [renc setFragmentBytes:&k length:sizeof k atIndex:0];
-            [renc setFragmentTexture:final_tex atIndex:0];
-            [renc setFragmentSamplerState:linear_sampler atIndex:0];
-            draw_builtin(renc, "psedge", back.pixelFormat, MTLColorWriteMaskAll, (MTLViewport){0, 0, back.width, back.height, 0, 1});
+        if (tall_film(tall_draws) && fit_w && fit_h < back.height) {   /* (the viewport goes past the screen's sides) */
+            double more = (double)back.height / fit_h;
+            fit = (MTLViewport){((double)back.width - fit_w * more) / 2, 0, fit_w * more, back.height, 0, 1};
         }
+        tall_draws = 0;
         if (final_w > fit_w || final_h > fit_h) {
             /* a picture bigger than its place (render scale): shrunk, each window pixel the average
              * of the picture's under it, in linear light */

@@ -165,8 +165,15 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 static volatile float screen_shape, more_next = 1, more_now = 1;
 void tall_screen(unsigned w, unsigned h) { screen_shape = h ? (float)w / (float)h : 0; more_now = more_next; }
 float tall_more(void) { return more_now; }
-static volatile int menu_now;
-int tall_menu(void) { return menu_now && !(more_now > 1); }
+static volatile int film_now, film_seen;   /* (a film and hardly anything else, by the renderer; and for a few frames running) */
+int display_movie_playing(void);           /* (gpu_display.c) */
+int tall_film(unsigned draws) {
+    static int few;
+    few = display_movie_playing() && draws < 60 ? few + 1 : 0;
+    if ((few > 3) != film_seen) fprintf(stderr, "[full] film %s (%u draws)\n", few > 3 ? "on" : "off", draws);
+    film_seen = few > 3;
+    return film_now && !(more_now > 1);
+}
 static volatile int tags_on;   /* (a fight's tags follow: not a menu's cursors, which have the same names) */
 
 #ifdef RT_IOS
@@ -221,6 +228,10 @@ static int edge_panel(u64 pane, float more, const char *name, float *y) {
     if (!pane_reach(pane, &lo, &hi, 0)) return 0;
     if (lo >= 540 || hi <= -540) { *y *= more; return 1; }   /* (put away past the edge: past the screen's) */
     int top = hi >= 420, bottom = lo <= -420;
+    if (in_menu) {   /* (a bar against the very edge: not a page's tiles and cards) */
+        if (hi - lo > 200) return 0;
+        top = hi >= 530; bottom = lo <= -530;
+    }
     if (top == bottom) return 0;
     if (top && results_on) return 0;   /* (the winner's place stays by the name) */
     for (u64 q = pane; q; q = *P(u64, q + 0x18)) {   /* (lists a cursor walks by place: as host.c) */
@@ -335,9 +346,9 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     shown = full;
     /* Menus and the results: the same for their 2D, so that the game's own backgrounds cover the screen and the rest keeps its shape */
     static int menus = -1;
-    if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 0; }   /* (0: in 16:9 as they are made; test 1: over their backgrounds; 2: their panels at the edges too) */
-    int menu = menus && !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
-    menu_now = on && !full && !fighting && !(inside && lined);   /* (an online fight keeps black bars) */
+    if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 2; }   /* (test 0: in 16:9 as they are made; 1: over their backgrounds; 2: their bars at the edges too) */
+    int menu = menus && !full && on && !fighting && !film_seen && !(inside && lined) && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
+    film_now = film_seen && on && !full && !fighting && !(inside && lined) && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     in_menu = menu;
     tags_on = full && inside;
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
