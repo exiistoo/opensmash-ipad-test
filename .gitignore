@@ -1,1 +1,12 @@
 out/
+deps/
+__pycache__/
+*.dylib
+*.bin
+*.nca
+*.nsp
+*.nro
+*.nso
+*.ipa
+*.keys
+dump/

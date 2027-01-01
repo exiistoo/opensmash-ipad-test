@@ -82,6 +82,12 @@ static void set_bits(u8 *map, u64 from, u64 to, int on) {   /* [from, to) */
 }
 
 static int prot_of(DWORD protect) {
+#ifdef RT_IOS   /* (iPadOS gives no app executable memory, and nothing here runs code made at run time: the guest's code is the library's) */
+    switch (protect & 0xFF) {
+    case PAGE_EXECUTE: case PAGE_EXECUTE_READ: return PROT_READ;
+    case PAGE_EXECUTE_READWRITE: return PROT_READ | PROT_WRITE;
+    }
+#endif
     switch (protect & 0xFF) {
     case PAGE_NOACCESS: return PROT_NONE;
     case PAGE_READONLY: return PROT_READ;

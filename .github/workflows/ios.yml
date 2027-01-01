@@ -1,23 +1,32 @@
 name: iPad test app
 on:
   push:
-    branches: [main]
+    branches: [main, ipad-runtime]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: write   # (to publish the build as a prerelease)
+    env:
+      SDL_VERSION: 3.4.18
+      SDL_SHA256: c1adf3da91108dbc3e4205da5dacebc203085d283fa89e86eb2c889abd03a853
     steps:
       - uses: actions/checkout@v4
-      - run: bash build.sh
+      - name: SDL3 (its own release, checked)
+        run: |
+          curl -fsSL -o SDL3.dmg "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VERSION/SDL3-$SDL_VERSION.dmg"
+          echo "$SDL_SHA256  SDL3.dmg" | shasum -a 256 -c
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/sdl" SDL3.dmg
+          mkdir -p deps && ditto "$RUNNER_TEMP/sdl/SDL3.xcframework" deps/SDL3.xcframework && ls deps/SDL3.xcframework
+      - run: python3 tools/ios/build_runtime.py
       - name: Publish the test app (no game files in it)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${{ github.run_number }}" out/SmashTest.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --title "Test build ${{ github.run_number }}" \
-            --notes "Unsigned test app, an unofficial experiment. No game files. Built from $GITHUB_SHA."
+          gh release create "build-${{ github.run_number }}" out/SmashTest.ipa out/ssbu.syms --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Untested build ${{ github.run_number }}" \
+            --notes "Unsigned and untested: an unofficial experiment in progress. No game files. Built from $GITHUB_SHA."
