@@ -27,6 +27,7 @@
 #include "kernel_watch.h"   /* (kernel_write_watch) */
 #include "gpu_menu.h"
 #include "gpu_texture_keep.h"
+#include "gpu_tall.h"
 #include <dirent.h>
 #include <math.h>
 #include <mach/mach.h>
@@ -3088,6 +3089,7 @@ typedef struct StageBinds {
 } StageBinds;
 
 /* Bind a stage's constant buffers and textures. */
+static int draw_reads_screen;   /* (the draw being bound samples a screen-shaped target: a full-screen pass, or depth read by an effect) */
 static void bind_resources(const u32 *regs, const CbBinding cb[STAGES][18], int stage, const Shader *s, DrawParams *params, StageBinds *out) {
     int mstage = stage == SHADER_VERTEX ? STAGE_VERTEX : STAGE_FRAGMENT;
     static u8 data[0x10000];
@@ -3216,6 +3218,7 @@ static void bind_resources(const u32 *regs, const CbBinding cb[STAGES][18], int 
          * in texels (gpu_shader.c: tsc_) - in a storage buffer descriptor's spare fourth word, two
          * textures' a word, the swizzle word's bits being the LOD bias's */
         Surface *rt = out->tex[k].surface;
+        if (rt && rt->width >= 320 && (u64)rt->width * 9 == (u64)rt->height * 16) draw_reads_screen = 1;
         if (rt && rt->sx != 1.0f) params->sb[stage][k >> 1][3] |= (u32)(rt->sx * 4096.0f + 0.5f) << ((k & 1) * 16);
         if (draw_logging) {
             TextureDesc d;
@@ -3688,8 +3691,12 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     params.base[2] = f32_bits(1.0f / rt_sx);
     params.base[3] = f32_bits(1.0f / rt_sy);
 
+    draw_reads_screen = 0;
     bind_resources(regs, cb, SHADER_VERTEX, vs, &params, vbind);
     if (ps) bind_resources(regs, cb, SHADER_PIXEL, ps, &params, pbind);
+    /* picture = full: 2D keeps its own shape on a picture that is stretched over the screen (gpu_tall.h) */
+    if (tall_squeezes(tall_more(), rt_w, rt_h, dk.depth_on, draw_reads_screen, 0))
+        tall_place(tall_more(), (float)rt_h * rt_sy, &vp.originY, &vp.height, &sc[1], &sc[3]);
     GBuf *ibuf = NULL;
     u32 ioff = 0;
     MTLIndexType itype = MTLIndexTypeUInt16;
@@ -4764,6 +4771,7 @@ void gfx_present(u64 guest, u32 width, u32 height) {
         id<MTLTexture> back = drawable.texture;
         unsigned fit_x, fit_y, fit_w, fit_h;
         display_fit((unsigned)back.width, (unsigned)back.height, &fit_x, &fit_y, &fit_w, &fit_h);
+        tall_screen((unsigned)back.width, (unsigned)back.height);
         MTLRenderPassDescriptor *wp = [MTLRenderPassDescriptor renderPassDescriptor];
         wp.colorAttachments[0].texture = back;
         wp.colorAttachments[0].loadAction = MTLLoadActionClear;

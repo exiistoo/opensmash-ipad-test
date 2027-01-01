@@ -44,6 +44,7 @@
 
 #include "config_folder.h"
 #include "display.h"
+#include "gpu_tall.h"
 #include "gpu_menu.h"
 #include "host.h"
 #include "testrun.h"
@@ -78,7 +79,7 @@ static struct {
     int view;             /* VIEW_* (display.h) */
     int uw_online;        /* experimental_ultrawide_online: the picture shape kept in online matches (read at the start) */
     int timer;            /* TIMER_* (display.h): where a fight's timer is drawn */
-    int stretch;          /* picture = stretch: the finished picture fills the window, whatever its shape (display_fit) */
+    int picture;          /* picture = fit (0), stretch (1: the finished picture fills the window, whatever its shape), full (2: gpu_tall.h) */
 } cfg = {MODE_WINDOWED, 1280, 720, 3, 1, OVERLAY_AT_START, 1, PACING_CLOCK, 0, "auto", 1.0f, 1.0, RENDERER_DEFAULT, "16:9", VIEW_HYBRID, 0, TIMER_RIGHT, 0};
 
 static int cfg_runahead;   /* display.ini's runahead (display_runahead) */
@@ -193,10 +194,11 @@ static const char DEFAULT_INI[] =
     ";   monitor when it is close to that shape; auto is the monitor's. Online matches are at 16:9.\n"
     "aspect = 16:9\n"
     "\n"
-    "; picture = fit | stretch\n"
+    "; picture = fit | stretch | full\n"
     ";   How the finished picture sits on a window or screen of another shape. fit: whole, in its own shape,\n"
-    ";   with black bars. stretch: over all of it, so everything is taller or wider than it should be. Only\n"
-    ";   what this screen shows changes, never the match.\n"
+    ";   with black bars. stretch: over all of it, so everything is taller or wider than it should be.\n"
+    ";   full (the iPad): offline fights over all of it in true shape, with more to see above and below; fit elsewhere.\n"
+    ";   Only what this screen shows changes, never the match.\n"
     "picture = fit\n"
     "; view = wide | zoomed | hybrid (with a picture wider than 16:9)\n"
     ";   wide:   the 16:9 view with the sides added at the same zoom (it can show past the stage).\n"
@@ -305,11 +307,12 @@ static void parse_renderer(const char *v, const char *where) {
     cfg.renderer = r < 0 ? RENDERER_DEFAULT : r;
 }
 
-/* picture = fit | stretch (display_fit) */
+/* picture = fit | stretch | full (display_fit) */
 static void parse_picture(const char *v, const char *from) {
-    if (!_stricmp(v, "fit")) cfg.stretch = 0;
-    else if (!_stricmp(v, "stretch")) cfg.stretch = 1;
-    else fprintf(stderr, "[display] %s: picture is fit or stretch, not '%s'\n", from, v);
+    if (!_stricmp(v, "fit")) cfg.picture = 0;
+    else if (!_stricmp(v, "stretch")) cfg.picture = 1;
+    else if (!_stricmp(v, "full")) cfg.picture = 2;
+    else fprintf(stderr, "[display] %s: picture is fit, stretch or full, not '%s'\n", from, v);
 }
 static float overlay_scale = 1;   /* overlay_scale = 0.25-2 */
 static int net_ping = 1;          /* net_ping = 0/1: the ping overlay (net_ping.h) */
@@ -811,15 +814,16 @@ int display_take_size(unsigned *w, unsigned *h) {
 
 /* Where the finished picture goes in a w x h window: for the renderers' last draw and the pointer's place in it
  * (gpu_menu.c menu_mouse_move), so touches stay on what they touch in either. */
-static int picture_stretched(void) {
-    /* SSBU_TEST_PICTURE_CYCLE=<s> (test): fit and stretch in turn, every s seconds (both on one paused scene) */
+static int picture_now(void) {
+    /* SSBU_TEST_PICTURE_CYCLE=<s> (test): fit and the one set (stretch if that is fit) in turn, every s seconds (both on one paused scene) */
     static double cycle = -1;
     load();
     if (cycle < 0) { const char *e = getenv("SSBU_TEST_PICTURE_CYCLE"); cycle = e ? atof(e) : 0; }
-    return cycle > 0 ? (int)((unsigned long long)((double)rt_now_ns() / (cycle * 1e9)) & 1) : cfg.stretch;
+    return cycle > 0 ? (int)((unsigned long long)((double)rt_now_ns() / (cycle * 1e9)) & 1) * (cfg.picture ? cfg.picture : 1) : cfg.picture;
 }
+int display_picture_full(void) { return picture_now() == 2; }
 void display_fit(unsigned w, unsigned h, unsigned *x, unsigned *y, unsigned *fw, unsigned *fh) {
-    if (picture_stretched()) { *x = *y = 0; *fw = w ? w : 1; *fh = h ? h : 1; return; }
+    if (picture_now() == 1 || tall_more() > 1) { *x = *y = 0; *fw = w ? w : 1; *fh = h ? h : 1; return; }
     float a = display_aspect();
     if ((float)w > (float)h * a) { *fh = h; *fw = (unsigned)((float)h * a + 0.5f); }   /* wider: bars left and right */
     else { *fw = w; *fh = (unsigned)((float)w / a + 0.5f); }
