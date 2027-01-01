@@ -177,23 +177,16 @@ void mods_start(const char *data_dir) {
         if (host != code_patches) fprintf(stderr, "[mods] the room's host has the code patches %s: so has this game, this time\n", host ? "on" : "off");
         code_patches = host;
     }
-    int net_private_play(void);
-    if (net_private_play() == 1 && !running) {   /* (a room hosted: as the friend last refused for it has them, net_relay.c host_patches_note) */
-        snprintf(path, sizeof path, "%s/config/host_code_patches.txt", root);
-        if ((t = read_all(path, 64))) {
-            if (*t == '0' || *t == '1') {
-                code_patches = *t == '1';
-                fprintf(stderr, "[mods] hosting: the code patches %s, as the last refused friend's game has them\n", code_patches ? "on" : "off");
-            }
-            free(t);
-        }
-    }
 #endif
     const char *env = getenv("SSBU_CODE_PATCHES");   /* (test runs) */
     if (env && (*env == '0' || *env == '1')) code_patches = *env == '1';
     fprintf(stderr, "[mods] %d mod%s run; %s: %s%s\n", running, running == 1 ? "" : "s", MOD_SWITCH_CODE_TITLE, code_patches ? "on" : "off",
             setting < 0 && !(env && (*env == '0' || *env == '1')) ? " (on while a mod runs)" : "");
 }
+
+#ifdef RT_IOS
+void rt_code_patches_set(int on) { code_patches = on != 0; }   /* (a hosted room takes a friend's setting: net_relay.c host_takes_patches) */
+#endif
 
 int rt_code_patches_on(void) {
     if (code_patches < 0) {   /* (no mods_start: a test program) */

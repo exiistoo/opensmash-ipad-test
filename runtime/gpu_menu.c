@@ -184,15 +184,6 @@ static void private_play_notices(void)
     if (kind == 1)
     {
         char code[12];
-#ifdef RT_IOS
-        int net_host_patches_refused(void);   /* (net_relay.c) */
-        static int patches_told;
-        if (!patches_told && net_host_patches_refused() >= 0)
-        {
-            patches_told = 1;
-            toast_for("A friend could not join: their game has another code patches setting.\nClose this game and host again: this iPad will match theirs.", 15000);
-        }
-#endif
         if (!copied && net_share_code(code))
         {
             copied = 1;

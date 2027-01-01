@@ -579,7 +579,7 @@ static int join_tail(const u8 *p, int n, u32 *sim, const u8 **mods) {
     return l;
 }
 #ifdef RT_IOS
-static void host_patches_note(const u8 *host, int nh, const u8 *guest, int ng);
+static int host_takes_patches(const Room *r, const u8 *guest, int ng);
 #endif
 #define ROOMS 64
 static Room rooms[ROOMS];
@@ -660,6 +660,13 @@ static void relay_packet(const u8 *p, int n, const struct sockaddr_in *from) {
             int jlen = join_tail(p, n, &jsim, &jmods), other_build = r && r->count && memcmp(r->build, build, BUILD_LEN);
             int other_sim = r && r->count && r->tail && jsim != r->sim;   /* (no tail: older than 0.3.0, simulation 0) */
             int other_mods = r && r->count && r->tail && jlen && !other_sim && !mod_sets_same(r->mods, jmods);
+#ifdef RT_IOS
+            if (other_mods && !other_build && host_takes_patches(r, jmods, jlen)) {   /* (this game now plays with the friend's setting) */
+                memcpy(r->mods, jmods, (size_t)jlen);
+                r->mods_len = jlen;
+                other_mods = 0;
+            }
+#endif
             const char *why = !r ? "the relay is full" : r->count == ROOM_MEMBERS ? "the room is full (8 players)"
                             : other_build ? "the host has another game version" : other_sim ? jsim < r->sim ? "update OpenSmash to play online: the host's is newer" : "the host must update OpenSmash to play online"
                             : other_mods ? "the host runs other mods" : NULL;
@@ -681,9 +688,6 @@ static void relay_packet(const u8 *p, int n, const struct sockaddr_in *from) {
                     if (r->tail) { memcpy(rej + len, r->mods, (size_t)r->mods_len); len += r->mods_len; }
                 }
                 if (logging) fprintf(stderr, "[net] relay: refused %s in room %s: %s\n", who, want, why);
-#ifdef RT_IOS
-                if (rej[12] == R_OTHER && other_mods) host_patches_note(r->mods, r->mods_len, jmods, jlen);
-#endif
                 send_udp(relay_sock, rej, len, from);
                 return;
             }
@@ -2390,25 +2394,23 @@ static void room_details(const NetRoom *r, const Mod *m, int nm, char *out, size
 }
 
 #ifdef RT_IOS
-/* The launcher's Host: a friend refused for the code patches' switch alone. A game's own switch is set at its start, so theirs is
- * kept for the next time this game hosts (hle_mod_switch.c mods_start) and the player is told (gpu_menu.c private_play_notices). */
-static volatile LONG host_patches_wanted = -1;
-static void host_patches_note(const u8 *host, int nh, const u8 *guest, int ng) {   /* (relay thread) */
+/* The launcher's Host: a friend whose game differs by the code patches' switch alone is let in, this game with their setting. The
+ * game asks for the switch each time it runs a patched instruction (tools/lift.py "switch"), so it can change while it runs. Only
+ * while the host is alone in its room, so never within a match with another player, and only between games with no mods. */
+static int host_takes_patches(const Room *r, const u8 *guest, int ng) {   /* (relay thread) */
     static Mod a[MODS_MAX], b[MODS_MAX];
     int na, nb;
-    if (net_private_play() != 1 || (na = mods_read(host, nh, a, MODS_MAX)) < 0 || (nb = mods_read(guest, ng, b, MODS_MAX)) < 0) return;
+    if (net_private_play() != 1 || r->count != 1 || r->members[0].nonce != nonce) return 0;
+    if ((na = mods_read(r->mods, r->mods_len, a, MODS_MAX)) < 0 || (nb = mods_read(guest, ng, b, MODS_MAX)) < 0) return 0;
     int ours = mod_find(a, na, MOD_CODE_PATCHES) >= 0, theirs = mod_find(b, nb, MOD_CODE_PATCHES) >= 0;
-    if (ours == theirs || na - ours || nb - theirs || host_patches_wanted == theirs) return;   /* (only games with no mods) */
-    char path[600];
-    snprintf(path, sizeof path, "%s/../../config/host_code_patches.txt", rt_data_dir);
-    FILE *f = fopen(path, "w");
-    if (!f) return;
-    int wrote = fprintf(f, "%d\n", theirs) > 0;
-    if (fclose(f) || !wrote) return;
-    fprintf(stderr, "[net] a friend's game has the code patches %s, this one %s: theirs the next time this game hosts\n", theirs ? "on" : "off", ours ? "on" : "off");
-    InterlockedExchange(&host_patches_wanted, theirs);
+    if (ours == theirs || na - ours || nb - theirs) return 0;
+    void rt_code_patches_set(int on);   /* (hle_mod_switch.c) */
+    rt_code_patches_set(theirs);
+    memcpy(mod_set, guest, (size_t)ng);   /* (what this game says of itself from now on, should it join its room again) */
+    mod_set_len = ng;
+    fprintf(stderr, "[net] a friend's game has the code patches %s, this one had them %s: now as theirs\n", theirs ? "on" : "off", ours ? "on" : "off");
+    return 1;
 }
-int net_host_patches_refused(void) { return (int)host_patches_wanted; }   /* 1 on, 0 off, -1 nobody refused for it */
 #endif
 
 /* What differs between this game and the room's host's, from a REJECT's detail (build[40], sim u32,
