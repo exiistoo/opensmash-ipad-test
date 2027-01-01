@@ -103,15 +103,10 @@ int tall_scene(TallScene *s, u64 scene, int fight, int line) {
 /* A panel's box (width, height, x and y offset at +0x210; y down in the box, up on the screen) through its place (+0x40, +0x50), in the
  * screen's 1920 x 1080 from the middle: over all of it (or, in a menu, all of its height and half its width: a page's background beside the side bar)? */
 static volatile int in_menu, results_on;
-/* The results' black band: wide, against the bottom: it grows to the screen's */
-static int bottom_band(const float *b) {
-    const float *m = b + 16, *s = b + 132;
-    float lo = 1e9f, hi = -1e9f, l = 1e9f, r = -1e9f;
-    for (int k = 0; k < 4; k++) {
-        float x = (float)(k & 1) * s[0] + s[2], y = s[3] - (float)(k >> 1) * s[1], px = m[0] * x + m[1] * y + m[3], py = m[4] * x + m[5] * y + m[7];
-        lo = fminf(lo, py); hi = fmaxf(hi, py); l = fminf(l, px); r = fmaxf(r, px);
-    }
-    return r - l > 900 && lo <= -530 && hi < 0;
+/* The results' black band and the losers' panels on it: they slide in together from below, and the panels run off the bottom. Through the
+ * menus' view, where a unit is a pixel. The winner's name and place are above. */
+static int results_low(const float *b) {
+    return b[10] < -0.5f && fabsf(b[5] - 2.41421f) < 1e-3f && fabsf(b[27] + 1303.675f) < 0.1f && b[23] + b[21] * (b[135] - b[133] / 2) < -200;
 }
 static int over_screen(const float *b) {
     const float *m = b + 16, *s = b + 132;
@@ -225,10 +220,13 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         int what = spread_draw(more, bank, up);
         return spread_said(vs, ps, bank, what, *up, "page");
     }
+    if (results_on && !spread && bank && results_low(bank)) {
+        up[0] = -540 * (1 - 1 / more);
+        return spread_said(vs, ps, bank, TALL_LOWER_FREE, *up, "results-low");
+    }
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
-    if (results_on && bottom_band(bank)) return spread_said(vs, ps, bank, TALL_LEAVE, 0, "band");
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
      * same place: four draws in all */
