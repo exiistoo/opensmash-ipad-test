@@ -1,5 +1,6 @@
 /* picture = full (gpu_tall.h). Camera fields and the scene's place as in docs/ULTRAWIDE.md. */
 #include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include "gpu_tall.h"
@@ -101,7 +102,17 @@ int tall_scene(TallScene *s, u64 scene, int fight, int line) {
 
 /* A panel's box (width, height, x and y offset at +0x210; y down in the box, up on the screen) through its place (+0x40, +0x50), in the
  * screen's 1920 x 1080 from the middle: over all of it (or, in a menu, all of its height and half its width: a page's background beside the side bar)? */
-static volatile int in_menu;
+static volatile int in_menu, results_on;
+/* The results' black band: wide, against the bottom: it grows to the screen's */
+static int bottom_band(const float *b) {
+    const float *m = b + 16, *s = b + 132;
+    float lo = 1e9f, hi = -1e9f, l = 1e9f, r = -1e9f;
+    for (int k = 0; k < 4; k++) {
+        float x = (float)(k & 1) * s[0] + s[2], y = s[3] - (float)(k >> 1) * s[1], px = m[0] * x + m[1] * y + m[3], py = m[4] * x + m[5] * y + m[7];
+        lo = fminf(lo, py); hi = fmaxf(hi, py); l = fminf(l, px); r = fmaxf(r, px);
+    }
+    return r - l > 900 && lo <= -530 && hi < 0;
+}
 static int over_screen(const float *b) {
     const float *m = b + 16, *s = b + 132;
     float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
@@ -166,6 +177,8 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { int what = spread_draw(more, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
+    if (results_on && bottom_band(bank)) return spread_said(vs, ps, bank, TALL_LEAVE, 0, "band");
+    if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
      * same place: four draws in all */
     static int bubble_left;
@@ -263,7 +276,7 @@ static int screen_chain(u64 p) {
         if (!screen_like(p) && !(*P(u64, p + 0x18) && screen_group(p))) return 0;
     return p == 0;
 }
-static volatile int edges_on, results_on;
+static volatile int edges_on;
 static int edge_panel(u64 pane, float more, const char *name, float *y) {
     u64 parent = *P(u64, pane + 0x18);
     if (!parent || !strncmp(name, "set_cursor_", 11) || !strcmp(name, "720p") || !strncmp(name, "set_parts_arrow_", 16) || !strncmp(name, "set_panel_bg_", 13) ||
