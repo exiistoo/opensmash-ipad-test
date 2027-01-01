@@ -1,6 +1,7 @@
 name: iPad test app
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -8,11 +9,15 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 15
+    permissions:
+      contents: write   # (to publish the build as a prerelease)
     steps:
       - uses: actions/checkout@v4
       - run: bash build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SmashTest
-          path: out/SmashTest.ipa
-          if-no-files-found: error
+      - name: Publish the test app (no game files in it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" out/SmashTest.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Test build ${{ github.run_number }}" \
+            --notes "Unsigned test app, an unofficial experiment. No game files. Built from $GITHUB_SHA."
