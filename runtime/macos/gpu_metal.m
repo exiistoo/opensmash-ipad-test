@@ -3697,7 +3697,7 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     if (ps) bind_resources(regs, cb, SHADER_PIXEL, ps, &params, pbind);
     tall_draws++;
     /* picture = full: 2D keeps its own shape on a picture that is stretched over the screen (gpu_tall.h) */
-    if (tall_more() > 1 && (!dk.depth_on || !strncmp(vs->name, "vs_545fbedf170d65dd", 19))) {
+    if (tall_more() > 1 && !dk.depth_on) {
         float bank[TALL_BANK / 4] = {0};
         const CbBinding *b3 = &cb[STAGE_VERTEX][3];
         if (b3->address) read_gpu(b3->address, b3->size < sizeof bank ? b3->size : (u32)sizeof bank, bank);
