@@ -254,7 +254,10 @@ static void pane_calculate(Cpu *c) {
         }
     }
     float *k = NULL, k0 = 0;   /* (the yellow frame just past the 16:9 screen's edges: hidden, as host.c does) */
-    if (edges_on && !strcmp(name, "edge_y")) { k = G2W(pane + 0x48, 4); k0 = *k; *k = 0; }
+    if (edges_on && (!strcmp(name, "edge_y") || !strncmp(name, "set_parts_edge", 14))) {   /* (edge_y may be of a class that has its own Calculate: what holds it goes too) */
+        static int said;
+        if (said < 4) { said++; fprintf(stderr, "[full] hidden: %.30s (table %llx)\n", name, (unsigned long long)*P(u64, pane)); }
+        k = G2W(pane + 0x48, 4); k0 = *k; *k = 0; }
     rt_lookup(CALCULATE)(c);
     if (k) *k = k0;
     if (y) { y[0] = was[0]; y[1] = was[1]; }
