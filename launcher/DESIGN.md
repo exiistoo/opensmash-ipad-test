@@ -20,40 +20,73 @@ Why (a) is realistic, from the source:
 - `Avalonia.iOS` 12.1.6 exists, the same version as the launcher's. Its only iOS target is `net10.0-ios26.0`, so .NET 10 and the iOS 26 SDK are needed.
 - (b) cannot reuse `OpenSmash.Core` without bringing .NET along anyway, so it would rewrite those rules in Objective-C.
 
-What would rule (a) out: .NET failing to start beside the reserved address window, or too little memory left for the game. Both need the iPad. If so, (b) is the fallback.
+What would still rule (a) out: .NET failing to start beside the reserved address window, or too little memory left for the game. Both need the iPad. If so, (b) is the fallback.
 
 ## Parts
 
-- `OpenSmash.Avalonia`: the released launcher, built as a library (`IPAD` defined). Changes are small and marked `iPad`.
-- `OpenSmash.Avalonia/IPad/`: everything new. `IPad.cs` (the switch and folders), `IPadWindow.cs` (stands in for a desktop window), `IPadGame.cs` (the hand-over).
+- `OpenSmash.Avalonia`, `.Core`, `.Launcher`: the released launcher built as a library (`IPAD` defined). Every change in a released file is in `port.py`, so a later release can be taken by replacing the files and running it again.
+- `OpenSmash.Avalonia/IPad/`, `OpenSmash.Core/IPad.cs`: what is new.
 - `OpenSmash.iPad`: the iOS program around it.
-- `OpenSmash.Preview`: the same library drawn to pictures on the laptop, at the iPad's size. It starts no game.
+- `OpenSmash.Preview`: the same library drawn to pictures on the laptop at the iPad's size. It starts no game. `OPENSMASH_IPAD=1` makes the library behave as on the iPad.
 
-`OPENSMASH_IPAD=1` makes the library behave as on the iPad when it runs on the laptop.
+## One app, one process
 
-## One process
-
-An app may call `UIApplicationMain` once. The launcher's .NET program is the app's main program and calls it. The game's runtime becomes a library inside the app, and Play calls it.
-
-1. iPadOS loads the app. The runtime library's constructor reserves the stacks at 0x7000000000 and the window from 0x7100000000 **before .NET starts**.
-2. .NET starts, then Avalonia, then the launcher.
-3. Play: settings are saved, the complete save is applied, the launcher's view is taken away.
-4. The launcher calls `opensmash_play_game` on the main thread and never draws again.
-5. When the game ends, the app ends. Tapping the icon opens the launcher again. An app cannot restart itself, and the runtime is not made to start twice.
+1. iPadOS loads the app. The linked `OpenSmashRuntime.framework` holds 0x7000000000 to 0x7FFFFF0000 from its constructor, **before .NET starts**.
+2. .NET starts, then the launcher.
+3. Play: settings are saved, the complete save is applied, the launcher's page is taken away and its clock stops.
+4. The launcher calls `opensmash_play_game` on the main thread. It gets 0 and does nothing more.
+5. The framework loads the runtime now, not earlier: its constructors read the settings files and the environment (rollback is decided there).
+6. The game takes the screen. When it ends, the app ends. Tapping the icon opens the launcher again.
 
 ## The function the game side supplies
 
 ```c
-/* In the runtime library, exported. Called once, on the main thread, with UIKit already running.
- * documents:   the app's Documents folder, UTF-8, no slash at the end
- * environment: NAME=VALUE lines, UTF-8, each ending in \n (the lobby ticket's file, private room, shaders ...); may be empty
- * Returns the game's exit code if the game comes back; normally the process ends instead. */
+/* OpenSmashRuntime.framework/OpenSmashRuntime, install name @rpath/OpenSmashRuntime.framework/OpenSmashRuntime.
+ * Called once, on the main thread, with UIKit running.
+ * documents:   the app's Documents folder, UTF-8
+ * environment: NAME=VALUE lines, UTF-8, each ending in \n; may be empty
+ * 0: the game starts once the caller is back in the run loop, and the process ends with it. Another number: it could not start. */
 __attribute__((visibility("default")))
 int opensmash_play_game(const char *documents, const char *environment);
 ```
 
+`runtime/ios/play.m` (branch `ipad-runtime`, commit 5f66ac5) already has this. The launcher matches it.
+
+## What the game side should still check or change
+
+1. **Online words.** `ssbu_ios_start` starts the game with `--status 10` only. The launcher now passes `SSBU_NET_RELAY`, `SSBU_NET_ROOM`, `SSBU_NET_NAME`, `SSBU_NET_DIRECT` as `tools/mac/launch.sh` does, which is enough to turn rollback on. The Mac start also passes `--online`; add it, or `settings_online()` stays false.
+2. **`env.txt` comes last.** `rt_ios_folder` runs after the launcher's variables are set and overwrites them. Empty it before a real test, mainly of `SSBU_*` network lines and bench switches.
+3. **Tests over USB.** With the launcher in front, `--ios-test` and the bench need Play pressed. An `env.txt` line read in the launcher's `Main` could press it. Not made.
+4. **SDL's window** must appear above the launcher's `UIWindow` in the same scene. Not tried.
+5. **Settings that restart the game** (`settings_restart`) cannot start a process on an iPad. The app should end with a message instead.
+6. **Files the launcher needs in Documents:** `config/version.ini` (else settings go to the top folder), `dump/modules/romfs.cfg`, `dump/exefs/main` (the complete save reads its version and does nothing without it).
+
+## Packing
+
+The launcher's build has a stand-in framework. To make the real app, in `Payload/SmashTest.app/Frameworks`: replace `OpenSmashRuntime.framework` with the one in `play.zip`, and add `ssbu_runtime.dylib` (same zip), `SDL3.framework` and `ssbu_game.dylib`. Then sign everything again, which iloader does. It keeps the bundle id `org.opensmash.ipadtest`, so it replaces the test app and keeps its Documents.
+
+## Settings
+
+The launcher reads and writes the PC's own files in `Documents/config`, and the save in `Documents/save`.
+
+Shown: languages, volume, complete save, unlock all fighters, aspect ratio, render scale, frame pacing, FPS display, keyboard controls, online mode, region, relay, name, ping, input delay, private rooms, news, leaderboard.
+
+Off, with a message or hidden: updates, builds, DLC, storage, HDR, mods, Arena, shader building, drivers, windows and monitors, crash reports. Also missing: controllers in the launcher's menus (touch only) and menu sounds. Controllers in the game are the runtime's and are not affected.
+
+The complete save needs a save that the game has made. On a fresh iPad it applies from the second start on.
+
+## Sign-in
+
+OpenSmash's official lobbies let in only signed-in accounts. The launcher's sign-in is included, in a Safari sheet over the app.
+
+The address and key of the account service are **not** in the public copy (`account_service.json` is blank there). For the iPad, put `launcher-ipad/on-device/config/account_service.json` in `Documents/config`. Without it the launcher works but cannot sign in. It is OpenSmash's own service, used here from an unofficial build: worth asking its makers.
+
 ## .NET settings
 
-- **Mono with ahead-of-time compilation**, the normal way for .NET on iOS. No code is made at run time. The launcher finds JSON types by reflection, which NativeAOT would break without changing many files. Trimming is limited to the SDK's own libraries for the same reason.
-- Mono's garbage collector grows in small blocks. NativeAOT's reserves address space up front, which is the scarce thing here. This is from general knowledge of the two, not measured; `rt_ios_space` before and after the launcher will show it.
-- Both Mono and the runtime handle SIGSEGV. The runtime sets its handlers in `ssbu_main`, so after Play they replace Mono's. The launcher must be idle by then: timers stopped, pad thread stopped, no downloads running.
+- **Mono, compiled ahead of time.** The launcher finds JSON types by reflection, which NativeAOT would break. Only the system's libraries are trimmed.
+- Both Mono and the runtime handle crashes' signals. The runtime sets its own after Play, so the launcher must be idle by then.
+- Built with .NET 10.0.405, workload set 10.0.405.2, Xcode 26.0.1.
+
+## State
+
+@STATE@

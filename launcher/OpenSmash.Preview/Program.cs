@@ -14,7 +14,7 @@ Environment.SetEnvironmentVariable("OPENSMASH_IPAD", "1");
 Environment.SetEnvironmentVariable("OPENSMASH_IPAD_ROOT", Path.GetFullPath(args[0]));
 string to = Path.GetFullPath(args[1]); Directory.CreateDirectory(to);
 IPad.Open = what => Console.WriteLine("OPEN " + what);
-IPad.PlayGame = (root, words, lines) => { Console.WriteLine("PLAY " + (root == IPad.Documents) + " " + words.Replace('\n', ' ') + "\n" + string.Concat(lines.Split('\n').Select(l => "  " + l.Split('=')[0] + "\n"))); return 7; };
+IPad.PlayGame = (root, lines) => { Console.WriteLine("PLAY " + (root == IPad.Documents) + "\n" + string.Concat(lines.Split('\n').Select(l => "  " + l.Split('=')[0] + "\n"))); return 7; };
 bool quiet = args.Contains("quiet");
 OpenSmash.Program.Settings(AppBuilder.Configure<Shell>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })).SetupWithoutStarting();
 var window = new Window { Width = 1210, Height = 834, WindowDecorations = WindowDecorations.None, Background = Avalonia.Media.Brushes.Black };

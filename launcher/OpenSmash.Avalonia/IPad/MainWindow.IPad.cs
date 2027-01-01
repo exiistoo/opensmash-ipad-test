@@ -26,7 +26,7 @@ public sealed partial class MainWindow
             var pass = AccountPassForGame(p.Root);
             await Task.WhenAny(pass, Task.Delay(NetworkPatience));
             var ticket = pass.IsCompletedSuccessfully ? pass.Result : AccountPassLater(p.Root);
-            string lines = Lines(WithPrivatePlay(ticket));
+            string lines = Lines(Online(p, WithPrivatePlay(ticket)));
             Updater.Log(p.Root, await Task.Run(() => CompleteSave.Apply(p.Root)) is { Length: > 0 } said ? said : "complete save: nothing to do");
             if (IPad.PlayGame is not { } play) { Surface.Alert("The game didn't start", "This copy of the app has no game in it."); return; }
             await Task.Delay(300);   // (the starting screen is seen)
@@ -34,12 +34,30 @@ public sealed partial class MainWindow
             Surface.GameRunning = handed = true; _closed = true;
             await Surface.LetGoOfCard();   // (the launcher's pictures go: the game needs the memory)
             Content = null;                // (and with the page off the screen, its clock stops)
-            int code = play(p.Root, "dump/modules\n--status\n30\n--online\n", lines);   // (Commands.Play's words)
-            // (it came back: it could not begin)
+            int code = play(p.Root, lines);
+            if (code == 0) { await Task.Delay(Timeout.Infinite); return; }   // (it starts now, and the app ends with it)
+            // (it could not begin)
             _closed = false; Surface.GameRunning = false; Content = Surface; Surface.BackInSight();
-            Surface.Alert("The game didn't start", UiLocale.Format("It stopped with code {0}. The log is log.txt in the app's folder.", code));
+            Surface.Alert("The game didn't start", UiLocale.Format("It stopped with code {0}. The app's folder has its log files.", code));
         }
         finally { _playPreflight = false; Surface.StartingGame = false; if (!handed) Surface.StartCanStop = true; Surface.InvalidateVisual(); }
+    }
+
+    /// <summary>what tools/mac/launch.sh go_online says to the game: the lobby and its code, the name, and whether players may meet directly</summary>
+    internal static Dictionary<string, string> Online(OpenSmash.Core.Project p, IReadOnlyDictionary<string, string>? told)
+    {
+        var all = new Dictionary<string, string>();
+        string First(string file) { try { return File.ReadLines(p.ConfigFile(file)).Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0 && l[0] != '#') ?? ""; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return ""; } }
+        var server = First("online_server.txt").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (server.Length > 0 && !server[0].Equals("off", StringComparison.OrdinalIgnoreCase))
+        {
+            all["SSBU_NET_RELAY"] = server[0];
+            if (server.Length > 1) all["SSBU_NET_ROOM"] = server[1];
+            if (First("online_name.txt") is { Length: > 0 } name) all["SSBU_NET_NAME"] = name;
+        }
+        if (First("online_direct.txt").Split(' ', '\t')[0].Equals("off", StringComparison.OrdinalIgnoreCase)) all["SSBU_NET_DIRECT"] = "0";
+        foreach (var entry in told ?? new Dictionary<string, string>()) all[entry.Key] = entry.Value;   // (a private room's and the account's win)
+        return all;
     }
 
     /// <summary>NAME=VALUE lines, without those that could not be told apart again</summary>

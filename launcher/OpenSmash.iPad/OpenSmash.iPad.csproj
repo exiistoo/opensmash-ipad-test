@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The iPad app: the launcher, and a small library that keeps the game's addresses and loads the game (Start/opensmash_play.h). -->
+  <!-- The iPad app: the launcher, and the small library that holds the game's addresses and loads the game on Play (the game's runtime/ios/play.m; Runtime/stand_in.c without it). -->
   <PropertyGroup>
     <TargetFramework>net10.0-ios26.0</TargetFramework>
     <RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
@@ -23,6 +23,6 @@
   <ItemGroup>
     <ProjectReference Include="../OpenSmash.Avalonia/OpenSmash.csproj" />
     <PackageReference Include="Avalonia.iOS" Version="12.1.6" />
-    <NativeReference Include="$(OpenSmashStartFramework)" Kind="Framework" Condition="'$(OpenSmashStartFramework)' != ''" />
+    <NativeReference Include="$(OpenSmashRuntimeFramework)" Kind="Framework" Condition="'$(OpenSmashRuntimeFramework)' != ''" />
   </ItemGroup>
 </Project>
