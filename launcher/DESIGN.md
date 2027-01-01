@@ -71,7 +71,7 @@ The launcher reads and writes the PC's own files in `Documents/config`, and the 
 
 Shown: languages, volume, complete save, unlock all fighters, aspect ratio, render scale, frame pacing, FPS display, keyboard controls, online mode, region, relay, name, ping, input delay, private rooms, news, leaderboard.
 
-Off, with a message or hidden: updates, builds, DLC, storage, HDR, mods, Arena, shader building, drivers, windows and monitors, crash reports. Also missing: controllers in the launcher's menus (touch only) and menu sounds. Controllers in the game are the runtime's and are not affected.
+Off, with a message or hidden: updates, builds, DLC, storage, HDR, adding mods, Arena, shader building, drivers, windows and monitors, crash reports. Also missing: controllers in the launcher's menus (touch only) and menu sounds. Controllers in the game are the runtime's and are not affected.
 
 The complete save needs a save that the game has made. On a fresh iPad it applies from the second start on.
 
@@ -103,15 +103,15 @@ The address and key of the account service are **not** in the public copy (`acco
 |---|---|---|---|
 | launcher-14 | f6033f6 | fix of the sign-in crash | on the iPad: Sign in opens the account page, no crash; the rest waits for the user's own sign-in |
 | launcher-18 | 4787ffc | controllers in the menus, update notice, sign-in goes on listening for half a minute when its page opens another app; mods off | built 04:36, contents checked, handed to the game's session; not run on the iPad |
-| after it | 6ed4009 on `ipad-launcher-intel` | the same with `MtouchUseLlvm` false, to compile sooner (compare "The app" with 1470 s, build 12), and iPadOS Game Mode allowed in Info.plist (gain not measured) | started 04:36; `ci2.sh` waits; a push to that branch cancels it. Intel Mac only for now: run 17 on the Apple-chip one never got a Mac and was ended after 15 minutes, no fault of the code |
+| launcher-19 | 6ed4009 | the same without LLVM (`MtouchUseLlvm` false) and with iPadOS Game Mode allowed in Info.plist | built 04:53 in 14 min 27 s (launcher-18: 25 min 24 s), contents checked, handed to the game's session; not run on the iPad. How smooth the menus are without LLVM and what Game Mode gains: not measured |
+| after it | newest on `ipad-launcher-intel` | mods on, the Picture setting, "Show FPS" off at first as in runtime 26, and a log of how long each build step takes | `ci2.sh` waits; a push to that branch cancels it. Intel Mac only for now |
 
 - The crash, from the iPad's log (`runs/L12b.txt`): Mono's interpreter at `interp.c:2737` needed `gsharedvt_out_sig (intptr, ValueTuple<long,long>&, intptr)`, which cannot be compiled on the device. If the compiled build ends there too, rethink; do not vary settings. Never swap laptop-built DLLs into a compiled build.
 - After the next build: check its contents (frameworks, scene manifest, commit), send its number to the game's session.
 - To test on the iPad: the page opens and closes by itself, the account is still there after a restart (`config/session.dat`), Host, Join by code, the official lobby. A room by code needs no account; the lobby does.
-- `MtouchUseLlvm` false: neither the time saved nor the launcher's speed without it is measured yet.
-- Committed here, for the build after run 19: the log says how long each build step takes (`-clp:PerformanceSummary`); if it still takes over about 12 minutes without LLVM, try keeping `obj/` between builds.
-- Committed here, for the build after run 19: Settings shows "Show FPS" as off when nothing is set, as runtime 26 and later do on the iPad. Possible later: a setting for display.ini `picture = fit | stretch`.
-- **Mods are switched off** (`IPad.Mods` in `OpenSmash.Core/IPad.cs`; `OPENSMASH_IPAD_MODS=1` on the laptop) until sign-in and a whole match have worked. The files are ready in `on-device/mods`.
+- Committed here, for the build after run 19: the log says how long each build step takes (`-clp:PerformanceSummary`); without LLVM it still takes over 12 minutes, so look there first, then try keeping `obj/` between builds.
+- **Mods are on** (`IPad.Mods`; `OPENSMASH_IPAD_MODS=0` on the laptop turns them off). Without the files of `on-device/mods` on the iPad, Modded plays as Vanilla. Vanilla is the default. Modded > Private room says "Rooms need Vanilla" and leads to Vanilla's: the iPad has the mods baked, without the folders that the game makes a mod's fingerprint from.
+- **Picture** (Settings > Display & Graphics): display.ini `picture`, "Black bars" (`fit`, the default) or "Full screen in offline fights" (`full`, runtime 28 and later for tags and fades). A `stretch` written by hand is shown and kept. The aspect ratio row is hidden: on Apple systems the game ignores it (`display_shape_locked`).
 
 ### Controllers in the menus
 

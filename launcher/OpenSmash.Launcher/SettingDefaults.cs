@@ -27,6 +27,7 @@ namespace OpenSmash.Launcher
             ("display.ini", "", "overlay", OpenSmash.IPad.On ? "0" : "1"),   // (iPad: runtime/gpu_display.c OVERLAY_LINE)
             ("display.ini", "", "net_ping", "1"),   // (runtime/net_ping.h: the ping in online rollback fights)
             ("display.ini", "", "aspect", "16:9"),   // (gpu_display.c cfg.aspect: the picture's shape; the in-game menu's Aspect ratio)
+            ("display.ini", "", "picture", "fit"),   // (iPad: gpu_display.c parse_picture)
             ("display.ini", "", "volume", "100"),
             ("controllers.ini", "general", "keyboard_player", "1"),
             ("controllers.ini", "general", "background", "1"),
@@ -60,6 +61,7 @@ namespace OpenSmash.Launcher
             // (our regions only: Europe, North America East, South America. "auto" - the game's default, the closest - is shown as the region
             // it plays on and written only when the player picks one: OpenSmash.Core.OnlineSettings.RegionShown)
             ["region"] = OpenSmash.Core.ServerRegion.All.Select(r => r.Id).ToArray(),
+            ["picture"] = new[] { "fit", "full" },
             ["aspect"] = new[] { "16:9", "auto", "21:9", "32:9" },   // (gpu_menu.c R_ASPECT's SHAPES)
             // (runtime/language.h LANGUAGE_CODES, after "auto")
             ["language"] = new[] { "auto", "ja", "en-US", "en-GB", "fr", "fr-CA", "de", "it", "es", "es-419", "zh-Hans", "zh-Hant", "ko", "nl", "ru" },

@@ -11,12 +11,12 @@ public sealed partial class ClassicSurface
     [
         new("play:mods", "Play", ModdedPlayHelp, true, !Taken, Tint: ModdedBlue),
         new(ModdedPresetId, ModdedPreset, ModdedPresetHelp, Tint: ModdedBlue),
-        new("play:mods:room", "Private room", together, On: !Taken, Tint: ModdedPurple),
+        new("play:mods:room", "Private room", IPad.On && !NoModsYet ? "Rooms need Vanilla on the iPad." : together, On: !Taken, Tint: ModdedPurple),
         new("play:mods:list", "Manage mods", "Your mods, presets, plugins and new mods.", Tint: ModdedPurple),
     ]);
 
     string ModdedPlayHelp => _presets.Find(_presets.Default) is { } used ? used.Mods.Count == 0 ? "This preset has no mods yet. It plays like Vanilla." : OpenSmash.Launcher.UiLocale.Format("Start the game with the preset \"{0}\".", used.Name)
-        : NoModsYet ? "No mods yet. This plays like Vanilla." : "Start the game with your mods on.";
+        : NoModsYet ? "No mods yet. This plays like Vanilla." : IPad.On ? "Start the game with your mods on. To play in rooms, use Vanilla." : "Start the game with your mods on.";
 
     // What Play starts, on a strip right under it: the preset in use, or none (what is on in Your mods), and how many mods
     // that is. It is a value and looks like one: pale, with an arrow at each end (PaintMenuTile). Pressed, it goes on to the

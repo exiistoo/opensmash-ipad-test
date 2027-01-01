@@ -76,6 +76,9 @@ namespace OpenSmash.Launcher
             // (display.ini aspect, as the in-game menu's Aspect ratio row: gpu_menu.c R_ASPECT; not on macOS yet)
             new() { Key = "aspect", Tab = "Display & Graphics", Section = "Window", Label = "Aspect ratio", GameLabel = "Aspect ratio",
                     Values = SettingDefaults.Choices["aspect"], Labels = new[] { "16:9", "Auto (match monitor)", "21:9", "32:9" } },
+            new() { Key = "picture", Tab = "Display & Graphics", Section = "Screen", Label = "Picture",
+                    Values = SettingDefaults.Choices["picture"], Labels = new[] { "Black bars", "Full screen in offline fights" },
+                    Help = "Full screen shows more above and below. Menus and online matches keep the black bars." },
             new() { Key = "render_scale", Tab = "Display & Graphics", Section = "Graphics", Label = "Render scale", GameLabel = "Render scale",
                     Values = SettingDefaults.Choices["render_scale"], Labels = new[] { "1× (1080p)", "Auto (match window)", "1.5× (1620p)", "2× (4K)", "3× (6K)" } },
             new() { Key = "pacing", Tab = "Display & Graphics", Section = "Graphics", Label = "Frame pacing", GameLabel = "Frame pacing",
@@ -178,10 +181,10 @@ namespace OpenSmash.Launcher
 
         // The rows one launcher shows on a tab, in order.
         public static string[] Keys(string tab, SettingLaunchers launcher) =>
-            All.Where(s => s.Tab == tab && (s.In & launcher) != 0 && !(IPad.On && NotOnIPad.Contains(s.Key))).Select(s => s.Key).ToArray();
+            All.Where(s => s.Tab == tab && (s.In & launcher) != 0 && !(IPad.On ? NotOnIPad.Contains(s.Key) : s.Key == "picture")).Select(s => s.Key).ToArray();
 
         // (an iPad has one screen and one graphics chip; the other rows are done on the computer, or tell a service about a PC)
-        static readonly string[] NotOnIPad = { "game_files", "menu_sounds", "window", "window_size", "renderer", "gpu", "preload_shaders", "hide_cursor", "reports", "setup_reports", "telemetry" };
+        static readonly string[] NotOnIPad = { "game_files", "menu_sounds", "window", "window_size", "aspect", "renderer", "gpu", "preload_shaders", "hide_cursor", "reports", "setup_reports", "telemetry" };
 
         // The heading over each of a tab's listed rows ("": none): a section's name over its first row. A tab whose rows
         // are all in one section gets no heading, as a tab's own name over its rows was dropped (2026-12-19).
