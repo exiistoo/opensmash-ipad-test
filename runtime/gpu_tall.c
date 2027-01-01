@@ -179,15 +179,72 @@ int game_fight_stale(void);
  * has the panes' fields; Windows hooks the function itself). Only once `full` is in use, and it does nothing outside it. */
 #define CALCULATE 0x7100058700ull
 static const u64 calculate_at[] = {0x7104f18ee0ull, 0x7104f3f8a8ull, 0x7104f3f9c0ull, 0x7104f40200ull, 0x7105240080ull};
+/* The HUD's panels at the top and bottom go to the screen's edges, whole and in their own size (the damage meters, the timer): host.c's rules
+ * for the sides of a wide picture (pane_place), turned upright. A panel laid out against the edge, under nothing but screen-sized panes. */
+static int screen_like(u64 p) { float w = *P(float, p + 0x50), h = *P(float, p + 0x54); return w >= 1919.5f && w <= 2100 && h >= 1079.5f && h <= 1200; }
+static int pane_reach(u64 p, float *lo, float *hi, int depth) {   /* (y up, in its parent's units) */
+    float y = *P(float, p + 0x34), k = fabsf(*P(float, p + 0x4c));
+    if (*P(u64, p) == 0x7104f3f810ull && *P(u64, p + 0x28) != p + 0x20 && depth < 8) {   /* (a plain group: what its visible ones reach) */
+        float a = 1e9f, b = -1e9f;
+        int n = 0;
+        for (u64 node = *P(u64, p + 0x28); node != p + 0x20 && n < 256; node = *P(u64, node + 8), n++) {
+            float l, h;
+            if ((*P(u8, node - 8 + 0x58) & 1) && pane_reach(node - 8, &l, &h, depth + 1)) { a = fminf(a, l); b = fmaxf(b, h); }
+        }
+        if (a > b) return 0;
+        *lo = y + k * a; *hi = y + k * b;
+        return 1;
+    }
+    float h = *P(float, p + 0x54) * k;
+    int origin = *P(u8, p + 0x5b) >> 2 & 3;   /* (1 top edge, 2 bottom edge, else the middle) */
+    *hi = origin == 1 ? y : origin == 2 ? y + h : y + h / 2;
+    *lo = *hi - h;
+    return 1;
+}
+static int screen_group(u64 p) {
+    float l, h;
+    return *P(u64, p) == 0x7104f3f810ull && fabsf(*P(float, p + 0x34)) < 0.5f && fabsf(*P(float, p + 0x4c) - 1) < 1e-3f && pane_reach(p, &l, &h, 0) && l <= -420 && h >= 420;
+}
+static int screen_chain(u64 p) {
+    for (int depth = 0; p && depth < 16; depth++, p = *P(u64, p + 0x18))
+        if (!screen_like(p) && !(*P(u64, p + 0x18) && screen_group(p))) return 0;
+    return p == 0;
+}
+static int edge_panel(u64 pane, float more, const char *name, float *y, float *z) {
+    u64 parent = *P(u64, pane + 0x18);
+    if (!parent || !strncmp(name, "set_cursor_", 11) || !strcmp(name, "720p") || !strncmp(name, "set_parts_arrow_", 16) || !strncmp(name, "set_panel_bg_", 13) ||
+        !strcmp(P(char, parent + 0xb0), "timeup") || !screen_chain(parent) || screen_like(pane) || screen_group(pane)) return 0;
+    float lo, hi;
+    if (!pane_reach(pane, &lo, &hi, 0)) return 0;
+    if (lo >= 540 || hi <= -540) { *y *= more; return 1; }   /* (put away past the edge: past the screen's) */
+    int top = hi >= 420, bottom = lo <= -420;
+    if (top == bottom) return 0;
+    *y += (top ? 540 : -540) * (more - 1);
+    *z += TALL_MARK;   /* (not cut where the middle ends) */
+    return 1;
+}
+static volatile int edges_on;
 static void pane_calculate(Cpu *c) {
     u64 pane = c->x[0];
-    float *y = NULL, was[2];
+    float *y = NULL, was[2], more = more_next;
     const char *name = P(char, pane + 0xb0);
-    if (tags_on && name[0] == 's' && name[4] == 'c') {
+    if (!*P(u64, pane + 0x18)) {   /* (a layout's root: all of it is placed again for half a second when the picture changes) */
+        static float placed;
+        static u64 until;
+        float now = edges_on ? more : 1;
+        if (now != placed) { placed = now; until = rt_now_ns() + 500000000ull; }
+        if (rt_now_ns() < until) c->x[3] |= 1;
+    } else if (more > 1) {
         float now[2] = {was[0] = *P(float, pane + 0x34), was[1] = *P(float, pane + 0x38)};
-        if (tall_tag(more_next, name, &now[0], &now[1])) {
-            static int said;
-            if (said < 8) { said++; fprintf(stderr, "[full] tag %.24s at %.1f, put at %.1f\n", name, was[0], now[0]); }
+        int tag = tags_on && tall_tag(more, name, &now[0], &now[1]);
+        if (tag || (edges_on && edge_panel(pane, more, name, &now[0], &now[1]))) {
+            static char seen[4096];
+            char key[40];
+            snprintf(key, sizeof key, "|%.30s|", name);
+            if (!strstr(seen, key) && strlen(seen) + strlen(key) < sizeof seen) {
+                strcat(seen, key);
+                fprintf(stderr, "[full] %s %.30s under %.30s at %.1f, put at %.1f\n", tag ? "tag" : "panel", name, P(char, *P(u64, pane + 0x18) + 0xb0), was[0], now[0]);
+            }
             y = G2W(pane + 0x34, 8);
             y[0] = now[0]; y[1] = now[1];
         }
@@ -244,12 +301,15 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
                     (unsigned long long)cam, was.fov[0], was.px, was.py, want, fight, (unsigned long long)s->frames, (unsigned long long)s->misses);
         }
     }
-    if (full) tags_follow();
+    if (full || more_next > 1) tags_follow();
     shown = full;
     /* Menus and the results: the same for their 2D, so that the game's own backgrounds cover the screen and the rest keeps its shape */
-    int menu = !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
+    static int menus = -1;
+    if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 0; }   /* (0: in 16:9 as they are made; test 1: over their backgrounds; 2: their panels at the edges too) */
+    int menu = menus && !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     in_menu = menu;
     tags_on = full && inside;
+    edges_on = (full && inside) || (menu && menus == 2);
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
 
