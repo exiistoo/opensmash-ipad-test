@@ -165,6 +165,8 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 static volatile float screen_shape, more_next = 1, more_now = 1;
 void tall_screen(unsigned w, unsigned h) { screen_shape = h ? (float)w / (float)h : 0; more_now = more_next; }
 float tall_more(void) { return more_now; }
+static volatile int menu_now;
+int tall_menu(void) { return menu_now && !(more_now > 1); }
 static volatile int tags_on;   /* (a fight's tags follow: not a menu's cursors, which have the same names) */
 
 #ifdef RT_IOS
@@ -335,6 +337,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     static int menus = -1;
     if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 0; }   /* (0: in 16:9 as they are made; test 1: over their backgrounds; 2: their panels at the edges too) */
     int menu = menus && !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
+    menu_now = on && !full && !fighting && !(inside && lined);   /* (an online fight keeps black bars) */
     in_menu = menu;
     tags_on = full && inside;
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);

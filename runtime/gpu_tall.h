@@ -29,5 +29,6 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 
 void tall_install(void);                  /* (host.c, at the start) */
 void tall_screen(unsigned w, unsigned h); /* (the renderer, at each present: the screen's size; the choice for the draws up to the next) */
+int tall_menu(void);                      /* picture = full, and a menu or film is shown: 16:9 in its own shape, its edge rows carried on to the screen's edges */
 float tall_more(void);                    /* how much more of the height is seen now; 1: not in use */
 int display_picture_full(void);           /* (gpu_display.c: picture = full) */
