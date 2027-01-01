@@ -179,7 +179,7 @@ static int picture(const char *ps, const float *b) {
     return 1;
 }
 static int titled;   /* (the start screen is drawn: its wide bars, lately) */
-static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
+static int spread_piece(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
     int pages = b[10] < -0.5f;   /* (the main menu's pages: through a view of 45 degrees, 1303.7 away, where a unit is a pixel) */
     if (fabsf(b[7]) > 1e-6f || b[5] < 0) {   /* (text: its own place is in the first matrix, its own y goes down) */
@@ -245,6 +245,37 @@ static int spread_draw(float more, const char *ps, const float *b, float fit[TAL
     return TALL_LOWER_FREE;
 }
 
+/* The fighter select: its tiles (144 x 82, twelve across, black at both sides) reach the sides of the screen, and what belongs to them goes
+ * with them: the names, the coins and the hand, whose tip then still meets what it points at. Below and above the tiles the hand is at its place. */
+#define ROSTER 1.09f
+static int roster;   /* (its tiles are drawn: for the draws of about a frame) */
+static float on_roster(float y) { return y > 456 ? fmaxf(0, 1 - (y - 456) / 30) : y < -118 ? fmaxf(0, 1 - (-118 - y) / 70) : 1; }
+static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
+    const int what = spread_piece(more, ps, b, fit);
+    if (roster > 0) roster--;
+    if (b[10] < -0.5f) return what;
+    if (b[5] < 0) {   /* (a tile's name, a coin's) */
+        const float x = b[3] * 960, y = b[7] * 540, size = b[0] * 960;
+        if (roster && what == TALL_LOWER_FREE && size < 0.85f && y > -160 && y < 440) fit[6] = x * (ROSTER - 1) * on_roster(y);
+        return what;
+    }
+    const float *m = b + 16, *s = b + 132, x = m[3], y = m[7];
+    if (fabsf(m[1]) > 1e-3f || fabsf(m[4]) > 1e-3f) return what;
+    if (s[0] == 144 && s[1] == 82 && s[2] == -72 && s[3] == 41 && fabsf(x) < 796 && y > -124 && y < 462) {
+        const float w = 72 * fabsf(m[0]);
+        roster = 3000;
+        fit[0] = 0; fit[1] = 1; fit[5] = x; fit[6] = x * (ROSTER - 1);
+        fit[2] = ROSTER; fit[3] = -1e9f; fit[4] = 1e9f;   /* (its back, its border and the frame of the chosen one: whole) */
+        if (fabsf(b[31]) > 0.1f) { fit[2] = more; fit[3] = x * ROSTER - w * ROSTER; fit[4] = x * ROSTER + w * ROSTER; }   /* (the picture, laid on round its middle: in its shape, its sides cut) */
+        return TALL_LOWER_FREE;
+    }
+    if (!roster || what != TALL_LOWER_FREE) return what;
+    if (s[0] == 84 && s[1] == 84) fit[6] = x * (ROSTER - 1) * on_roster(y);   /* (a coin) */
+    else if (s[0] == 160 && s[1] == 176) fit[6] = (x - 48) * (ROSTER - 1) * on_roster(y + 46);   /* (the hand, by its tip) */
+    else if (s[0] == 92 && s[1] == 48) fit[6] = (x - 58) * (ROSTER - 1) * on_roster(y + 42);     /* (and whose it is) */
+    return what;
+}
+
 /* SSBU_TEST_UNMOVED=1: a menu's draws, each kind and place once */
 static int spread_said(const char *vs, const char *ps, const float *b, int what, float up, const char *why) {
     static int on = -1, lines;
@@ -276,7 +307,7 @@ static int spread_said(const char *vs, const char *ps, const float *b, int what,
 }
 
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[TALL_FIT]) {
-    up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = 0;
+    up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = up[6] = 0;
     if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
     /* The HUD's panels and text have the screen's own mapping first in the bank. What has not is an effect drawn flat on the screen (the
@@ -291,7 +322,9 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         up[0] = -540 * (1 - 1 / more);
         return spread_said(vs, ps, bank, TALL_LOWER_FREE, *up, "results-low");
     }
-    if (spread && bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && bank[5] < 0 && bank[5] > -8 / 1080.0f && bank[0] > 0 && bank[0] < 8 / 1920.0f && fabsf(bank[1]) < 1e-5f) {   /* (text a little larger or smaller than its own size: words with an outline) */
+    const int words = bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && bank[5] < 0 && bank[5] > -8 / 1080.0f && bank[0] > 0 && bank[0] < 8 / 1920.0f && fabsf(bank[1]) < 1e-5f;   /* (text a little larger or smaller than its own size: words with an outline) */
+    if (!spread && !results_on && words && fabsf(bank[10]) > 1e-6f && fabsf(bank[11] / bank[10] - (TALL_MARK - 1)) > 1e-3f) return TALL_LOWER;   /* (in a fight, not a tag: the game's own cut goes with it) */
+    if (spread && words) {
         up[1] = 1;
         int what = spread_draw(more, ps, bank, up);
         return spread_said(vs, ps, bank, what, *up, "own-text");
@@ -387,7 +420,6 @@ static volatile int tags_on;   /* (a fight's tags follow: not a menu's cursors, 
 #include "host.h"
 int net_match_on(void);      /* (hle_rb_core.c) */
 int net_private_play(void);
-int display_uw_online(void); /* (gpu_display.c) */
 int game_fight_on(void);     /* (hle_fight_test.c) */
 int game_fight_stale(void);
 /* nn::ui2d's Pane::Calculate (main+0x58700), called through its classes' tables: there the runtime's own goes first, for the tags (docs/ULTRAWIDE.md
@@ -521,8 +553,8 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     if (*P(u64, 0x71052b8f00ull) != lined_scene) { lined_scene = *P(u64, 0x71052b8f00ull); lined = 0; }
     if (line) lined = 1;
     fight = fight && lined;
-    int inside = tall_scene(&scene, *P(u64, 0x71052b8f00ull), fight, line), online = net_match_on() && !(net_private_play() && display_uw_online());
-    int fighting = fight || (scene.fought && !scene.over), on = display_picture_full();   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
+    int inside = tall_scene(&scene, *P(u64, 0x71052b8f00ull), fight, line), online = net_match_on() && !net_private_play();
+    int fighting = fight || (scene.fought && !scene.over), on = display_picture_full();   /* (a friend's room fills; a match with anyone else is 16:9, as the developers hold it: docs/adr/0002) */
     static int results = -1;
     if (results < 0) { const char *e = getenv("SSBU_TEST_RESULTS"); results = e ? atoi(e) : 1; }   /* (test: 0, the results' camera is left alone) */
     /* the main menu's pages are drawn (Spirits' after World of Light, whose opening counts as a fight): the fight is over and left */

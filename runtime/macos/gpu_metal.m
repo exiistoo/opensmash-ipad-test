@@ -3737,9 +3737,9 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
                         sc[0], sc[1], sc[2], sc[3], top, bottom, vp.originX, vp.originY, vp.width, vp.height, dk.depth_on, draw_reads_screen, ps ? ps->name : "-");
             }
         }
-        if (what == TALL_LOWER_FREE && fit[2] != 1) {   /* (wider too, round its own middle: by the viewport, which cuts nothing off) */
+        if (what == TALL_LOWER_FREE && (fit[2] != 1 || fit[6] != 0)) {   /* (wider too, round its own middle: by the viewport, which cuts nothing off) */
             const double px = (double)rt_w * rt_sx / 1920, mid = fit[5];
-            vp.originX = (960 + mid) * px + (vp.originX - (960 + mid) * px) * fit[2];
+            vp.originX = (960 + mid) * px + (vp.originX - (960 + mid) * px) * fit[2] + fit[6] * px;
             vp.width *= fit[2];
             if (fit[3] > -1e8f) {
                 i32 l = (i32)lround((960 + fit[3]) * px), r = (i32)lround((960 + fit[4]) * px);
