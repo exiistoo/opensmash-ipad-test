@@ -4853,7 +4853,9 @@ static WINDOWS_BOOL CALLBACK init(PINIT_ONCE o, PVOID p, PVOID *c) {
         }
         if (!layer) fprintf(stderr, "[gfx] no window to draw into: frames are drawn but not shown\n");
         queue = [dev newCommandQueueWithMaxCommandBufferCount:64];
+#if !TARGET_OS_IPHONE
         if (@available(macOS 13.3, *)) dev.shouldMaximizeConcurrentCompilation = YES;   /* (the compiler threads' compiles, side by side) */
+#endif
         NSError *err = nil;
         builtin = [dev newLibraryWithSource:@(BUILTIN_MSL) options:msl_options() error:&err];
         if (!builtin) {

@@ -577,7 +577,9 @@ int gfx_warm_shaders_main(const char *dir, const char *arg) {
     @autoreleasepool {
         dev = MTLCreateSystemDefaultDevice();
         if (!dev || ![dev supportsFamily:MTLGPUFamilyMetal3]) { fprintf(stderr, "no Metal 3 GPU\n"); return 2; }
+#if !TARGET_OS_IPHONE
         if (@available(macOS 13.3, *)) dev.shouldMaximizeConcurrentCompilation = YES;
+#endif
         if (arg && !strcmp(arg, "check")) return ready_all();
         u64 t0 = rt_clock_ns();
         /* (two set-ups at once: the second waits, and finds all made) */

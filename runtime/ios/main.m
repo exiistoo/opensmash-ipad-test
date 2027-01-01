@@ -9,8 +9,8 @@
 #import <QuartzCore/CAMetalLayer.h>
 #import <UIKit/UIKit.h>
 #include <SDL3/SDL.h>
+#define SDL_MAIN_HANDLED   /* (this file's main is the program's own, below) */
 #include <SDL3/SDL_main.h>
-#undef main   /* (SDL_main.h's: this file's main is the program's own, below) */
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <os/proc.h>
