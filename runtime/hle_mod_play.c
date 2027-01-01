@@ -219,6 +219,17 @@ static DWORD WINAPI read_own(LPVOID arg) {
         if (one.ngame) name_add(0, files[i].mod);
         if (one.ngame && said < 12) { fprintf(stderr, "[mods] changes the game: %s (%016llx)\n", files[i].path, (unsigned long long)files[i].content); said++; }
     }
+#ifdef RT_IOS
+    if (mods > 0 && !nfiles) {   /* (mods packed into romfs_mods.bin on a PC: what their folders there come to, baked.txt's "play" line) */
+        char path[1024], line[400];
+        unsigned long long g, d, w;
+        snprintf(path, sizeof path, "%s/../mods/baked.txt", rt_data_dir);
+        FILE *f = fopen(path, "rb");
+        while (f && fgets(line, sizeof line, f))
+            if (sscanf(line, "play %llx %u %llx %u %llx %u", &g, &m.ngame, &d, &m.nmaybe, &w, &m.nwas) == 6) { m.game = g; m.maybe = d; m.was = w; break; }
+        if (f) fclose(f);
+    }
+#endif
     for (int w = 0; w < 2; w++) if (nnames[w] > 3) { size_t n = strlen(names[w]); snprintf(names[w] + n, sizeof names[0] - n, ", +%d", nnames[w] - 3); }
     fprintf(stderr, "[mods] compared online: %u files that change the game (%016llx), %u that may (%016llx), %d as the game has them, of %d mod folders (%llu ms); with a 0.6.6 or 0.6.7: %u (%016llx)\n",
             m.ngame, (unsigned long long)m.game, m.nmaybe, (unsigned long long)m.maybe, left, mods, (unsigned long long)(GetTickCount64() - t0), m.nwas, (unsigned long long)m.was);

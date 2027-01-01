@@ -103,6 +103,7 @@ typedef int SOCKET;
 #include "config_folder.h"
 #include "host.h"
 #include "mod_diff.h"
+#include "hle_mod_play.h"
 #include "net.h"
 #include "net_maxping.h"
 #include "net_ping.h"   /* (NetPingHist, net_ping_own and net_ping_theirs: the pings shown are each one's own part) */
@@ -580,6 +581,7 @@ static int join_tail(const u8 *p, int n, u32 *sim, const u8 **mods) {
 }
 #ifdef RT_IOS
 static int host_takes_patches(const Room *r, const u8 *guest, int ng);
+static int host_takes_looks(const Room *r, const u8 *guest, int ng);
 #endif
 #define ROOMS 64
 static Room rooms[ROOMS];
@@ -666,6 +668,7 @@ static void relay_packet(const u8 *p, int n, const struct sockaddr_in *from) {
                 r->mods_len = jlen;
                 other_mods = 0;
             }
+            if (other_mods && !other_build && host_takes_looks(r, jmods, jlen)) other_mods = 0;
 #endif
             const char *why = !r ? "the relay is full" : r->count == ROOM_MEMBERS ? "the room is full (8 players)"
                             : other_build ? "the host has another game version" : other_sim ? jsim < r->sim ? "update OpenSmash to play online: the host's is newer" : "the host must update OpenSmash to play online"
@@ -2141,6 +2144,9 @@ static int applied_mods(const char *js, char (*out)[256], int max) {
 }
 typedef struct ModSum { char name[MOD_NAME + 1]; u32 hash; } ModSum;
 static int modsum_cmp(const void *a, const void *b) { return _stricmp(((const ModSum *)a)->name, ((const ModSum *)b)->name); }
+#ifdef RT_IOS
+static u32 baked_hash(const char *data, const char *name);
+#endif
 /* mod_set from the last apply's mods, once (a game started before an apply keeps the set it started with) */
 static void mod_set_make(void) {
     static int done;
@@ -2185,6 +2191,9 @@ static void mod_set_make(void) {
         for (const char *s = names[i]; *s && k < MOD_NAME; s++) m[i].name[k++] = (u8)*s >= 0x20 && *s != ',' ? *s : ' ';
         m[i].name[k] = 0;
         m[i].hash = (u32)(h ^ h >> 32);
+#ifdef RT_IOS
+        if (!files) m[i].hash = baked_hash(data, names[i]);
+#endif
     }
     qsort(m, (size_t)count, sizeof *m, modsum_cmp);
     int listed = count <= MODS_MAX ? count : MODS_MAX - 1;
@@ -2410,6 +2419,35 @@ static int host_takes_patches(const Room *r, const u8 *guest, int ng) {   /* (re
     mod_set_len = ng;
     fprintf(stderr, "[net] a friend's game has the code patches %s, this one had them %s: now as theirs\n", theirs ? "on" : "off", ours ? "on" : "off");
     return 1;
+}
+#endif
+
+#ifdef RT_IOS
+/* The launcher's Host with mods: in a private room too, as in Quickplay and in the lobby's rooms (docs/MULTIPLAYER.md), skins, sounds and
+ * effects may differ. So a friend with other mods is let in when the code patches are as theirs; the two games then compare the
+ * files that change the match (mod_play.h) and stop it before its start when those differ. Not when this game does not know its own. */
+static int host_takes_looks(const Room *r, const u8 *guest, int ng) {   /* (relay thread) */
+    static Mod a[MODS_MAX], b[MODS_MAX];
+    int na, nb;
+    if (net_private_play() != 1 || !mod_play_own()) return 0;
+    if ((na = mods_read(r->mods, r->mods_len, a, MODS_MAX)) < 0 || (nb = mods_read(guest, ng, b, MODS_MAX)) < 0) return 0;
+    if ((mod_find(a, na, MOD_CODE_PATCHES) >= 0) != (mod_find(b, nb, MOD_CODE_PATCHES) >= 0)) return 0;
+    fprintf(stderr, "[net] a friend's game has other mods (%d, this one %d): let in, the files that change the game are compared before a match\n", nb, na);
+    return 1;
+}
+/* A mod packed into romfs_mods.bin on a PC has no folder here: what its folder there says of it, from dump/mods/baked.txt
+ * ("<hash, 8 hex digits> <name>" a line) */
+static u32 baked_hash(const char *data, const char *name) {
+    char path[1024], line[400];
+    u32 found = 0;
+    snprintf(path, sizeof path, "%s/../mods/baked.txt", data);
+    FILE *f = fopen(path, "rb");
+    while (f && !found && fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (strlen(line) > 9 && line[8] == ' ' && !strcmp(line + 9, name)) found = (u32)strtoul(line, NULL, 16);
+    }
+    if (f) fclose(f);
+    return found;
 }
 #endif
 
