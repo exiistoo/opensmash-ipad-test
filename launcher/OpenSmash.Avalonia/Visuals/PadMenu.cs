@@ -53,7 +53,7 @@ public sealed partial class ClassicSurface
     void DropMenuPads() { _menuPads?.Dispose(); _menuPads = null; _menuList = []; _menuHeld = []; _menuWay.Clear(); _menuFar.Clear(); _padRests.Clear(); _scrollRests.Clear(); }
     SharedPads MenuPads(string root)
     {
-        if (_menuPads == null) { _menuSetup = IsInstaller; _menuPads = new SharedPads(PadSourceFactory?.Invoke() ?? (IsInstaller && OperatingSystem.IsWindows() ? new XInputPadSource() : OperatingSystem.IsMacOS() ? PadSources.ForProject(root) : new PadThread(() => PadSources.ForProject(root)))); _menuScanAt = -1; _menuSkip = true; }
+        if (_menuPads == null) { _menuSetup = IsInstaller; _menuPads = new SharedPads(PadSourceFactory?.Invoke() ?? (IsInstaller && OperatingSystem.IsWindows() ? new XInputPadSource() : OperatingSystem.IsMacOS() || IPad.On ? PadSources.ForProject(root) : new PadThread(() => PadSources.ForProject(root)))); _menuScanAt = -1; _menuSkip = true; }
         return _menuPads;
     }
 
@@ -228,7 +228,7 @@ public sealed partial class ClassicSurface
 
     // The window's own x is out of a pad's reach: Start on Play asks to close it. In setup, where Start is the yellow button, back does
     // on the pages that it does not lead on from (SetupMenu.cs).
-    bool PadQuits => !HasPrompt && !StartingGame && !IsInstaller && _view == "play" && _playOpen == "";
+    bool PadQuits => !IPad.On && !HasPrompt && !StartingGame && !IsInstaller && _view == "play" && _playOpen == "";
     void AskQuit() => Confirm("Close OpenSmash?", "", () => ActionRequested?.Invoke("close"), "Close", main: true);   // (starts on Close: nothing is lost with it. A job that runs has a question of its own: MainWindow.cs)
 
     // The mod chosen: the pad's upper button removes it (it asks first), start opens the list of its variants.

@@ -29,10 +29,11 @@ public sealed partial class ClassicSurface
             const string dot = "  \u00B7  ";
             if (_presets.Find(_presets.Default) is { } used) return used.Name + dot + (used.Mods.Count == 1 ? UiLocaleText("1 mod") : OpenSmash.Launcher.UiLocale.Format("{0} mods", used.Mods.Count));
             string count = ModdedLine();
+            if (IPad.On) return UiLocaleText(count == "" ? "No mods yet" : count);
             return UiLocaleText("No preset") + (count == "" ? "" : dot + UiLocaleText(count));
         }
     }
-    string ModdedPresetHelp => _presets.Presets.Count == 0 ? "No presets yet. Make one to switch sets of mods here."
+    string ModdedPresetHelp => IPad.On ? "See the mods that Modded plays with." : _presets.Presets.Count == 0 ? "No presets yet. Make one to switch sets of mods here."
         : _presets.Find(_presets.Default) is { } used ? OpenSmash.Launcher.UiLocale.Format("Preset {0} of {1}. Press to switch.", _presets.Presets.IndexOf(used) + 1, _presets.Presets.Count)
         : "Play starts what is on in Your mods. Press to switch to a preset.";
     // (the presets in their order and, after the last one, none: Left and Right on the strip step through them both ways, round)
@@ -47,6 +48,7 @@ public sealed partial class ClassicSurface
     {
         switch (id)
         {
+            case "play:mods:presets" when IPad.On:
             case "play:mods:list": OpenFromPlay("mods", id, ModsHome, () => Navigate(ModsHome)); return true;   // (PlayReturn.cs)
             case "play:mods:presets":
                 if (_presets.Presets.Count == 0) OpenFromPlay("mods", id, "presets", () => Navigate("presets")); else NextModdedPreset();

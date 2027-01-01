@@ -67,7 +67,7 @@ public sealed partial class MainWindow : IPadWindow
             StartTimes.Mark("opened");
             Surface.StartEntrance();
             _opened=true;
-            if(IPad.On){Surface.SetMods("{}");if(enableBackgroundActions)Surface.OnceOpen(CommunityStart);Surface.Focus();return;}   // (IPad/MainWindow.IPad.cs)
+            if(IPad.On){Surface.SetMods(ModsOnIPad());if(enableBackgroundActions)Surface.OnceOpen(()=>{CommunityStart();_=NewReleaseIPad();});Surface.Focus();return;}   // (IPad/MainWindow.IPad.cs)
             if(enableBackgroundActions){OpeningBegins();_=AfterStoppedJob();_=GameSoundsStart();Surface.OnceOpen(()=>{if(_closed)return;DropOldLauncher();CommunityStart();if(_project!=null)ArenaInit(_project.Root);_=TidyReports();BetaAtStart();});}
             Surface.Focus();
             OpenAtSize();   // (MainWindow.Size.cs)
