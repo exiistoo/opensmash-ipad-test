@@ -11,6 +11,8 @@ typedef struct TallScene { u64 scene; int fought, over; } TallScene;
 
 /* One frame of a camera: its view and size made tall, or given back. 1: the picture is the whole screen's now. */
 int tall_step(TallState *s, TallCam *c, int want, float shape);
+/* The same for Training's flat camera: its box (left, right, top, bottom) and the projection built from it. */
+int tall_box(TallState *s, float box[4], float px, float py, int want, float shape);
 /* Whether a fight's scene is on, from its loading to the finish after GAME! (not the results, which come in the same scene). */
 int tall_scene(TallScene *s, u64 scene, int fight, int line);
 /* What a draw on a screen-shaped target needs: nothing (3D, a pass that reads the scene, a fade or panel over the whole screen), to be made
@@ -27,5 +29,6 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 
 void tall_install(void);                  /* (host.c, at the start) */
 void tall_screen(unsigned w, unsigned h); /* (the renderer, at each present: the screen's size; the choice for the draws up to the next) */
+int tall_bars(void);                      /* picture = full keeps 16:9 now: an online fight. Else what the camera does not follow (menus) is stretched */
 float tall_more(void);                    /* how much more of the height is seen now; 1: not in use */
 int display_picture_full(void);           /* (gpu_display.c: picture = full) */

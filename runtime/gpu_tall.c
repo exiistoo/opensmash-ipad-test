@@ -57,6 +57,41 @@ int tall_step(TallState *s, TallCam *c, int want, float shape) {
     return 1;
 }
 
+/* Training's flat camera: a box (left, right, top, bottom) in place of a view. Written and checked as above: what the projection was built
+ * from is one frame old, so a box the game moves or zooms is a little off for a frame, and only its shape is asked for. */
+int tall_box(TallState *s, float box[4], float px, float py, int want, float shape) {
+    if (shape < 1 || shape > WIDE * 0.99f) want = 0;
+    int mine = s->on && box[2] == s->wrote[0] && box[3] == s->wrote[1];
+    if (s->on && !mine) { s->game[0] = box[2]; s->game[1] = box[3]; }
+    if (!want) {
+        if (mine) { box[2] = s->game[0]; box[3] = s->game[1]; }
+        s->on = s->missed = s->held = s->wait = s->back = 0;
+        return 0;
+    }
+    if (s->on) {
+        s->frames++;
+        if (px > 0 && near_(py / px, shape, 0.02f)) { s->missed = 0; if (++s->held > 600) s->back = 0; }
+        else {
+            s->misses++;
+            if (++s->missed > 2) {
+                if (mine) { box[2] = s->game[0]; box[3] = s->game[1]; }
+                s->on = s->missed = s->held = 0;
+                s->wait = s->back = s->back ? (s->back < 1920 ? s->back * 2 : s->back) : 60;
+                return 0;
+            }
+        }
+    } else {
+        if (s->wait > 0) { s->wait--; return 0; }
+        float w = box[1] - box[0], h = box[2] - box[3];
+        if (!(w > 1 && h > 0.5f && px > 0) || !near_(w / h, WIDE, 0.01f) || !near_(py / px, WIDE, 0.01f) || !near_(px, 2 / w, 0.05f)) return 0;
+        s->game[0] = box[2]; s->game[1] = box[3];
+        s->on = 1; s->missed = s->held = 0;
+    }
+    const float mid = (s->game[0] + s->game[1]) / 2, half = (s->game[0] - s->game[1]) / 2 * (WIDE / shape);
+    s->wrote[0] = box[2] = mid + half; s->wrote[1] = box[3] = mid - half;
+    return 1;
+}
+
 int tall_scene(TallScene *s, u64 scene, int fight, int line) {
     if (scene != s->scene) { s->scene = scene; s->fought = s->over = 0; }
     if (fight) s->fought = 1;
@@ -129,11 +164,15 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 static volatile float screen_shape, more_next = 1, more_now = 1;
 void tall_screen(unsigned w, unsigned h) { screen_shape = h ? (float)w / (float)h : 0; more_now = more_next; }
 float tall_more(void) { return more_now; }
+static volatile int bars;
+int tall_bars(void) { return bars; }
 
 #ifdef RT_IOS
 #include "frame_hooks.h"
 #include "host.h"
 int net_match_on(void);      /* (hle_rb_core.c) */
+int net_private_play(void);
+int display_uw_online(void); /* (gpu_display.c) */
 int game_fight_on(void);     /* (hle_fight_test.c) */
 int game_fight_stale(void);
 /* nn::ui2d's Pane::Calculate (main+0x58700), called through its classes' tables: there the runtime's own goes first, for the tags (docs/ULTRAWIDE.md
@@ -172,24 +211,29 @@ static void line_seen(Cpu *c, const u64 args[8], void *ctx) { (void)c; (void)arg
 
 static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     (void)c; (void)args; (void)ctx;
-    static struct { u64 at; TallState s; } cams[4];   /* (a camera left tall is given back when the game returns to it) */
+    static struct { u64 at; TallState s, flat; } cams[4];   /* (a camera left tall is given back when the game returns to it) */
     static unsigned turn;
     static TallScene scene;
     static int shown, said;
     int line = line_at && rt_now_ns() - line_at < 250000000ull, fight = game_fight_on() && !game_fight_stale();
-    int want = tall_scene(&scene, *P(u64, 0x71052b8f00ull), fight, line) && display_picture_full() && !net_match_on();
+    int inside = tall_scene(&scene, *P(u64, 0x71052b8f00ull), fight, line), online = net_match_on() && !(net_private_play() && display_uw_online());
+    bars = inside && online;   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
+    int want = inside && !online && display_picture_full();
     int full = 0;
     u64 a = *P(u64, 0x7105337ce8ull), cam = 0;
     if (a && (a = *P(u64, a + 0x490))) cam = *P(u64, a + 0xd8) ? *P(u64, a + 0xe0) : 0x7105334060ull;
     if (cam) {
         int k = 0;
         while (k < 4 && cams[k].at != cam) k++;
-        if (k == 4) { k = (int)(turn++ & 3); cams[k].at = cam; cams[k].s = (TallState){0}; }
+        if (k == 4) { k = (int)(turn++ & 3); cams[k].at = cam; cams[k].s = cams[k].flat = (TallState){0}; }
         TallState *s = &cams[k].s;
         float *fov = G2W(cam + 0x15c, 8), *size = G2W(cam + 0x164, 12), shape = screen_shape;
         TallCam t = {{fov[0], fov[1]}, {size[0], size[1], size[2]}, *P(float, cam + 0x290), *P(float, cam + 0x2a4)};
         const TallCam was = t;
-        full = tall_step(s, &t, want && *P(u32, cam + 0x150) == 0, shape);   /* (kind 0: Training's flat camera has no view) */
+        full = tall_step(s, &t, want && *P(u32, cam + 0x150) == 0, shape);   /* (kind 1: Training's flat camera has no view) */
+        float *flat = G2W(cam + 0x140, 16), box[4] = {flat[0], flat[1], flat[2], flat[3]};
+        if (tall_box(&cams[k].flat, box, was.px, was.py, want && *P(u32, cam + 0x150) == 1, shape)) { full = 1; s = &cams[k].flat; }
+        if (box[2] != flat[2] || box[3] != flat[3]) { flat[2] = box[2]; flat[3] = box[3]; }
         if (t.fov[0] != was.fov[0] || t.fov[1] != was.fov[1]) { fov[0] = t.fov[0]; fov[1] = t.fov[1]; }
         if (t.size[0] != was.size[0] || t.size[2] != was.size[2]) { size[0] = t.size[0]; size[2] = t.size[2]; }
         if (full != shown && said < 60) {

@@ -823,7 +823,7 @@ static int picture_now(void) {
 }
 int display_picture_full(void) { return picture_now() == 2; }
 void display_fit(unsigned w, unsigned h, unsigned *x, unsigned *y, unsigned *fw, unsigned *fh) {
-    if (picture_now() == 1 || tall_more() > 1) { *x = *y = 0; *fw = w ? w : 1; *fh = h ? h : 1; return; }
+    if (picture_now() == 1 || tall_more() > 1 || (picture_now() == 2 && !tall_bars())) { *x = *y = 0; *fw = w ? w : 1; *fh = h ? h : 1; return; }
     float a = display_aspect();
     if ((float)w > (float)h * a) { *fh = h; *fw = (unsigned)((float)h * a + 0.5f); }   /* wider: bars left and right */
     else { *fw = w; *fh = (unsigned)((float)w / a + 0.5f); }
