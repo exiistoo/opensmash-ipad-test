@@ -164,8 +164,7 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 static volatile float screen_shape, more_next = 1, more_now = 1;
 void tall_screen(unsigned w, unsigned h) { screen_shape = h ? (float)w / (float)h : 0; more_now = more_next; }
 float tall_more(void) { return more_now; }
-static volatile int bars;
-int tall_bars(void) { return bars; }
+static volatile int tags_on;   /* (a fight's tags follow: not a menu's cursors, which have the same names) */
 
 #ifdef RT_IOS
 #include "frame_hooks.h"
@@ -183,7 +182,7 @@ static void pane_calculate(Cpu *c) {
     u64 pane = c->x[0];
     float *y = NULL, was[2];
     const char *name = P(char, pane + 0xb0);
-    if (more_next > 1 && name[0] == 's' && name[4] == 'c') {
+    if (tags_on && name[0] == 's' && name[4] == 'c') {
         float now[2] = {was[0] = *P(float, pane + 0x34), was[1] = *P(float, pane + 0x38)};
         if (tall_tag(more_next, name, &now[0], &now[1])) {
             static int said;
@@ -217,8 +216,10 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     static int shown, said;
     int line = line_at && rt_now_ns() - line_at < 250000000ull, fight = game_fight_on() && !game_fight_stale();
     int inside = tall_scene(&scene, *P(u64, 0x71052b8f00ull), fight, line), online = net_match_on() && !(net_private_play() && display_uw_online());
-    bars = inside && online;   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
-    int want = inside && !online && display_picture_full();
+    int fighting = fight || (scene.fought && !scene.over), on = display_picture_full();   /* (a friend's room fills too with experimental_ultrawide_online, as a wider picture's) */
+    static int results = -1;
+    if (results < 0) { const char *e = getenv("SSBU_TEST_RESULTS"); results = e ? atoi(e) : 1; }   /* (test: 0, the results' camera is left alone) */
+    int want = on && !online && (inside || results);
     int full = 0;
     u64 a = *P(u64, 0x7105337ce8ull), cam = 0;
     if (a && (a = *P(u64, a + 0x490))) cam = *P(u64, a + 0xd8) ? *P(u64, a + 0xe0) : 0x7105334060ull;
@@ -244,7 +245,10 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     }
     if (full) tags_follow();
     shown = full;
-    more_next = full ? WIDE / screen_shape : 1;
+    /* Menus and the results: the same for their 2D, so that the game's own backgrounds cover the screen and the rest keeps its shape */
+    int menu = !full && on && !fighting && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
+    tags_on = full && inside;
+    more_next = full || menu ? WIDE / screen_shape : 1;
 }
 
 void tall_install(void) {

@@ -3784,20 +3784,6 @@ static const char BUILTIN_MSL[] =
     "fragment float4 psa(V i [[stage_in]], texture2d<float> t [[texture(0)]], sampler s [[sampler(0)]]) {\n"   /* debug: alpha as grey */
     "  float a = t.sample(s, i.uv).a; return float4(a, a, a, 1); }\n"
     /* a clear of some channels: drawn, with a write mask (into an integer target: the colour's bits, as Direct3D's draw writes them) */
-    /* around a picture in the window (k: its left, top, width, height in the window's 0..1): its edge mirrored, more blurred and darker the further out */
-    "fragment float4 psfill(V i [[stage_in]], texture2d<float> t [[texture(0)]], sampler s [[sampler(0)]], constant float4 &k [[buffer(0)]]) {\n"
-    "  float2 p = (i.uv - k.xy) / k.zw, q = clamp(p, 0.0, 1.0), o = abs(p - q);\n"
-    "  float d = max(o.x, o.y);\n"
-    "  if (d <= 0) return float4(0, 0, 0, 1);\n"
-    "  float2 m = q - (p - q), r = float2(0.5625, 1) * min(0.006 + d * 0.9, 0.07);\n"
-    "  float3 c = 0; float n = 0;\n"
-    "  for (int y = -6; y <= 6; y++) for (int x = -6; x <= 6; x++) {\n"
-    "    float2 g = float2(x, y) / 6; float w = exp(-2.0 * dot(g, g));\n"
-    "    float2 a = abs(m + g * r); a = 1 - abs(1 - a);\n"
-    "    c += w * t.sample(s, a, level(0)).rgb; n += w;\n"
-    "  }\n"
-    "  return float4(c / n * mix(0.85, 0.45, saturate(d * 8)), 1);\n"
-    "}\n"
     "fragment float4 psclear(constant float4 &k [[buffer(0)]]) { return k; }\n"
     "fragment uint4 psclear_u(constant float4 &k [[buffer(0)]]) { return as_type<uint4>(k); }\n"
     "fragment int4 psclear_i(constant float4 &k [[buffer(0)]]) { return as_type<int4>(k); }\n"
@@ -4793,7 +4779,6 @@ void gfx_present(u64 guest, u32 width, u32 height) {
         id<MTLTexture> back = drawable.texture;
         unsigned fit_x, fit_y, fit_w, fit_h;
         display_fit((unsigned)back.width, (unsigned)back.height, &fit_x, &fit_y, &fit_w, &fit_h);
-        int fill = display_fill() && (fit_w < back.width || fit_h < back.height);
         tall_screen((unsigned)back.width, (unsigned)back.height);
         MTLRenderPassDescriptor *wp = [MTLRenderPassDescriptor renderPassDescriptor];
         wp.colorAttachments[0].texture = back;
@@ -4805,13 +4790,6 @@ void gfx_present(u64 guest, u32 width, u32 height) {
         enc_serial++;
         pass.w = (u32)back.width; pass.h = (u32)back.height;
         MTLViewport fit = {fit_x, fit_y, fit_w, fit_h, 0, 1};
-        if (fill) {
-            float k[4] = {(float)fit_x / back.width, (float)fit_y / back.height, (float)fit_w / back.width, (float)fit_h / back.height};
-            [renc setFragmentBytes:k length:sizeof k atIndex:0];
-            [renc setFragmentTexture:final_tex atIndex:0];
-            [renc setFragmentSamplerState:linear_sampler atIndex:0];
-            draw_builtin(renc, "psfill", back.pixelFormat, MTLColorWriteMaskAll, (MTLViewport){0, 0, back.width, back.height, 0, 1});
-        }
         if (final_w > fit_w || final_h > fit_h) {
             /* a picture bigger than its place (render scale): shrunk, each window pixel the average
              * of the picture's under it, in linear light */

@@ -822,8 +822,6 @@ static int picture_now(void) {
     return cycle > 0 ? (int)((unsigned long long)((double)rt_now_ns() / (cycle * 1e9)) & 1) * (cfg.picture ? cfg.picture : 1) : cfg.picture;
 }
 int display_picture_full(void) { return picture_now() == 2; }
-/* picture = full where the camera does not follow (menus, films): in true shape, with its own edges mirrored and blurred around it in place of black */
-int display_fill(void) { return picture_now() == 2 && !(tall_more() > 1) && !tall_bars(); }
 void display_fit(unsigned w, unsigned h, unsigned *x, unsigned *y, unsigned *fw, unsigned *fh) {
     if (picture_now() == 1 || tall_more() > 1) { *x = *y = 0; *fw = w ? w : 1; *fh = h ? h : 1; return; }
     float a = display_aspect();
