@@ -114,6 +114,28 @@ static int over_screen(const float *b) {
     return (in_menu ? hi[0] - lo[0] > 960 : lo[0] < -959 && hi[0] > 959) && lo[1] < -539 && hi[1] > 539;
 }
 
+/* A menu made for the taller screen: everything stays at its place on the stretched page (so a cursor still meets what it points at), plates and
+ * backgrounds grow with it, and text, icons and pictures keep their own shape round their own middle. *up: as a bubble's. */
+static volatile int spread;
+static int spread_draw(float more, const float *b, float *up) {
+    const float *m = b + 16, *s = b + 132;
+    if (fabsf(b[7]) > 1e-6f || (b[10] < 0 && fabsf(b[11]) > 1e-4f && fabsf(b[11] / b[10]) > 0.5f)) {   /* (text: its own place is in the first matrix) */
+        *up = b[7] / b[5] * (1 - 1 / more);
+        return TALL_LOWER_FREE;
+    }
+    float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+    for (int k = 0; k < 4; k++) {
+        float x = (float)(k & 1) * s[0] + s[2], y = s[3] - (float)(k >> 1) * s[1];
+        float p[2] = {m[0] * x + m[1] * y + m[3], m[4] * x + m[5] * y + m[7]};
+        for (int i = 0; i < 2; i++) { lo[i] = fminf(lo[i], p[i]); hi[i] = fmaxf(hi[i], p[i]); }
+    }
+    float w = hi[0] - lo[0], h = hi[1] - lo[1];
+    if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
+    if (w > 330 || h > 260) return TALL_LEAVE;
+    *up = (lo[1] + hi[1]) / 2 * (1 - 1 / more);
+    return TALL_LOWER_FREE;
+}
+
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float *up) {
     *up = 0;
     if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
@@ -122,6 +144,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
      * burst round GO!): lower too, but not cut where the middle ends. Effects in the scene test depth. */
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return TALL_LOWER_FREE;
     if (over_screen(bank)) return TALL_LEAVE;
+    if (spread) return spread_draw(more, bank, up);
     /* A magnifying bubble, as aspect_draw knows it (gpu_aspect.c): its portrait's two programs, then its backing, ring and arrow at the
      * same place: four draws in all */
     static int bubble_left;
@@ -346,10 +369,11 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     shown = full;
     /* Menus and the results: the same for their 2D, so that the game's own backgrounds cover the screen and the rest keeps its shape */
     static int menus = -1;
-    if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 2; }   /* (test 0: in 16:9 as they are made; 1: over their backgrounds; 2: their bars at the edges too) */
+    if (menus < 0) { const char *e = getenv("SSBU_TEST_MENUS"); menus = e ? atoi(e) : 3; }   /* (3: spread over the screen, spread_draw; test 0: in 16:9 as they are made; 1: over their backgrounds; 2: their bars at the edges too) */
     int menu = menus && !full && on && !fighting && !film_seen && !(inside && lined) && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     film_now = film_seen && on && !full && !fighting && !(inside && lined) && screen_shape >= 1 && screen_shape < WIDE * 0.99f;
     in_menu = menu;
+    spread = menu && menus == 3;
     tags_on = full && inside;
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
     results_on = scene.over;
