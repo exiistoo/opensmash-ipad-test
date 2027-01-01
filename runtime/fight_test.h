@@ -206,7 +206,7 @@ static inline void dm_parse(DebugMatch *m, const char *text) {
         const char *k = t, *v = eq + 1;
         if (!strcmp(k, "p2") && (!strcmp(v, "cpu") || !strcmp(v, "human"))) m->p2type = !strcmp(v, "cpu");
         else if ((k[0] == 'p') && k[1] >= '1' && k[1] <= '4' && !k[2]) snprintf(m->name[k[1] - '1'], sizeof m->name[0], "%s", v);
-        else if (k[0] == 'c' && k[1] >= '1' && k[1] <= '4' && !k[2]) m->colour[k[1] - '1'] = atoi(v) & 7;
+        else if (k[0] == 'c' && k[1] >= '1' && k[1] <= '4' && !k[2]) m->colour[k[1] - '1'] = atoi(v) & 31;   /* (mods add costumes past the eight) */
         else if (!strncmp(k, "tag", 3) && k[3] >= '1' && k[3] <= '4' && !k[4]) { int t = atoi(v); m->tag[k[3] - '1'] = t < 0 || t > 60 ? 0 : t; }   /* (the list has 60 slots) */
         else if (!strcmp(k, "stage")) snprintf(m->stage, sizeof m->stage, "%s", v);
         else if (!strcmp(k, "form")) m->form = !strcmp(v, "omega") ? 2 : !strcmp(v, "battlefield") ? 1 : 0;
