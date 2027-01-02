@@ -20,9 +20,9 @@ int tall_scene(TallScene *s, u64 scene, int fight, int line);
  * or a magnifying bubble, which go where their fighter is (*up: a bubble's way there, in the screen's 1080, up; else 0). */
 enum { TALL_LEAVE, TALL_LOWER, TALL_LOWER_FREE };
 #define TALL_BANK 0x220   /* the bytes of vertex bank 3 it looks at: a panel's place at +0x40, its size at +0x210 */
-int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[7]);
+int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[8]);
 int tall_disc(float at[3]);   /* after a tall_draw: 1, a black disc belongs under this draw (its middle and radius of 1920 x 1080, from the middle, up) */
-#define TALL_FIT 7        /* up: how far up (of 1080); its height and its width, times these round its own middle; cut left and right, and its middle (of 1920, from the middle); how far right */
+#define TALL_FIT 8        /* up: how far up (of 1080); its height and its width, times these round its own middle; cut left and right, and its middle (of 1920, from the middle); how far right; 1: a low cut of the game's goes with it */
 /* bank: TALL_BANK bytes, zeros past its end; or NULL */
 #define TALL_MARK 0.3125f /* a tag's panes are this much nearer, which shows nowhere but here (tall_tag) */
 /* A pane as it is placed: its y and z for as long as the game works out where it goes. 1: a tag, changed. */

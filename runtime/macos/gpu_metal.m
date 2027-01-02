@@ -3788,6 +3788,13 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
             if (top <= 0) sc[1] = top;
             if (bottom >= all) sc[3] = bottom;
         }
+        if (what == TALL_LOWER_FREE && fit[7] > 0 && bottom - top < (i32)((float)rt_h * rt_sy * 0.3f)) {   /* (a name too long for its bubble is cut by the game: the cut goes with the bubble) */
+            const float all = (float)rt_h * rt_sy, k = 1080 / all, kx = 1920 / ((float)rt_w * rt_sx), up_is = params.fix[1] < 0 ? -1 : 1;
+            top = (i32)floorf((540 - up_is * (up_is * (540 - (float)top * k) * fit[1] + up)) / k);
+            bottom = (i32)ceilf((540 - up_is * (up_is * (540 - (float)bottom * k) * fit[1] + up)) / k);
+            sc[0] = (i32)floorf((960 + fit[5] + ((float)sc[0] * kx - 960 - fit[5]) * fit[2] + fit[6]) / kx);
+            sc[2] = (i32)ceilf((960 + fit[5] + ((float)sc[2] * kx - 960 - fit[5]) * fit[2] + fit[6]) / kx);
+        }
         if (what == TALL_LOWER_FREE) { sc[1] = top; sc[3] = bottom; vp.originY -= (params.fix[1] < 0 ? -1 : 1) * up * (float)rt_h * rt_sy / 1080; }
         static int text_log = -1, text_lines;
         static u32 text_seen[1024];

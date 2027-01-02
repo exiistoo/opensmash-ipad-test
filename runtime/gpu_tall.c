@@ -391,10 +391,11 @@ static int on_card(float more, const char *ps, const float *b, float fit[TALL_FI
     const float *m = b + 16, *s = b + 132;
     const unsigned now = frame_n;
     const int words = b[5] < 0, flat = fabsf(m[1]) < 1e-3f && fabsf(m[4]) < 1e-3f;
-    float x = b[3] * 960, y = b[7] * 540, w = 0, h = 0;
+    float x = b[3] * 960, y = b[7] * 540, w = 0, h = 0, by = y, bx = x;
     if (!words) {
         x = m[3] + m[0] * (s[2] + s[0] / 2) + m[1] * (s[3] - s[1] / 2); y = m[7] + m[4] * (s[2] + s[0] / 2) + m[5] * (s[3] - s[1] / 2);
         w = fabsf(s[0] * m[0]); h = fabsf(s[1] * m[5]);
+        bx = m[3]; by = m[7];   /* (whose it is, by the point it is laid out from: the lower bar of a frame is nearer to the card below) */
         if (flat && s[0] == 156 && s[1] == 224 && s[2] == -78 && s[3] == 112) card_seen(now, m[3], m[7], 1, 96, 136);
         else if (flat && ((s[0] == 250 && s[1] == 310 && s[3] == 155) || (s[0] == 236 && s[1] == 20 && s[3] == 158) || (s[0] == 216 && s[1] == 276 && s[3] == 138))) card_seen(now, m[3], m[7], 1.1f, 158, 236);
         else if (s[0] == 1656 && s[1] == 726) { wall_frame = now; return 0; }
@@ -402,6 +403,12 @@ static int on_card(float more, const char *ps, const float *b, float fit[TALL_FI
     }
     if (window_frame == now) return 0;
     float size = 0, at = 0, mid = 0;
+    /* (Classic Mode's intensity goes with its plate, which keeps its shape; the sign above it does not) */
+    static unsigned plate_frame;
+    static float plate_y;
+    if (flat && !words && s[0] == 512 && s[1] == 256 && s[2] == -256 && fabsf(m[3] + 1) < 1 && m[7] > 340) { plate_frame = now; plate_y = m[7]; }
+    if (words && now - plate_frame < 2 && fabsf(x) < 1 && y < plate_y - 80 && y > plate_y - 140) { size = 1; mid = plate_y; }
+    else
     if (now - wall_frame < 3 && !words && ((ps && (!strncmp(ps, "ps_fa7566232", 12) || !strncmp(ps, "ps_f8eb36ab2", 12))) || (s[0] == 160 && s[1] == 176) || (s[0] == 52 && s[1] == 52))) {   /* (tiles, the chosen one's frame, the hand, a mark on a tile) */
         if (fabsf(y - WALL_MID) > 400 || y < -345) return 0;   /* (the hand below the wall: where it is) */
         size = 1; mid = WALL_MID;
@@ -409,12 +416,12 @@ static int on_card(float more, const char *ps, const float *b, float fit[TALL_FI
         float best = 1e9f;
         for (int i = 0; i < 64; i++) {
             if (!(cards[i].size > 0) || now - cards[i].frame > 2) continue;
-            const float dx = fabsf(x - cards[i].x), dy = fabsf(y - cards[i].y), d = dx + dy + 1000.0f * (now - cards[i].frame);
+            const float dx = fabsf(bx - cards[i].x), dy = fabsf(by - cards[i].y), d = dx + dy + 1000.0f * (now - cards[i].frame);
             if (dx <= cards[i].half && dy <= cards[i].high && d < best) { best = d; size = cards[i].size; at = cards[i].x; mid = cards[i].y; }
         }
     }
     if (!(size > 0)) return 0;
-    fit[1] = size / more; fit[0] = mid * (1 - fit[1]); fit[2] = size; fit[3] = -1e9f; fit[4] = 1e9f; fit[5] = at; fit[6] = 0;
+    fit[1] = size / more; fit[0] = mid * (1 - fit[1]); fit[2] = size; fit[3] = -1e9f; fit[4] = 1e9f; fit[5] = at; fit[6] = 0; fit[7] = 1;
     return 1;
 }
 static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
@@ -499,7 +506,7 @@ static int versus_edge(const float *b, float *up, float more) {
 }
 
 int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const char *vs, const char *ps, const float *bank, float up[TALL_FIT]) {
-    up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = up[6] = 0;
+    up[0] = 0; up[1] = more > 1 ? 1 / more : 1; up[2] = 1; up[3] = -1e9f; up[4] = 1e9f; up[5] = up[6] = up[7] = 0;
     if (!(more > 1.001f) || w < 1280 || (u64)w * 9 != (u64)h * 16 || depth_on || reads_screen) return TALL_LEAVE;
     if (vs && !strncmp(vs, "vs_2faa5e329780086c", 19)) return TALL_LEAVE;   /* (the fades: "blck1", 1920 x 1080) */
     if (!spread && vs && ps && !strncmp(vs, "vs_29eabd95014ab12a", 19) && !strncmp(ps, "ps_aafbb4e22", 12)) return TALL_LEAVE;   /* (loading's white flash, 1920 x 1080) */
