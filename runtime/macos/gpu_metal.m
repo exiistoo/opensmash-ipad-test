@@ -3954,14 +3954,43 @@ static const char BUILTIN_MSL[] =
     "  float3 d = abs(curve(w) - curve(saturate(u.read(p).rgb)));\n"
     "  return float4((h - w) * (1 - smoothstep(0.006f, 0.024f, max3(d.r, d.g, d.b))), 1); }\n"
     /* ... and the picture with it: as psdown, plus the light, eased from white to 2 into the room there is (x), in sRGB's curve past 1 */
+    /* sharpness: the picture at c (sRGB values) made crisp for the screen. Enlarged: taken by a Catmull-Rom filter (nine bilinear
+     * taps) and kept within the four picture pixels round it, so that no edge gets a halo. Then contrast-adaptive sharpening
+     * (after AMD's CAS): less where the contrast is high already. */
+    "static float3 fine(float3 c, texture2d<float> t, sampler s, float2 uv, constant D &d, float amount) {\n"
+    "  float2 z = d.size.zw;\n"
+    "  if (d.taps.x * d.taps.y <= 1) {\n"
+    "    float2 p = uv * d.size.xy, m = floor(p - 0.5f) + 0.5f, f = p - m;\n"
+    "    float2 w0 = f * (-0.5f + f * (1 - 0.5f * f)), w1 = 1 + f * f * (-2.5f + 1.5f * f), w2 = f * (0.5f + f * (2 - 1.5f * f)), w3 = f * f * (-0.5f + 0.5f * f);\n"
+    "    float2 w = w1 + w2, a = (m - 1) * z, b = (m + w2 / w) * z, e = (m + 2) * z;\n"
+    "    c = (t.sample(s, float2(a.x, a.y), level(0)).rgb * w0.x + t.sample(s, float2(b.x, a.y), level(0)).rgb * w.x + t.sample(s, float2(e.x, a.y), level(0)).rgb * w3.x) * w0.y\n"
+    "      + (t.sample(s, float2(a.x, b.y), level(0)).rgb * w0.x + t.sample(s, float2(b.x, b.y), level(0)).rgb * w.x + t.sample(s, float2(e.x, b.y), level(0)).rgb * w3.x) * w.y\n"
+    "      + (t.sample(s, float2(a.x, e.y), level(0)).rgb * w0.x + t.sample(s, float2(b.x, e.y), level(0)).rgb * w.x + t.sample(s, float2(e.x, e.y), level(0)).rgb * w3.x) * w3.y;\n"
+    "    float3 g = t.sample(s, m * z, level(0)).rgb, h = t.sample(s, (m + 1) * z, level(0)).rgb, j = t.sample(s, (m + float2(1, 0)) * z, level(0)).rgb, k = t.sample(s, (m + float2(0, 1)) * z, level(0)).rgb;\n"
+    "    c = clamp(c, min(min(g, h), min(j, k)), max(max(g, h), max(j, k))); }\n"
+    "  float2 o = d.taps.zw * z;\n"
+    "  float3 l = t.sample(s, uv - float2(o.x, 0), level(0)).rgb, r = t.sample(s, uv + float2(o.x, 0), level(0)).rgb;\n"
+    "  float3 u = t.sample(s, uv - float2(0, o.y), level(0)).rgb, v = t.sample(s, uv + float2(0, o.y), level(0)).rgb;\n"
+    "  float3 lo = min(c, min(min(l, r), min(u, v))), hi = max(c, max(max(l, r), max(u, v)));\n"
+    "  float3 q = -0.2f * amount * sqrt(saturate(min(lo, 1 - hi) / max(hi, 0.001f)));\n"
+    "  return saturate((c + q * (l + r + u + v)) / (1 + 4 * q)); }\n"
+    /* psdown or ps, with that (t: the picture read as linear light, g: its own sRGB values) */
+    "fragment float4 psfine(V i [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> g [[texture(2)]], sampler s [[sampler(0)]],\n"
+    "                       constant D &d [[buffer(0)]], constant float &amount [[buffer(2)]]) {\n"
+    "  float2 c = i.uv * d.size.xy - d.taps.zw * 0.5f; float3 sum = 0.0f;\n"
+    "  for (int y = 0; y < int(d.taps.y); y++) for (int x = 0; x < int(d.taps.x); x++)\n"
+    "    sum += t.sample(s, (c + d.taps.zw * (float2(x, y) + 0.5f) / d.taps.xy) * d.size.zw, level(0)).rgb;\n"
+    "  return float4(fine(curve(sum / (d.taps.x * d.taps.y)), g, s, i.uv, d, amount), 1); }\n"
     "fragment float4 pshdr(V i [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> x [[texture(1)]], sampler s [[sampler(0)]],\n"
-    "                      constant D &d [[buffer(0)]], constant float4 &k [[buffer(1)]]) {\n"   /* k: room past white, strength, 1: show the light in purple, 1: t not read as sRGB */
+    "                      constant D &d [[buffer(0)]], constant float4 &k [[buffer(1)]],\n"
+    "                      texture2d<float> g [[texture(2)]], constant float &amount [[buffer(2)]]) {\n"   /* g, amount: psfine's; k: room past white, strength, 1: show the light in purple, 1: t not read as sRGB */
     "  float2 c = i.uv * d.size.xy - d.taps.zw * 0.5f; float3 sum = 0.0f, more = 0.0f;\n"
     "  for (int y = 0; y < int(d.taps.y); y++) for (int j = 0; j < int(d.taps.x); j++) {\n"
     "    float2 at = (c + d.taps.zw * (float2(j, y) + 0.5f) / d.taps.xy) * d.size.zw;\n"
     "    sum += t.sample(s, at, level(0)).rgb; more += x.sample(s, at, level(0)).rgb; }\n"
     "  float n = d.taps.x * d.taps.y; sum /= n; more *= k.y / n;\n"
     "  if (k.w > 0) sum = select(powr((sum + 0.055f) / 1.055f, 2.4f), sum / 12.92f, sum <= 0.04045f);\n"   /* (k.w: t gave sRGB values) */
+    "  if (amount > 0) { sum = fine(curve(sum), g, s, i.uv, d, amount); sum = select(powr((sum + 0.055f) / 1.055f, 2.4f), sum / 12.92f, sum <= 0.04045f); }\n"
     "  if (k.z > 0) return float4(curve(mix(sum, float3(1, 0, 1), saturate(4 * max3(more.r, more.g, more.b)))), 1);\n"
     "  float3 over = saturate(more);\n"
     "  if (k.x < 1) over = k.x > 0.01f ? k.x * (1 - powr(1 - over, 1 / k.x)) : float3(0.0f);\n"
@@ -5048,6 +5077,12 @@ void gfx_present(u64 guest, u32 width, u32 height) {
         tall_draws = 0;
         float hdr_k[4];
         id<MTLTexture> light = hdr_shown(src, hdr_k);
+        float fine = src ? display_sharpness() : 0;
+        static double fine_cycle = -1;   /* SSBU_TEST_SHARP_CYCLE=<s> (test): sharpness on and off in turn, every s seconds */
+        if (fine_cycle < 0) fine_cycle = getenv("SSBU_TEST_SHARP_CYCLE") ? atof(getenv("SSBU_TEST_SHARP_CYCLE")) : 0;
+        if (fine_cycle > 0 && ((u64)((double)rt_now_ns() / (fine_cycle * 1e9)) & 1)) fine = 0;
+        [renc setFragmentBytes:&fine length:sizeof fine atIndex:2];
+        [renc setFragmentTexture:final_tex atIndex:2];
         if (light) {   /* (color = hdr) the picture and its light past white; shrunk as below */
             float rx = (float)final_w / (float)fit_w, ry = (float)final_h / (float)fit_h;
             if (rx < 1) rx = 1;
@@ -5061,6 +5096,15 @@ void gfx_present(u64 guest, u32 width, u32 height) {
             [renc setFragmentTexture:light atIndex:1];
             [renc setFragmentSamplerState:linear_sampler atIndex:0];
             draw_builtin(renc, "pshdr", back.pixelFormat, MTLColorWriteMaskAll, fit);
+        } else if (fine > 0) {   /* (sharpness) */
+            float rx = (float)final_w / (float)fit_w, ry = (float)final_h / (float)fit_h;
+            if (rx < 1) rx = 1;
+            if (ry < 1) ry = 1;
+            float k[8] = {(float)final_w, (float)final_h, 1.0f / (float)final_w, 1.0f / (float)final_h, ceilf(rx), ceilf(ry), rx, ry};
+            [renc setFragmentBytes:k length:sizeof k atIndex:0];
+            [renc setFragmentTexture:final_srgb atIndex:0];
+            [renc setFragmentSamplerState:linear_sampler atIndex:0];
+            draw_builtin(renc, "psfine", back.pixelFormat, MTLColorWriteMaskAll, fit);
         } else if (final_w > fit_w || final_h > fit_h) {
             /* a picture bigger than its place (render scale): shrunk, each window pixel the average
              * of the picture's under it, in linear light */
@@ -5178,6 +5222,7 @@ static WINDOWS_BOOL CALLBACK init(PINIT_ONCE o, PVOID p, PVOID *c) {
                 display_fit((unsigned)size.width, (unsigned)size.height, &fx, &fy, &fw, &fh);
                 scale = (float)fh / 1080.0f;
                 if (scale > (float)fw / 1920.0f) scale = (float)fw / 1920.0f;   /* (picture = stretch: not sharper than the shorter way needs) */
+                if (display_picture_full() && size.height > (float)fh) scale = (float)size.height / 1080.0f;   /* (picture = full: over all of the screen, most of the time) */
                 if (scale < 1) scale = 1;
                 if (scale > 4) scale = 4;
             }

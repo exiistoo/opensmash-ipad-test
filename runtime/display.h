@@ -72,6 +72,7 @@ float display_render_scale(void);
  * the screen. vivid: read as Display P3. hdr: with the light past white that the game's last colour pass cuts off (gpu_metal.m). */
 enum { COLOR_STANDARD, COLOR_VIVID, COLOR_HDR };
 int display_color(void);
+float display_sharpness(void);          /* sharpness = 0-1: the finished picture enlarged and sharpened for the screen (gpu_metal.m); 0: as it is */
 float display_hdr_strength(void);       /* hdr_strength = 0-1: how much of that light is shown */
 /* renderer: which back end draws (renderer.h: RENDERER_DEFAULT or RENDERER_VULKAN; SSBU_RENDERER). */
 int display_renderer(void);

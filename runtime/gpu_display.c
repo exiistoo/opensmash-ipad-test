@@ -83,6 +83,14 @@ static struct {
 } cfg = {MODE_WINDOWED, 1280, 720, 3, 1, OVERLAY_AT_START, 1, PACING_CLOCK, 0, "auto", 1.0f, 1.0, RENDERER_DEFAULT, "16:9", VIEW_HYBRID, 0, TIMER_RIGHT, 0};
 
 static int cfg_color;              /* display.ini's color: COLOR_* (display_color) */
+#if defined(__APPLE__) && defined(RT_IOS)
+#define SHARPNESS 0.5f
+#define SHARPNESS_TEXT "0.5"
+#else
+#define SHARPNESS 0.0f
+#define SHARPNESS_TEXT "0"
+#endif
+static float cfg_sharpness = SHARPNESS;   /* display.ini's sharpness (display_sharpness) */
 static float cfg_hdr_strength = 1; /* display.ini's hdr_strength (display_hdr_strength) */
 static int cfg_runahead;   /* display.ini's runahead (display_runahead) */
 static int cfg_frame_rate = 60;   /* display.ini's frame_rate: 60, 120 or 240 (display_frame_rate) */
@@ -210,6 +218,8 @@ static const char DEFAULT_INI[] =
     "color = standard\n"
     "; hdr_strength = 0 to 1: how much of that extra light is shown\n"
     "hdr_strength = 1\n"
+    "; sharpness = 0 to 1 (Apple devices): edges kept crisp as the picture is fitted to the screen; 0: none\n"
+    "sharpness = " SHARPNESS_TEXT "\n"
     "; view = wide | zoomed | hybrid (with a picture wider than 16:9)\n"
     ";   wide:   the 16:9 view with the sides added at the same zoom (it can show past the stage).\n"
     ";   zoomed: the game frames the fight for the wider picture: closer, kept on the stage.\n"
@@ -331,6 +341,12 @@ static void parse_color(const char *v, const char *from) {
     else if (!_stricmp(v, "hdr")) cfg_color = COLOR_HDR;
     else fprintf(stderr, "[display] %s: color is standard, vivid or hdr, not '%s'\n", from, v);
 }
+static void parse_sharpness(const char *v, const char *from) {
+    char *end;
+    double x = strtod(v, &end);
+    if (end != v && x >= 0 && x <= 1) cfg_sharpness = (float)x;
+    else fprintf(stderr, "[display] %s: sharpness is a number from 0 to 1, not '%s'\n", from, v);
+}
 static void parse_hdr_strength(const char *v, const char *from) {
     char *end;
     double x = strtod(v, &end);
@@ -397,6 +413,7 @@ static BOOL CALLBACK load_once(PINIT_ONCE once, PVOID param, PVOID *ctx) {
         else if (!_stricmp(key, "aspect")) snprintf(cfg.aspect, sizeof cfg.aspect, "%s", value);
         else if (!_stricmp(key, "picture")) parse_picture(value, path);
         else if (!_stricmp(key, "color")) parse_color(value, path);
+        else if (!_stricmp(key, "sharpness")) parse_sharpness(value, path);
         else if (!_stricmp(key, "hdr_strength")) parse_hdr_strength(value, path);
         else if (!_stricmp(key, "view")) parse_view(value, path);
         else if (!_stricmp(key, "timer")) parse_timer(value, path);
@@ -430,6 +447,7 @@ static BOOL CALLBACK load_once(PINIT_ONCE once, PVOID param, PVOID *ctx) {
     if ((env = getenv("SSBU_ASPECT")) && *env) snprintf(cfg.aspect, sizeof cfg.aspect, "%s", env);
     if ((env = getenv("SSBU_PICTURE")) && *env) parse_picture(env, "SSBU_PICTURE");
     if ((env = getenv("SSBU_COLOR")) && *env) parse_color(env, "SSBU_COLOR");
+    if ((env = getenv("SSBU_SHARPNESS")) && *env) parse_sharpness(env, "SSBU_SHARPNESS");
     if ((env = getenv("SSBU_HDR_STRENGTH")) && *env) parse_hdr_strength(env, "SSBU_HDR_STRENGTH");
     if ((env = getenv("SSBU_VIEW")) && *env) parse_view(env, "SSBU_VIEW");
     if ((env = getenv("SSBU_TIMER")) && *env) parse_timer(env, "SSBU_TIMER");
@@ -514,6 +532,7 @@ Pacing display_pacing(void) { load(); return cfg.pacing; }
 const char *display_gpu(void) { load(); return cfg.gpu; }
 float display_render_scale(void) { load(); return cfg.render_scale; }
 int display_color(void) { load(); return cfg_color; }
+float display_sharpness(void) { load(); return cfg_sharpness; }
 float display_hdr_strength(void) { load(); return cfg_hdr_strength; }
 int display_renderer(void) { load(); return cfg.renderer; }
 /* The picture shape (display.ini aspect, SSBU_ASPECT over it): "W:H", a number, or auto (the primary
