@@ -251,7 +251,7 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         return TALL_LOWER_FREE;
     }
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
-    if (pages && s[2] == -s[0] / 2 && ((s[0] == 322 && (s[1] == 250 || s[1] == 286)) || (s[0] == 507 && s[1] == 425) || (s[0] == 484 && s[1] == 406))) return TALL_LEAVE;   /* (the middle of a glow or a frame in pieces, Collection's tiles and World of Light's files: no round picture, as tall as its corners make it) */
+    if (pages && s[2] == -s[0] / 2 && ((s[0] == 322 && (s[1] == 250 || s[1] == 286)) || (s[0] == 507 && s[1] == 425) || (s[0] == 484 && s[1] == 406) || (s[0] == 282 && s[1] == 292) || (s[0] == 476 && s[1] == 368))) return TALL_LEAVE;   /* (the middle of a glow or a frame in pieces, Collection's tiles and World of Light's files: no round picture, as tall as its corners make it) */
     if (pages && ((s[0] == 220 && s[1] == 316) || (s[0] == 1008 && s[1] == 298))) {   /* (the bird on a file of World of Light; Online's picture, which stands on the bar below it) */
         fit[1] = 1 / more; fit[0] = (s[0] == 1008 ? lo[1] : mid) * (1 - fit[1]);
         return TALL_LOWER_FREE;
