@@ -277,6 +277,14 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[2] = RING; fit[1] = fit[2] / more; fit[5] = m[3] * unit; fit[0] = m[7] * unit * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
+    if (!pages && s[0] == 512 && s[1] == 796) {   /* (the picture at the left of a window, Replays and the spirits' inventory: wider by as much as it is taller; its slanted side stays, its left is cut) */
+        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0]; fit[5] = hi[0];
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && s[0] == 420 && s[1] == 212) {   /* (a picture of Tips: the same, its right cut, so that its slanted side stays off the tile's word) */
+        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0]; fit[5] = lo[0];
+        return TALL_LOWER_FREE;
+    }
     if (!pages && s[0] == 512 && s[1] == 964) {   /* (the rules' picture at the right: wider by as much as it is taller, its left side under the page) */
         fit[2] = more;
         return TALL_LOWER_FREE;
@@ -295,6 +303,10 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
     if (!pages && s[0] == 144 && s[1] == 102) return plate(lo[0], hi[0], mid, h);   /* (a playlist's length: no tile, its left end is a piece of its own) */
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
+        return TALL_LOWER_FREE;
+    }
+    if (pages && s[0] == 356 && (s[1] == 240 || s[1] == 204) && s[2] == -178) {   /* (the icons of Squad Strike and Smashdown) */
+        fit[1] = 1 / more; fit[0] = mid * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
     if (pages && ((s[0] == 408 && s[1] == 332) || (s[0] == 396 && s[1] == 372))) return TALL_LEAVE;   /* (the black corner of the chosen tile Games & More, Spirits: no round picture, it lies along the frame) */
