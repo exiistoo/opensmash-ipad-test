@@ -246,7 +246,16 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
     }
     float w = hi[0] - lo[0], h = hi[1] - lo[1], mid = (lo[1] + hi[1]) / 2;
     fit[5] = (lo[0] + hi[0]) / 2;
+    if (!pages && s[0] == 9960 && s[1] == 932) {   /* (Classic Mode's mural: as tall as its frame, wider by as much round the screen's middle) */
+        fit[2] = more; fit[5] = 0;
+        return TALL_LOWER_FREE;
+    }
     if (!(w < 4000 && h < 4000)) return TALL_LEAVE;
+    if (pages && s[2] == -s[0] / 2 && ((s[0] == 322 && (s[1] == 250 || s[1] == 286)) || (s[0] == 507 && s[1] == 425) || (s[0] == 484 && s[1] == 406))) return TALL_LEAVE;   /* (the middle of a glow or a frame in pieces, Collection's tiles and World of Light's files: no round picture, as tall as its corners make it) */
+    if (pages && ((s[0] == 220 && s[1] == 316) || (s[0] == 1008 && s[1] == 298))) {   /* (the bird on a file of World of Light; Online's picture, which stands on the bar below it) */
+        fit[1] = 1 / more; fit[0] = (s[0] == 1008 ? lo[1] : mid) * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
     if (pages && lo[0] < -950 && hi[0] < -350 && w > 250 && w < 700 && h > 800) {   /* (a page's picture at the left: wider by as much as it is taller, out past the screen's side; its inner edge stays) */
         fit[2] = more; fit[5] = hi[0];
         return TALL_LOWER_FREE;
@@ -298,12 +307,20 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[2] = RING; fit[1] = fit[2] / more; fit[5] = m[3] * unit; fit[0] = m[7] * unit * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
-    if (!pages && s[0] == 512 && s[1] == 796) {   /* (the picture at the left of a window, Replays and the spirits' inventory: wider by as much as it is taller; its slanted side stays, its left is cut) */
+    if (!pages && s[1] == 796 && (s[0] == 512 || s[0] == 460)) {   /* (the picture at the left of a window, Replays, the spirits' inventory and the DLC spirits: wider by as much as it is taller; its slanted side stays, its left is cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0]; fit[5] = hi[0];
         return TALL_LOWER_FREE;
     }
-    if (!pages && s[0] == 420 && s[1] == 212) {   /* (a picture of Tips: the same, its right cut, so that its slanted side stays off the tile's word) */
+    if (!pages && s[0] == 498 && s[1] == 280) {   /* (a film's picture, Movies: as a tile) */
+        fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && ((s[0] == 420 && s[1] == 212) || (s[0] == 462 && s[1] == 92) || (s[0] == 632 && s[1] == 100))) {   /* (a picture of Tips, a strip of the DLC spirits with its mark at the left, a strip in a bar of the options: the same, its right cut, so that its slanted side stays off the tile's word) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0]; fit[5] = lo[0];
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && s[0] == 512 && s[1] == 256 && s[2] == -256 && fabsf(m[3] + 1) < 1 && m[7] > 340) {   /* (Classic Mode's plate with the intensity) */
+        fit[1] = 1 / more; fit[0] = mid * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
     if (!pages && s[0] == 512 && s[1] == 964) {   /* (the rules' picture at the right: wider by as much as it is taller, its left side under the page) */
@@ -356,7 +373,52 @@ static int loading_burst(const char *vs) {
     for (unsigned i = 0; vs && i < sizeof names / sizeof *names; i++) if (!strncmp(vs, names[i], 12)) return 1;
     return 0;
 }
+/* A card and all that lies on it (its picture, marks, stars, words, and the frame when it is chosen) are one thing: they keep its shape round the
+ * card's middle, and do not each go their own way. Cards: Dismiss's (drawn before what is on them) and the Shop's, a little larger there, as there is
+ * room. Challenges' wall, tiles that fit into each other, is one thing too. What a window over them shows is drawn after its panel: not theirs. */
+static struct { float x, y, size, half, high; unsigned frame; } cards[64];
+static unsigned card_n, cards_frame, window_frame, wall_frame;
+static volatile unsigned frame_n = 8;   /* (frame_end counts) */
+#define WALL_MID 69   /* (its white ground: 1656 x 726 round this height) */
+static void card_seen(unsigned now, float x, float y, float size, float half, float high) {
+    unsigned i = 0;
+    cards_frame = now;
+    while (i < 64 && !(cards[i].size == size && fabsf(cards[i].x - x) < 1 && fabsf(cards[i].y - y) < 1)) i++;
+    if (i == 64) i = card_n++ % 64;
+    cards[i].x = x; cards[i].y = y; cards[i].size = size; cards[i].half = half; cards[i].high = high; cards[i].frame = now;
+}
+static int on_card(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
+    const float *m = b + 16, *s = b + 132;
+    const unsigned now = frame_n;
+    const int words = b[5] < 0, flat = fabsf(m[1]) < 1e-3f && fabsf(m[4]) < 1e-3f;
+    float x = b[3] * 960, y = b[7] * 540, w = 0, h = 0;
+    if (!words) {
+        x = m[3] + m[0] * (s[2] + s[0] / 2) + m[1] * (s[3] - s[1] / 2); y = m[7] + m[4] * (s[2] + s[0] / 2) + m[5] * (s[3] - s[1] / 2);
+        w = fabsf(s[0] * m[0]); h = fabsf(s[1] * m[5]);
+        if (flat && s[0] == 156 && s[1] == 224 && s[2] == -78 && s[3] == 112) card_seen(now, m[3], m[7], 1, 96, 136);
+        else if (flat && ((s[0] == 250 && s[1] == 310 && s[3] == 155) || (s[0] == 236 && s[1] == 20 && s[3] == 158) || (s[0] == 216 && s[1] == 276 && s[3] == 138))) card_seen(now, m[3], m[7], 1.1f, 158, 236);
+        else if (s[0] == 1656 && s[1] == 726) { wall_frame = now; return 0; }
+        else if (flat && w > 620 && w < 1500 && h > 150 && fabsf(x) < 250 && fabsf(y) < 250 && (cards_frame == now || wall_frame == now)) window_frame = now;
+    }
+    if (window_frame == now) return 0;
+    float size = 0, at = 0, mid = 0;
+    if (now - wall_frame < 3 && !words && ((ps && (!strncmp(ps, "ps_fa7566232", 12) || !strncmp(ps, "ps_f8eb36ab2", 12))) || (s[0] == 160 && s[1] == 176) || (s[0] == 52 && s[1] == 52))) {   /* (tiles, the chosen one's frame, the hand, a mark on a tile) */
+        if (fabsf(y - WALL_MID) > 400 || y < -345) return 0;   /* (the hand below the wall: where it is) */
+        size = 1; mid = WALL_MID;
+    } else if (w <= 620 && h <= 420) {
+        float best = 1e9f;
+        for (int i = 0; i < 64; i++) {
+            if (!(cards[i].size > 0) || now - cards[i].frame > 2) continue;
+            const float dx = fabsf(x - cards[i].x), dy = fabsf(y - cards[i].y), d = dx + dy + 1000.0f * (now - cards[i].frame);
+            if (dx <= cards[i].half && dy <= cards[i].high && d < best) { best = d; size = cards[i].size; at = cards[i].x; mid = cards[i].y; }
+        }
+    }
+    if (!(size > 0)) return 0;
+    fit[1] = size / more; fit[0] = mid * (1 - fit[1]); fit[2] = size; fit[3] = -1e9f; fit[4] = 1e9f; fit[5] = at; fit[6] = 0;
+    return 1;
+}
 static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
+    if (b[10] >= -0.5f && on_card(more, ps, b, fit)) return TALL_LOWER_FREE;
     const int what = spread_piece(more, ps, b, fit);
     if (b[10] >= -0.5f && b[132] == 1700 && b[133] == 296 && b[134] == -850 && b[16] != 0) tip = 3;
     if (tip && b[10] >= -0.5f && fabsf(b[5] < 0 ? b[7] * 540 : b[23]) < 190 && b[132] < 1900) {   /* (as the fight that follows draws it: it is there before and after) */
@@ -692,6 +754,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     static unsigned turn;
     static TallScene scene;
     static int shown, said;
+    frame_n++;
     int line = line_at && rt_now_ns() - line_at < 250000000ull, fight = game_fight_on() && !game_fight_stale();
     /* before the fighters are there (the fighter select, loading) it is a menu; so is World of Light's title, which counts as a fight without them */
     static u64 lined_scene;
