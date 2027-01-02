@@ -485,7 +485,8 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         bubble_up = bank[23] * (1 - 1 / more);
         bubble_left = 4;
     }
-    if (bubble_left > 0) {
+    const int too_big = !portrait && (fabsf(bank[132] * bank[16]) > 240 || fabsf(bank[133] * bank[21]) > 240);   /* (not the bubble's: the frame of a large stage's map, beside it) */
+    if (bubble_left > 0 && !too_big) {
         if (fabsf(bank[19] - bubble[0]) < 120 && fabsf(bank[23] - bubble[1]) < 120) {
             bubble_left--;
             *up = bubble_up;
