@@ -110,6 +110,7 @@ static int results_low(const float *b) {
 }
 /* Training's pause menu: its panes stay where they are (the cursor goes by their place: host.c), and only what is drawn is moved, its
  * top row to the top of the screen and the bar that explains the chosen line, with its words, to the bottom. */
+u64 rt_now_ns(void);   /* (host.h) */
 static volatile u64 training_menu;   /* (when its pane was last seen open) */
 static int training_edge(const char *ps, const float *b, float *up, float more) {
     const float edge = 540 * (1 - 1 / more), z = TALL_MARK - 1;
