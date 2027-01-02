@@ -449,8 +449,8 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         int what = spread_draw(more, ps, bank, up);
         return spread_said(vs, ps, bank, what, *up, "page");
     }
-    /* (whose card it is, CPU or P1: a text, its place in the view; the winner's name slides up in another program) */
-    const int whose = results_on && !spread && bank && vs && ps && !strncmp(vs, "vs_e0758c3ac", 12) && !strncmp(ps, "ps_547eb1f52", 12) && bank[10] < -0.5f && bank[11] > 1000 && bank[7] / bank[11] * 540 < -200;
+    /* (whose card it is, CPU or P1: a text, its place in the view; its shadow and its letters are two programs; the winner's name slides up too, but tilted) */
+    const int whose = results_on && !spread && bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && fabsf(bank[10] + 1) < 1e-3f && bank[11] > 1000 && bank[7] / bank[11] * 540 < -200;
     if (whose || (results_on && !spread && bank && results_low(bank))) {
         up[0] = -540 * (1 - 1 / more);
         return spread_said(vs, ps, bank, TALL_LOWER_FREE, *up, "results-low");
@@ -458,6 +458,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (versus > 0) versus--;
     if (versus && !spread && !results_on && bank && versus_edge(bank, &up[0], more)) return TALL_LOWER_FREE;
     const int words = bank && vs && !strncmp(vs, "vs_e0758c3ac", 12) && bank[5] < 0 && bank[5] > -8 / 1080.0f && bank[0] > 0 && bank[0] < 8 / 1920.0f && fabsf(bank[1]) < 1e-5f;   /* (text a little larger or smaller than its own size: words with an outline) */
+    if (!spread && !results_on && words && training_edge(ps, bank, &up[0], more)) return TALL_LOWER_FREE;
     if (!spread && !results_on && words && fabsf(bank[10]) > 1e-6f && fabsf(bank[11] / bank[10] - (TALL_MARK - 1)) > 1e-3f) return TALL_LOWER;   /* (in a fight, not a tag: the game's own cut goes with it) */
     if (spread && words) {
         up[1] = 1;
