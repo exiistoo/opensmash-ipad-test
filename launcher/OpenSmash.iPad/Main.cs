@@ -2,6 +2,8 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.iOS;
+using CoreAnimation;
+using CoreGraphics;
 using Foundation;
 using SafariServices;
 using UIKit;
@@ -21,6 +23,7 @@ static class Start
         IPad.Open = Open;
         OpenSmash.Launcher.PadSources.OnIPad = () => new SystemPads();
         IPad.CloseOpened = () => { opened?.DismissViewController(true, null); opened = null; Rest(); };
+        WideColours();
         try { UIApplication.Main(args, null, typeof(AppDelegate)); }
         catch (Exception e) { Note("main", e.ToString()); throw; }
     }
@@ -46,6 +49,24 @@ static class Start
         try { lock (Gate) File.AppendAllText(log, $"{DateTime.Now:HH:mm:ss.fff} {how}: {what}\n\n"); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         finally { writing = false; }
+    }
+
+    // The launcher's colours as a wide-colour screen shows them elsewhere: its picture is called Display P3, its numbers stay as they are.
+    // Without a name iOS takes them for sRGB. Avalonia draws into its view's one CAMetalLayer and never names a colour space itself; looked at
+    // again each time the app is in front. (The game has a window and a layer of its own.)
+    static readonly List<NSObject> watching = [];
+    static void WideColours()
+    {
+        watching.Add(UIWindow.Notifications.ObserveDidBecomeVisible((_, e) => WideColours(e.Notification.Object as UIWindow)));
+        watching.Add(UIScene.Notifications.ObserveDidActivate((_, e) => { foreach (var window in (e.Notification.Object as UIWindowScene)?.Windows ?? []) WideColours(window); }));
+    }
+    static void WideColours(UIWindow? window)
+    {
+        if (window?.RootViewController?.ViewIfLoaded is not AvaloniaView view) return;
+        if (view.Layer is not CAMetalLayer layer) { Note("colours", $"{view.Layer.GetType().Name}, left as it is"); return; }
+        string before = layer.ColorSpace?.Name ?? "none";
+        if (before != CGColorSpaceNames.DisplayP3) { using var wide = CGColorSpace.CreateWithName(CGColorSpaceNames.DisplayP3); layer.ColorSpace = wide; }
+        Note("colours", $"{layer.GetType().Name}, {layer.PixelFormat}, {layer.ColorSpace?.Name ?? "none"} (before: {before})");
     }
 
     // A page opens over the launcher, not in Safari: an app that is left stands still, and could not hear the answer of a sign-in.

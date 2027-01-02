@@ -102,10 +102,12 @@ The address and key of the account service are **not** in the public copy (`acco
 | Build | Commit | What | State |
 |---|---|---|---|
 | launcher-14 | f6033f6 | fix of the sign-in crash | on the iPad: Sign in opens the account page, no crash; the rest waits for the user's own sign-in |
-| launcher-18 | 4787ffc | controllers in the menus, update notice, sign-in goes on listening for half a minute when its page opens another app; mods off | built 04:36, contents checked, handed to the game's session; not run on the iPad |
+| launcher-18 | 4787ffc | controllers in the menus, update notice, sign-in goes on listening for half a minute when its page opens another app; mods off | built 04:36, contents checked, on the iPad, all pages checked 12:35 |
 | launcher-19 | 6ed4009 | the same without LLVM (`MtouchUseLlvm` false) and with iPadOS Game Mode allowed in Info.plist | built 04:53 in 14 min 27 s (launcher-18: 25 min 24 s), contents checked, handed to the game's session; not run on the iPad. How smooth the menus are without LLVM and what Game Mode gains: not measured |
 | launcher-20 | 4e4297a | mods on, the Picture setting, "Show FPS" off at first as in runtime 26, and a log of how long each build step takes | built 06:46 in 14 min 27 s, contents checked, handed to the game's session with the mods' files (copied to the iPad 06:40); not run on the iPad |
-| after it | newest on `ipad-launcher-intel` | the pages fill the whole screen; Modded hosts private rooms (needs runtime 31 and `dump/mods/baked.txt`); Modded > Join says first that it needs the same mods | `ci2.sh` waits; a push to that branch cancels it |
+| launcher-21 | cb4d83e | Modded hosts private rooms (needs runtime 31 and `dump/mods/baked.txt`); Modded > Join says first that it needs the same mods | contents checked, not installed: 22 holds it |
+| launcher-22 | 3af16f3 | the pages fill the whole screen | contents checked, on the iPad, all pages checked 12:35 |
+| after it | newest on `ipad-launcher-intel` | the launcher's picture is labelled Display P3 | `ci2.sh` waits |
 
 - The crash, from the iPad's log (`runs/L12b.txt`): Mono's interpreter at `interp.c:2737` needed `gsharedvt_out_sig (intptr, ValueTuple<long,long>&, intptr)`, which cannot be compiled on the device. If the compiled build ends there too, rethink; do not vary settings. Never swap laptop-built DLLs into a compiled build.
 - After the next build: check its contents (frameworks, scene manifest, commit), send its number to the game's session.
@@ -113,6 +115,7 @@ The address and key of the account service are **not** in the public copy (`acco
 - Committed here, for the build after run 19: the log says how long each build step takes (`-clp:PerformanceSummary`); without LLVM it still takes over 12 minutes, so look there first, then try keeping `obj/` between builds.
 - **Mods are on** (`IPad.Mods`; `OPENSMASH_IPAD_MODS=0` on the laptop turns them off). Without the files of `on-device/mods` on the iPad, Modded plays as Vanilla. Vanilla is the default. Modded > Private room > Host starts the game with the mods and `SSBU_PRIVATE_PLAY`, as Vanilla's does; runtime 31 lets a friend with other skins in, and the game still compares the files that change a match. Join asks first (`ModdedJoin`): a computer's host takes the same mods alone. `dump/mods/baked.txt` holds the fingerprints of the mods' folders; `ipad_mods.py` makes it with each pack (`../mods_baked.py`).
 - **The pages fill the 4:3 screen**: `ClassicSurface.PageScale` makes one unit 1/1280 of the width, so a page is taller and nothing is stretched; `IPadWindow` no longer keeps 16:9. The black foot (`StatusH`) is 62 units there instead of 48: room for the home bar. `pv.sh` runs several previews at once.
+- **Colours**: `Main.cs` `WideColours` names the launcher's CAMetalLayer Display P3, pixel values unchanged; iOS took them for sRGB. Avalonia 12.1.6 (`MetalRenderTarget`) sets only the layer's device and size, never its colour space, and keeps one layer for the view's life. Each time the app comes to the front `Documents/log-launcher.txt` gets a line `colours: CAMetalLayer, BGRA8Unorm, kCGColorSpaceDisplayP3 (before: ...)`. The game's layer is its own.
 - **Picture** (Settings > Display & Graphics): display.ini `picture`, "Black bars" (`fit`, the default) or "Full screen in offline fights" (`full`, runtime 28 and later for tags and fades). A `stretch` written by hand is shown and kept. The aspect ratio row is hidden: on Apple systems the game ignores it (`display_shape_locked`).
 
 ### Controllers in the menus
