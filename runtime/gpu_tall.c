@@ -317,10 +317,14 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
 static int roster;   /* (its tiles are drawn: for the draws of about a frame) */
 static float on_roster(float y) { return y > 456 ? fmaxf(0, 1 - (y - 456) / 30) : y < -118 ? fmaxf(0, 1 - (-118 - y) / 70) : 1; }
 static volatile int tip;   /* (loading's tip is drawn: for this frame and the next two, as its title is drawn before its box) */
-static volatile int drawn_now, drawn_last;   /* (a menu's panels and texts in this frame and the last: next to none while loading) */
+/* The burst before loading's mark, drawn by programs no menu has: round, as the filled fight that follows draws it */
+static int loading_burst(const char *vs) {
+    static const char names[][13] = {"vs_049b880ef", "vs_5a5c8f97f", "vs_18b0457f0", "vs_f38754846", "vs_20f085a45", "vs_683d3b40d", "vs_4311d86d7", "vs_91bae0bad", "vs_eb06f1f7c", "vs_c45abd6d8", "vs_9a3da9824"};
+    for (unsigned i = 0; vs && i < sizeof names / sizeof *names; i++) if (!strncmp(vs, names[i], 12)) return 1;
+    return 0;
+}
 static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const int what = spread_piece(more, ps, b, fit);
-    if (b[5] < 0 || b[16] != 0 || b[17] != 0) drawn_now++;   /* (loading goes on drawing the last menu's panels at no size: not those) */
     if (b[10] >= -0.5f && b[132] == 1700 && b[133] == 296 && b[134] == -850 && b[16] != 0) tip = 3;
     if (tip && b[10] >= -0.5f && fabsf(b[5] < 0 ? b[7] * 540 : b[23]) < 190 && b[132] < 1900) {   /* (as the fight that follows draws it: it is there before and after) */
         fit[0] = fit[6] = 0; fit[1] = 1 / more; fit[2] = 1; fit[3] = -1e9f; fit[4] = 1e9f;
@@ -441,8 +445,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
             }
         }
     }
-    /* (loading's flash before its mark: effects with hardly a panel in the frame; round, as in the filled fight that follows) */
-    if (spread && bank && drawn_now < 12 && drawn_last < 12 && (fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f)) return spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "flash");
+    if (spread && bank && loading_burst(vs)) return spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "burst");
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, ps, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
@@ -707,7 +710,6 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     tags_on = full && inside;
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
     results_on = scene.over;
-    drawn_last = drawn_now; drawn_now = 0;
     if (tip > 0) tip--;
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
