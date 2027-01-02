@@ -108,6 +108,26 @@ static volatile int in_menu, results_on;
 static int results_low(const float *b) {
     return b[10] < -0.5f && fabsf(b[5] - 2.41421f) < 1e-3f && fabsf(b[27] + 1303.675f) < 0.1f && b[23] + b[21] * (b[135] - b[133] / 2) < -200;
 }
+/* Training's pause menu: its panes stay where they are (the cursor goes by their place: host.c), and only what is drawn is moved, its
+ * top row to the top of the screen and the bar that explains the chosen line, with its words, to the bottom. */
+static volatile u64 training_menu;   /* (when its pane was last seen open) */
+static int training_edge(const char *ps, const float *b, float *up, float more) {
+    const float edge = 540 * (1 - 1 / more), z = TALL_MARK - 1;
+    if (!training_menu || rt_now_ns() - training_menu > 100000000ull) return 0;
+    if (fabsf(b[27] - z) < 1e-3f || (b[10] < 0 && fabsf(b[11] / b[10] - z) < 1e-3f)) return 0;   /* (a player's tag) */
+    float at, mid, w = 0, h = 0;
+    if (b[5] < 0) { at = b[3] * 960; mid = b[7] * 540; }   /* (words: where they begin) */
+    else {
+        const float *m = b + 16, *s = b + 132;
+        w = fabsf(s[0] * m[0]); h = fabsf(s[1] * m[5]); mid = m[7] + (s[3] - s[1] / 2) * m[5]; at = m[3] + (s[2] + s[0] / 2) * m[0];
+    }
+    static int on = -1, said;
+    if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
+    if (on && said < 400) { said++; fprintf(stderr, "[full-training] %.12s %s at %.0f %.0f, %.0f x %.0f\n", ps ? ps : "-", b[5] < 0 ? "words" : "box", at, mid, w, h); }
+    if (mid > 430 && mid < 700 && at < 560 && h < 260) { *up = edge; return 1; }
+    if (b[5] < 0 ? mid < -380 && mid > -540 && at < -700 : w > 1800 && h > 90 && h < 260 && mid < -330) { *up = -edge; return 1; }
+    return 0;
+}
 static int over_screen(const float *b) {
     const float *m = b + 16, *s = b + 132;
     float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
@@ -463,6 +483,7 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, ps, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
+    if (!results_on && training_edge(ps, bank, &up[0], more)) return TALL_LOWER_FREE;
     if (!results_on && nearly_over_screen(bank)) return TALL_LEAVE;
     if (results_on) spread_said(vs, ps, bank, TALL_LOWER, 0, "results");
     /* Loading: each fighter's shadow picture is half the screen wide and just as tall as it: over its half of the screen, as a tile */
@@ -605,6 +626,7 @@ static void pane_calculate(Cpu *c) {
     u64 pane = c->x[0];
     float *y = NULL, was[2], more = more_next;
     const char *name = P(char, pane + 0xb0);
+    if (!strcmp(name, "menu_L") && (*P(u8, pane + 0x58) & 1) && fabsf(*P(float, pane + 0x30)) < 900) training_menu = rt_now_ns();
     if (!*P(u64, pane + 0x18)) {   /* (a layout's root: all of it is placed again for half a second when the picture changes) */
         static float placed;
         static u64 until;
