@@ -195,7 +195,8 @@ int tall_disc(float at[3]) {
 /* A piece of a frame (two long strips and two short ones, or its middle and a strip) lies off its panel's middle, and reaches two of the panel's
  * edges: the panel is as large on the other sides. Whether what it frames keeps its own shape: then the frame does too, round the same middle. */
 static int frames_picture(const float *m, const float *s) {
-    const float t = fminf(s[0], s[1]) <= 40 ? fminf(s[0], s[1]) : 0;
+    const int end = fabsf(s[3] - s[1] / 2) < 0.6f || fabsf(s[2] + s[0] / 2) < 0.6f;   /* (a plate's end, as long as its side: no border round it) */
+    const float t = !end && fminf(s[0], s[1]) <= 40 ? fminf(s[0], s[1]) : 0;
     const float w = (2 * fmaxf(fabsf(s[2]), fabsf(s[2] + s[0])) - 2 * t) * fabsf(m[0]), h = (2 * fmaxf(fabsf(s[3]), fabsf(s[3] - s[1])) - 2 * t) * fabsf(m[5]);
     if (fabsf(m[1]) > 1e-3f || !(w > 24 && h > 24) || w > 2.6f * h) return 0;
     if (w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h) return 0;   /* (a tile: as tall as the page makes it) */
@@ -313,13 +314,12 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
 #define ROSTER 1.09f
 static int roster;   /* (its tiles are drawn: for the draws of about a frame) */
 static float on_roster(float y) { return y > 456 ? fmaxf(0, 1 - (y - 456) / 30) : y < -118 ? fmaxf(0, 1 - (-118 - y) / 70) : 1; }
-static int tip;   /* (loading's tip is drawn: for the draws of about a frame) */
+static volatile int tip;   /* (loading's tip is drawn: for this frame and the next two, as its title is drawn before its box) */
 static volatile int drawn_now, drawn_last;   /* (a menu's panels and texts in this frame and the last: next to none while loading) */
 static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const int what = spread_piece(more, ps, b, fit);
-    drawn_now++;
-    if (b[10] >= -0.5f && b[132] == 1700 && b[133] == 296 && b[134] == -850) tip = 60;
-    else if (tip > 0) tip--;
+    if (b[5] < 0 || b[16] != 0 || b[17] != 0) drawn_now++;   /* (loading goes on drawing the last menu's panels at no size: not those) */
+    if (b[10] >= -0.5f && b[132] == 1700 && b[133] == 296 && b[134] == -850 && b[16] != 0) tip = 3;
     if (tip && b[10] >= -0.5f && fabsf(b[5] < 0 ? b[7] * 540 : b[23]) < 190 && b[132] < 1900) {   /* (as the fight that follows draws it: it is there before and after) */
         fit[0] = fit[6] = 0; fit[1] = 1 / more; fit[2] = 1; fit[3] = -1e9f; fit[4] = 1e9f;
         return TALL_LOWER_FREE;
@@ -706,6 +706,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
     results_on = scene.over;
     drawn_last = drawn_now; drawn_now = 0;
+    if (tip > 0) tip--;
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
 
