@@ -1,0 +1,721 @@
+  Determining projects to restore...
+  Restored /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj (in 2.44 sec).
+  Restored /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj (in 7.67 sec).
+  Restored /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj (in 7.7 sec).
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/FileCheck.cs(270,39): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/FileCheck.cs(280,41): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/NewsExport.cs(87,29): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/NewsExport.cs(107,79): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/NewsExport.cs(52,108): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(23,49): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(50,39): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(63,49): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(102,20): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BuildReason.cs(15,44): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BuildReason.cs(23,42): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BuildReason.cs(23,25): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/DlcList.cs(63,29): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/DlcList.cs(81,42): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/DlcList.cs(30,47): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+  OpenSmash.Core -> /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/bin/Release/net10.0/OpenSmash.Core.dll
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/StartTimes.cs(38,44): warning CS8604: Possible null reference argument for parameter 'path' in 'void File.AppendAllText(string path, string? contents)'. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(20,57): warning CS0618: 'SKPaint.ContainsGlyphs(string)' is obsolete: 'Use SKFont.ContainsGlyphs() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(48,34): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(50,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(51,62): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(51,86): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(51,120): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(57,29): warning CS0618: 'SKCanvas.DrawText(string, float, float, SKPaint)' is obsolete: 'Use DrawText(string text, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint) instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(59,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,62): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,81): warning CS0618: 'SKCanvas.DrawText(string, float, float, SKPaint)' is obsolete: 'Use DrawText(string text, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint) instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,117): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,151): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(65,34): warning CS0618: 'SKPaint.GetTextPath(string, float, float)' is obsolete: 'Use SKFont.GetTextPath() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(66,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,62): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,97): warning CS0618: 'SKPaint.GetTextPath(string, float, float)' is obsolete: 'Use SKFont.GetTextPath() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,146): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,180): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(101,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(107,21): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(108,75): warning CS0618: 'SKCanvas.DrawText(string, float, float, SKPaint)' is obsolete: 'Use DrawText(string text, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint) instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(108,105): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(111,31): warning CS0618: 'SKPaint.TextSize' is obsolete: 'Use SKFont.Size instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(115,38): warning CS0618: 'SKPaint.ToFont()' is obsolete: 'Use SKFont instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(119,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/ClassicDetails.cs(136,48): warning CS8600: Converting null literal or possible null value to non-nullable type. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/ClassicDetails.cs(145,59): warning CS8602: Dereference of a possibly null reference. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/NewsArtwork.cs(70,90): warning CS0618: 'SKPaint.FilterQuality' is obsolete: 'Use SKSamplingOptions instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/NewsArtwork.cs(70,106): warning CS0618: 'SKFilterQuality' is obsolete: 'Use SKSamplingOptions instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+  OpenSmash -> /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/bin/Release/net10.0/OpenSmash.Avalonia.dll
+  OpenSmash.iPad -> /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/bin/Release/net10.0-ios26.0/ios-arm64/SmashTest.dll
+Entitlements.plist : warning MT7139: The app requests the entitlement 'com.apple.developer.kernel.increased-memory-limit', but no provisioning profile has been specified. Please specify the name of the provisioning profile to use with the 'CodesignProvision' property in the project file. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+Entitlements.plist : warning MT7139: The app requests the entitlement 'get-task-allow', but no provisioning profile has been specified. Please specify the name of the provisioning profile to use with the 'CodesignProvision' property in the project file. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+  Optimizing assemblies for size. This process might take a while.
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(16,19): Trim analysis warning IL2026: OpenSmash.MainWindow.<>c__DisplayClass499_0.<AskMarketplaceInstall>b__0(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(202,9): Trim analysis warning IL2026: OpenSmash.MainWindow.<TellMarketplace>d__512.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(202,9): Trim analysis warning IL2026: OpenSmash.MainWindow.<TellMarketplace>d__512.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(202,9): Trim analysis warning IL2026: OpenSmash.MainWindow.<TellMarketplace>d__512.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Core/BootstrapSource.cs(12,9): Trim analysis warning IL2026: OpenSmash.Core.BootstrapSource.Bundled(): Using member 'System.Text.Json.JsonSerializer.Deserialize(Stream, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(192,17): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.<EnsureMarketplace>b__1079_2(Object, WebViewNavigationStartingEventArgs): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(197,17): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.<EnsureMarketplace>b__1079_3(Object, WebViewNewWindowRequestedEventArgs): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(64,55): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.<MarketplaceType>b__1048_0(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/DownloadsArtwork.cs(116,13): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.ActivateDownloads(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Look.cs(51,9): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.ColorScript(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(108,9): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.MarketplacePage(String, Boolean): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(37,9): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.MarketplaceSigns(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/DiscordAccount.cs(453,13): Trim analysis warning IL2026: OpenSmash.Launcher.DiscordAccount.HideBody(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/DiscordAccount.cs(445,13): Trim analysis warning IL2026: OpenSmash.Launcher.DiscordAccount.LinkBody(String, String, Boolean, Boolean): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(206,9): Trim analysis warning IL2026: OpenSmash.MainWindow.MarketplaceStatus(String, String, String, Double, String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/UiLocale.cs(98,41): Trim analysis warning IL2026: OpenSmash.Launcher.UiLocale.WebScript.get: Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/YuzuRoomSettings.cs(21,9): Trim analysis warning IL2026: OpenSmash.Launcher.YuzuRoomSettings.Load(String): Using member 'System.Text.Json.JsonSerializer.Deserialize(String, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/YuzuRoomSettings.cs(52,13): Trim analysis warning IL2026: OpenSmash.Launcher.YuzuRoomSettings.Save(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+ILLink : Trim analysis warning IL2045: OpenSmash.Core.Updater.<>c.<>9__12_0: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(59,49): Trim analysis warning IL2045: OpenSmash.Core.Updater.<>c.<get_OwnCommit>b__12_0(AssemblyMetadataAttribute): Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(200,110): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<>c__DisplayClass42_0.<MissingPipelines>b__2(Dictionary<String,Object>): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/RankedBoard.cs(175,17): Trim analysis warning IL2026: OpenSmash.Core.RankedBoard.<AskAsync>d__14.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Account.cs(340,19): Trim analysis warning IL2026: OpenSmash.Core.Account.<LobbyTicketAsync>d__38.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Deserialize(String, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(101,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaAccount.<NewTicketAsync>d__7.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Deserialize(String, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/CrashReport.cs(308,17): Trim analysis warning IL2026: OpenSmash.Core.CrashReport.<SendAsync>d__31.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PerfReport.cs(228,17): Trim analysis warning IL2026: OpenSmash.Core.PerfReport.<SendIfAnyAsync>d__19.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(456,21): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<SendQueueAsync>d__60.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(456,21): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<SendQueueAsync>d__60.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(456,21): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<SendQueueAsync>d__60.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Mastery.cs(324,17): Trim analysis warning IL2026: OpenSmash.Core.Mastery.<ServiceBoardAsync>d__24.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaSettings.cs(372,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaHandoff.<SetSettingsAsync>d__102.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/LobbyBoard.cs(117,13): Trim analysis warning IL2026: OpenSmash.Core.LobbyBoard.<SetShownAsync>d__6.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Account.cs(420,13): Trim analysis warning IL2026: OpenSmash.Core.Account.<TokenAsync>d__52.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(166,17): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaAccount.<UploadCrashAsync>d__14.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaReleases.cs(290,17): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaReleases.Save(String, ArenaRelease): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(84,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaTickets.AvatarLine(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(81,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaTickets.MasteryLine(IEnumerable<String>): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(78,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaTickets.TicketLine(String, Int32): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(393,93): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.Enqueue(IEnumerable<BetaReport.Item>, String): Using member 'System.Text.Json.JsonSerializer.Serialize(Stream, !!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(159,13): Trim analysis warning IL2075: OpenSmash.Core.PrivatePlay.Get(Object, String, Object[]): 'this' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicConstructors', 'DynamicallyAccessedMemberTypes.NonPublicConstructors', 'DynamicallyAccessedMemberTypes.PublicMethods', 'DynamicallyAccessedMemberTypes.NonPublicMethods', 'DynamicallyAccessedMemberTypes.PublicFields', 'DynamicallyAccessedMemberTypes.NonPublicFields', 'DynamicallyAccessedMemberTypes.PublicProperties', 'DynamicallyAccessedMemberTypes.NonPublicProperties' in call to 'System.Type.InvokeMember(String, BindingFlags, Binder, Object, Object[])'. The return value of method 'System.Object.GetType()' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(135,17): Trim analysis warning IL2072: OpenSmash.Core.PrivatePlay.RouterOpensPorts(): 'type' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicParameterlessConstructor' in call to 'System.Activator.CreateInstance(Type)'. The return value of method 'System.Type.GetTypeFromProgID(String)' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(145,21): Trim analysis warning IL2075: OpenSmash.Core.PrivatePlay.RouterOpensPorts(): 'this' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicConstructors', 'DynamicallyAccessedMemberTypes.NonPublicConstructors', 'DynamicallyAccessedMemberTypes.PublicMethods', 'DynamicallyAccessedMemberTypes.NonPublicMethods', 'DynamicallyAccessedMemberTypes.PublicFields', 'DynamicallyAccessedMemberTypes.NonPublicFields', 'DynamicallyAccessedMemberTypes.PublicProperties', 'DynamicallyAccessedMemberTypes.NonPublicProperties' in call to 'System.Type.InvokeMember(String, BindingFlags, Binder, Object, Object[])'. The return value of method 'System.Object.GetType()' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(152,21): Trim analysis warning IL2075: OpenSmash.Core.PrivatePlay.RouterOpensPorts(): 'this' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicConstructors', 'DynamicallyAccessedMemberTypes.NonPublicConstructors', 'DynamicallyAccessedMemberTypes.PublicMethods', 'DynamicallyAccessedMemberTypes.NonPublicMethods', 'DynamicallyAccessedMemberTypes.PublicFields', 'DynamicallyAccessedMemberTypes.NonPublicFields', 'DynamicallyAccessedMemberTypes.PublicProperties', 'DynamicallyAccessedMemberTypes.NonPublicProperties' in call to 'System.Type.InvokeMember(String, BindingFlags, Binder, Object, Object[])'. The return value of method 'System.Object.GetType()' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/SetupReport.cs(370,13): Trim analysis warning IL2026: OpenSmash.Core.SetupReport.Build(SetupFailure, Nullable<DateTime>): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(30,13): Trim analysis warning IL2026: OpenSmash.Core.StoppedModJob.Begin(String, String, String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(58,17): Trim analysis warning IL2045: OpenSmash.Core.Updater.OwnCommit.get: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(58,17): Trim analysis warning IL2045: OpenSmash.Core.Updater.OwnCommit.get: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(58,17): Trim analysis warning IL2045: OpenSmash.Core.Updater.OwnCommit.get: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/.nuget/packages/avalonia/12.1.6/lib/net10.0/Avalonia.DesignerSupport.dll : warning IL2104: Assembly 'Avalonia.DesignerSupport' produced trim warnings. For more information see https://aka.ms/il2104 [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+
+Project Evaluation Performance Summary:
+      306 ms  /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj   2 calls
+      440 ms  /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj   2 calls
+     1356 ms  /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj   3 calls
+
+Project Performance Summary:
+     8563 ms  /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj  14 calls
+                  3 ms  _GenerateRestoreProjectPathWalk            1 calls
+                  0 ms  _IsProjectRestoreSupported                 1 calls
+                 36 ms  _GenerateRestoreGraphProjectEntry          1 calls
+                 13 ms  _GenerateProjectRestoreGraph               1 calls
+                 72 ms  GetTargetFrameworks                        2 calls
+                  1 ms  GetNativeManifest                          2 calls
+                  1 ms  GetCopyToOutputDirectoryItems              2 calls
+                  4 ms  GetCopyToPublishDirectoryItems             2 calls
+    41833 ms  /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj   9 calls
+                 61 ms  _GenerateRestoreProjectPathWalk            1 calls
+                  0 ms  _IsProjectRestoreSupported                 1 calls
+                118 ms  _GenerateRestoreGraphProjectEntry          1 calls
+                 24 ms  _GenerateProjectRestoreGraph               1 calls
+                  7 ms  GetTargetFrameworks                        1 calls
+                  1 ms  GetNativeManifest                          1 calls
+                  0 ms  GetCopyToOutputDirectoryItems              1 calls
+                  8 ms  GetCopyToPublishDirectoryItems             1 calls
+    608447 ms  /Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj   7 calls
+               8627 ms  Restore                                    1 calls
+                  4 ms  _IsProjectRestoreSupported                 2 calls
+                123 ms  _GenerateRestoreProjectPathWalk            1 calls
+                 30 ms  _GenerateRestoreGraphProjectEntry          1 calls
+                 22 ms  _GenerateProjectRestoreGraph               1 calls
+
+Target Performance Summary:
+        0 ms  AfterCodesign                              1 calls
+        0 ms  GenerateManifests                          1 calls
+        0 ms  _ReidentifyDynamicLibraries                1 calls
+        0 ms  _CompileSceneKitAssets                     1 calls
+        0 ms  _CompileColladaAssets                      1 calls
+        0 ms  _CompileTextureAtlases                     1 calls
+        0 ms  BeforeCodesign                             1 calls
+        0 ms  Archive                                    1 calls
+        0 ms  _CompileInterfaceDefinitions               1 calls
+        0 ms  _PostProcessAppBundle                      1 calls
+        0 ms  _CompileImageAssets                        1 calls
+        0 ms  ResolveNativeReferences                    1 calls
+        0 ms  _CompileCoreMLModels                       1 calls
+        0 ms  InitializeSourceControlInformation         3 calls
+        0 ms  Codesign                                   1 calls
+        0 ms  CollectAppManifests                        1 calls
+        0 ms  CoreCodesign                               1 calls
+        0 ms  PrepareResourceNames                       3 calls
+        0 ms  ResGen                                     3 calls
+        0 ms  _VerifyValidProperties                     1 calls
+        0 ms  _VerifyValidRuntime                        1 calls
+        0 ms  BeforeBuild                                3 calls
+        0 ms  CreateIpa                                  1 calls
+        0 ms  _ComputeUseBuildDependencyFile             1 calls
+        0 ms  PrepareResources                           3 calls
+        0 ms  _CreateAppBundle                           1 calls
+        0 ms  AfterBuild                                 3 calls
+        0 ms  ComputeFilesToPublish                      1 calls
+        0 ms  AfterResGen                                3 calls
+        0 ms  _InitializeSourceControlInformationFromSourceControlManager   3 calls
+        0 ms  ResolvePackageDependenciesForBuild         3 calls
+        0 ms  _SplitAppExtensionReferencesByExistent     1 calls
+        0 ms  _ComputeMonoComponents                     1 calls
+        0 ms  CreateCustomManifestResourceNames          3 calls
+        0 ms  _CollectRestoreInputs                      3 calls
+        0 ms  _InitializeSourceRootMappedPathsFromSourceControl   3 calls
+        0 ms  _InitializeSourceRootMappedPathsOpt        3 calls
+        0 ms  PrepareForRun                              3 calls
+        0 ms  _ComputeLinkerArguments                    1 calls
+        0 ms  _CollectDecompressedXpcServices            1 calls
+        0 ms  _CreateAssetPackManifestMobile             1 calls
+        0 ms  SetWin32ManifestProperties                 3 calls
+        0 ms  GenerateAssemblyInfo                       3 calls
+        0 ms  GetFrameworkPaths                          3 calls
+        0 ms  _SetExternalWin32ManifestProperties        1 calls
+        0 ms  GenerateSourceLinkFile                     3 calls
+        0 ms  RemoveGlobalnfloatUsingItemGroup           1 calls
+        0 ms  _CollectDecompressedPlugIns                1 calls
+        0 ms  _CollectRidSpecificUserFrameworksWithoutDebugSymbols   1 calls
+        0 ms  BeforeResGen                               3 calls
+        0 ms  _SplitWatchAppReferencesByExistent         1 calls
+        0 ms  _ResolveAppExtensionReferences             1 calls
+        0 ms  CopyFilesToPublishDirectory                1 calls
+        0 ms  GenerateMSBuildEditorConfigFile            3 calls
+        0 ms  _PrepareResourceRules                      1 calls
+        0 ms  _UpdateWithReidentifiedDynamicLibraries    1 calls
+        0 ms  _ComputeCopyToPublishDirectoryItems        1 calls
+        0 ms  BeforeCompile                              3 calls
+        0 ms  _ComputeDynamicLibrariesToPublish          1 calls
+        0 ms  ValidateCommandLineProperties              3 calls
+        0 ms  _VerifyValidOutputType                     1 calls
+        0 ms  _CopySourceItemsToOutputDirectory          3 calls
+        0 ms  _CheckForLanguageAndPublishFeatureCombinationSupport   1 calls
+        0 ms  _PlaceAppExtensions                        1 calls
+        0 ms  PrepareProjectReferences                   3 calls
+        0 ms  CreateSatelliteAssemblies                  3 calls
+        0 ms  _ComputeDotNetRoot                         1 calls
+        0 ms  SelectRegistrar                            1 calls
+        0 ms  GetReferenceAssemblyPaths                  3 calls
+        0 ms  Compile                                    3 calls
+        0 ms  AddDepsJsonAndRuntimeConfigToPublishItemsForReferencingProjects   1 calls
+        0 ms  GenerateTargetPlatformDefineConstants      1 calls
+        0 ms  _GetRestoreSettingsCurrentProject          3 calls
+        0 ms  _GenerateRestoreGraphProjectEntry          3 calls
+        0 ms  _ResolveWatchAppReferences                 1 calls
+        0 ms  _ComputeCodesignItems                      1 calls
+        0 ms  _PostCompileTextureAtlases                 1 calls
+        0 ms  _DecompressPlugIns                         1 calls
+        0 ms  AddDepsJsonAndRuntimeConfigToCopyItemsForReferencingProjects   1 calls
+        0 ms  BeforeResolveReferences                    3 calls
+        0 ms  _PostCompileImageAssets                    1 calls
+        0 ms  CoreBuild                                  3 calls
+        0 ms  AfterResolveReferences                     3 calls
+        0 ms  _GenerateRestoreProjectPathItemsCurrentProject   3 calls
+        0 ms  _DetectBuildType                           1 calls
+        0 ms  AvaloniaDeleteRefAssemblyBeforeOutputCopy   1 calls
+        0 ms  _PostCompileColladaAssets                  1 calls
+        0 ms  _ReadCoreCompileTextureAtlases             1 calls
+        0 ms  _CheckForMismatchingPlatform               1 calls
+        0 ms  _CollectRidSpecificSymbolLists             1 calls
+        0 ms  _ReadCoreCompileColladaAssets              1 calls
+        0 ms  AfterCompile                               3 calls
+        0 ms  _PostCompileSceneKitAssets                 1 calls
+        0 ms  GetTargetPath                              3 calls
+        0 ms  _ComputeStripAssemblyIL                    1 calls
+        0 ms  _DecompressXpcServices                     1 calls
+        0 ms  _CheckRIDAsserts                           1 calls
+        0 ms  _CheckForSupportedOSPlatformVersionHigherThanTargetPlatformVersion   1 calls
+        0 ms  ExpandSDKReferences                        3 calls
+        0 ms  _InstallNameTool                           1 calls
+        0 ms  _ComputePkgInfoPath                        1 calls
+        0 ms  _ReadCoreCompileInterfaceDefinitions       1 calls
+        0 ms  ResolveLockFileAnalyzers                   3 calls
+        0 ms  _PopulateCommonStateForGetCopyToOutputDirectoryItems   3 calls
+        0 ms  _ReadCoreCompileSceneKitAssets             1 calls
+        0 ms  _ComputeLinkMode                           1 calls
+        0 ms  _SetEmbeddedFilesFromSourceControlManagerUntrackedFiles   3 calls
+        0 ms  _GetNativeExecutableName                   1 calls
+        0 ms  _PostCompileInterfaceDefinitions           1 calls
+        0 ms  Build                                      3 calls
+        0 ms  _AddOutputPathToGlobalPropertiesToRemove   3 calls
+        0 ms  _PrepareForPostProcessing                  1 calls
+        0 ms  IncludeTransitiveProjectReferences         3 calls
+        0 ms  ComputeIntermediateSatelliteAssemblies     2 calls
+        0 ms  _ComputeMonoLibraries                      1 calls
+        0 ms  _CoreCompileColladaAssets                  1 calls
+        0 ms  _CheckForUnsupportedHostingUsage           3 calls
+        0 ms  _CopyResourcesToBundle                     2 calls
+        0 ms  BuildOnlySettings                          3 calls
+        0 ms  _DefaultMicrosoftNETPlatformLibrary        3 calls
+        0 ms  _CoreCompileTextureAtlases                 1 calls
+        0 ms  _SetResourceMetadata                       1 calls
+        0 ms  _CheckForUnsupportedAppHostUsage           1 calls
+        0 ms  _GenerateProjectRestoreGraph               3 calls
+        0 ms  _GetRestoreTargetFrameworkOverride         3 calls
+        0 ms  _CopyResolvedFilesToPublishIfDifferent     1 calls
+        0 ms  _ResolveCopyLocalAssetsForPublish          1 calls
+        0 ms  AvaloniaPrepareCoreCompile                 2 calls
+        0 ms  ResolveSDKReferences                       3 calls
+        0 ms  _SeparateWatchAppReferences                1 calls
+        0 ms  _SanitizeNativeReferences                  1 calls
+        0 ms  _GenerateRestoreDependencies               3 calls
+        0 ms  _GetRestoreSettingsOverrides               3 calls
+        0 ms  CollectFrameworkReferences                 3 calls
+        0 ms  _CheckForUnsupportedTargetPlatformIdentifier   2 calls
+        0 ms  _CheckForUnsupportedArtifactsPath          3 calls
+        0 ms  _GenerateProjectRestoreGraphCurrentProject   3 calls
+        0 ms  _ReadCompileImageAssets                    1 calls
+        0 ms  _GetRestoreSettingsPerFramework            3 calls
+        0 ms  _ValidateRuntimeIdentifier                 1 calls
+        0 ms  _MonoComputeAvailableComponentDefinitions   1 calls
+        0 ms  _CheckAndUnsetUnsupportedPrefer32Bit       3 calls
+        0 ms  EnableIntermediateOutputPathMismatchWarning   3 calls
+        0 ms  _ReadCompileCoreMLModels                   1 calls
+        0 ms  _CoreCompileInterfaceDefinitions           1 calls
+        0 ms  AddAvaloniaResources                       1 calls
+        0 ms  _ComputeFrameworkVariables                 1 calls
+        0 ms  _BeforeVBCSCoreCompile                     3 calls
+        0 ms  IgnoreJavaScriptOutputAssembly             3 calls
+        0 ms  _SeparateAppExtensionReferences            1 calls
+        0 ms  AddImplicitDefineConstants                 3 calls
+        0 ms  _ComputeNativeExecutableInputs             1 calls
+        0 ms  _CoreCompileSceneKitAssets                 1 calls
+        0 ms  _CopyResolvedFilesToPublishAlways          1 calls
+        0 ms  _InjectAvaloniaAdditionalFiles             2 calls
+        0 ms  _ComputePublishTrimmed                     1 calls
+        0 ms  _PreparePostProcessing                     1 calls
+        0 ms  CopyAdditionalFiles                        3 calls
+        0 ms  _CheckForObsoleteDotNetCliToolReferences   6 calls
+        0 ms  _CheckForUnsupportedCppNETCoreVersion      7 calls
+        0 ms  _CheckForUnsupportedNETCoreVersion         7 calls
+        1 ms  _ComputeFrameworkAssemblies                1 calls
+        1 ms  _CollectCodesigningData                    1 calls
+        1 ms  _IsProjectRestoreSupported                 3 calls
+        1 ms  _IncludeContentItemsWithOnlyPublishMetadata   3 calls
+        1 ms  _BeforeCompileTextureAtlases               3 calls
+        1 ms  ResolveReferences                          3 calls
+        1 ms  GetNativeManifest                          2 calls
+        1 ms  _CheckForLanguageAndFeatureCombinationSupport   6 calls
+        1 ms  _SetTargetFrameworkMonikerAttribute        3 calls
+        1 ms  _ComputeNETCoreBuildOutputFiles            3 calls
+        1 ms  _ComputePackageReferencePublish            3 calls
+        1 ms  _BeforeCoreCompileColladaAssets            3 calls
+        1 ms  _SetSourceLinkFilePath                     3 calls
+        1 ms  _BeforeCoreCompileInterfaceDefinitions     3 calls
+        1 ms  PrepareForPublish                          1 calls
+        1 ms  _ComputeDynamicLibrariesToReidentify       1 calls
+        1 ms  GetTargetPathWithTargetPlatformMoniker     3 calls
+        1 ms  CollectNuGetAuditSuppressions              3 calls
+        1 ms  _CheckForCompileOutputs                    3 calls
+        1 ms  _ComputeResolvedFilesToPublishTypes        1 calls
+        1 ms  _BeforeCoreCompileSceneKitAssets           3 calls
+        1 ms  GenerateMSBuildEditorConfigFileShouldRun   3 calls
+        1 ms  GenerateTargetFrameworkDefineConstants     3 calls
+        1 ms  CollectCentralPackageVersions              3 calls
+        1 ms  SourceControlManagerPublishTranslatedUrls   3 calls
+        1 ms  _GenerateRuntimeConfigurationFilesInputCache   1 calls
+        1 ms  GeneratePlatformCompatibleDefineConstants   1 calls
+        1 ms  _NormalizeTargetPlatformVersion            2 calls
+        1 ms  _ReadUnpackedLibraryResources              1 calls
+        1 ms  TrackBootstrapResourceSelection            1 calls
+        1 ms  _CheckContainersPackage                    3 calls
+        1 ms  CollectPackageDownloads                    3 calls
+        1 ms  _CopyAppExtensionsToBundle                 1 calls
+        1 ms  ResolveLockFileCopyLocalFiles              3 calls
+        1 ms  _GenerateCompileInputs                     3 calls
+        2 ms  _CheckForInvalidTargetPlatformVersion      1 calls
+        2 ms  _ComputeUserRuntimeAssemblies              3 calls
+        2 ms  _ValidateXcodeVersion                      1 calls
+        2 ms  _ComputeSkipAnalyzers                      3 calls
+        2 ms  _ForceLinkNativeExecutable                 1 calls
+        2 ms  _GenerateRestoreSpecs                      3 calls
+        2 ms  _BeforeCompileCoreMLModels                 1 calls
+        2 ms  _GenerateSatelliteAssemblyInputs           3 calls
+        2 ms  _ComputeVariables                          1 calls
+        2 ms  _ForceLinkerRerun                          1 calls
+        2 ms  CollectPrunePackageReferences              3 calls
+        2 ms  _GenerateBundleName                        1 calls
+        2 ms  DefaultCopyToPublishDirectoryMetadata      3 calls
+        2 ms  AddGlobalAnalyzerConfigForPackage_MicrosoftCodeAnalysisCSharpCodeStyle   3 calls
+        2 ms  GetAssemblyAttributes                      3 calls
+        2 ms  _CreatePkgInfo                             1 calls
+        2 ms  GenerateGlobalnfloatUsing                  1 calls
+        2 ms  _HandlePackageFileConflictsForPublish      1 calls
+        2 ms  _ComputeBundleResourceOutputPaths          1 calls
+        2 ms  PrepareForILLink                           1 calls
+        2 ms  _GenerateLinkerDependencyCache             1 calls
+        2 ms  _GenerateRestoreProjectSpec                3 calls
+        2 ms  CoreResGen                                 3 calls
+        3 ms  _MapRuntimeIdentifierToTargetArchitecture   1 calls
+        3 ms  GetAssemblyVersion                         3 calls
+        3 ms  _SplitProjectReferencesByFileExistence     3 calls
+        3 ms  _BeforeCoreCompileImageAssets              1 calls
+        3 ms  _IncrementalCleanPublishDirectory          1 calls
+        3 ms  _GetCopyToOutputDirectoryItemsFromThisProject   3 calls
+        3 ms  _GenerateRestoreProjectPathItems           3 calls
+        3 ms  _CreateAssetPackManifest                   1 calls
+        3 ms  _AddSwiftLinkerFlags                       1 calls
+        3 ms  ComputeResolvedFilesToPublishList          1 calls
+        3 ms  _MonoSelectRuntimeComponents               1 calls
+        3 ms  _ComputeReferenceAssemblies                2 calls
+        3 ms  _StoreCodesigningData                      1 calls
+        3 ms  _CollectItemsForPostProcessing             1 calls
+        3 ms  _CompileAppManifestInputs                  1 calls
+        4 ms  _LoadUnpackedPartialAppManifests           1 calls
+        4 ms  ValidateExecutableReferences               3 calls
+        4 ms  _BlockWinMDsOnUnsupportedTFMs              3 calls
+        4 ms  _CoreCompileImageAssets                    1 calls
+        4 ms  _GenerateDotnetCliToolReferenceSpecs       3 calls
+        4 ms  _WriteAppManifest                          1 calls
+        4 ms  _CleanAOTCompileCache                      1 calls
+        4 ms  _GenerateRestoreProjectPathItemsPerFramework   3 calls
+        4 ms  _ComputeAssembliesToPostprocessOnPublish   1 calls
+        5 ms  _CollectBundleResources                    1 calls
+        5 ms  _PrepareUnpackLibraryResources             1 calls
+        5 ms  _ComputeLinkNativeExecutableInputs         1 calls
+        5 ms  _GetRestoreTargetFrameworksOutput          3 calls
+        5 ms  _ComputeTargetArchitectures                1 calls
+        5 ms  _ReadAppManifest                           1 calls
+        5 ms  _ComputeLinkerInputs                       1 calls
+        5 ms  _GenerateAOTCompileDependencyCache         1 calls
+        6 ms  GetTargetFrameworks                        2 calls
+        6 ms  _ComputeManagedRuntimePackAssemblies       1 calls
+        6 ms  CreateManifestResourceNames                2 calls
+        6 ms  _GetCurrentAndPriorPublishFileWrites       1 calls
+        6 ms  AssignProjectConfiguration                 2 calls
+        6 ms  _CalculateIsVSTestTestProject              3 calls
+        7 ms  ApplyImplicitVersions                      6 calls
+        7 ms  _CheckForInvalidConfigurationAndPlatform   3 calls
+        7 ms  InitializeSourceRootMappedPaths            3 calls
+        7 ms  ResolveLockFileReferences                  3 calls
+        7 ms  _GenerateAvaloniaResourcesDependencyCache   2 calls
+        8 ms  _XamarinValidateTargetPlatformVersion      1 calls
+        8 ms  _CreateStampLocationForCopyDirectoriesToBundle   1 calls
+        8 ms  _ParseBundlerArguments                     1 calls
+        8 ms  GenerateTargetFrameworkMonikerAttribute    3 calls
+        8 ms  _BeforeUnpackLibraryResources              1 calls
+        9 ms  _FindAotCompiler                           1 calls
+        9 ms  _GetRestoreProjectStyle                    6 calls
+        9 ms  _DetectAppManifest                         1 calls
+        9 ms  CheckForImplicitPackageReferenceOverrides   6 calls
+        9 ms  _SourceLinkHasSingleProvider               3 calls
+       10 ms  IncrementalClean                           3 calls
+       10 ms  CreateGeneratedAssemblyInfoInputsCacheFile   3 calls
+       10 ms  _StoreCollectedItemsForPostProcessing      1 calls
+       10 ms  _HandleFileConflictsForPublish             1 calls
+       10 ms  _MonoReadAvailableComponentsManifest       1 calls
+       10 ms  _SetEmbeddedWin32ManifestProperties        2 calls
+       11 ms  PrepareForBuild                            3 calls
+       11 ms  AvaloniaStats                              2 calls
+       11 ms  ResolveOffByDefaultAnalyzers               3 calls
+       12 ms  _GenerateCompileDependencyCache            3 calls
+       12 ms  _InitializeAzureReposGitSourceLinkUrl      6 calls
+       12 ms  CheckForDuplicateItems                     3 calls
+       12 ms  _InitializeBitbucketGitSourceLinkUrl       6 calls
+       12 ms  AssignTargetPaths                          3 calls
+       13 ms  CollectPackageReferences                   6 calls
+       13 ms  _InitializeGitLabSourceLinkUrl             6 calls
+       13 ms  _GenerateSourceLinkFile                    3 calls
+       14 ms  SplitResourcesByCulture                    3 calls
+       14 ms  GenerateNETCompatibleDefineConstants       3 calls
+       15 ms  AddGlobalAnalyzerConfigForPackage_MicrosoftCodeAnalysisNetAnalyzers   3 calls
+       15 ms  _CreateRuntimeConfiguration                1 calls
+       15 ms  AddPrunePackageReferences                  3 calls
+       15 ms  _CoreCompileCoreMLModels                   1 calls
+       17 ms  TranslateBitbucketGitUrlsInSourceControlInformation   3 calls
+       18 ms  _GetCopyToOutputDirectoryItemsFromTransitiveProjectReferences   3 calls
+       18 ms  ResolveFrameworkReferences                 3 calls
+       18 ms  _LoadRestoreGraphEntryPoints               1 calls
+       18 ms  GenerateGlobalUsings                       2 calls
+       19 ms  GetCopyToPublishDirectoryItems             3 calls
+       19 ms  _ExpandNativeReferences                    1 calls
+       19 ms  TranslateGitLabUrlsInSourceControlInformation   3 calls
+       19 ms  ResolveRuntimePackAssets                   1 calls
+       19 ms  TranslateGitHubUrlsInSourceControlInformation   3 calls
+       20 ms  _CollectTargetFrameworkForTelemetry        4 calls
+       20 ms  TranslateAzureReposGitUrlsInSourceControlInformation   3 calls
+       20 ms  _CompileEntitlements                       1 calls
+       22 ms  GenerateBuildRuntimeConfigurationFiles     1 calls
+       24 ms  _ComputeFrameworkFilesToPublish            1 calls
+       25 ms  _ComputeToolPackInputsToProcessFrameworkReferences   6 calls
+       26 ms  ResolveTargetingPackAssets                 3 calls
+       27 ms  GenerateMSBuildEditorConfigFileCore        3 calls
+       28 ms  _GenerateProjectRestoreGraphPerFramework   3 calls
+       29 ms  CopyFilesToOutputDirectory                 3 calls
+       29 ms  _LoadLinkerOutput                          1 calls
+       30 ms  _InitializeGitHubSourceLinkUrl             6 calls
+       31 ms  UpdateAspNetToFrameworkReference           6 calls
+       32 ms  GetCopyToOutputDirectoryItems              3 calls
+       35 ms  _HandlePackageFileConflicts                3 calls
+       35 ms  ILLink                                     1 calls
+       38 ms  _CopyLocalBindingResources                 1 calls
+       39 ms  _CleanGetCurrentAndPriorFileWrites         3 calls
+       42 ms  SetEmbeddedFilesFromSourceControlManagerUntrackedFiles   3 calls
+       43 ms  _CompileAppManifest                        1 calls
+       45 ms  _CopyFilesMarkedCopyLocal                  2 calls
+       49 ms  GetTargetFrameworksWithPlatformForSingleTargetFramework   2 calls
+       51 ms  CoreGenerateAssemblyInfo                   3 calls
+       51 ms  _CopyResolvedFilesToPublishPreserveNewest   1 calls
+       55 ms  _GetRestoreSettings                        3 calls
+       66 ms  FindReferenceAssembliesForReferences       3 calls
+       68 ms  _ComputeResolvedCopyLocalPublishAssets     1 calls
+       69 ms  GenerateAvaloniaResources                  1 calls
+       99 ms  _ComputePublishLocation                    1 calls
+      101 ms  ProcessFrameworkReferences                 6 calls
+      131 ms  GenerateBuildDependencyFile                2 calls
+      132 ms  _CopyDirectoriesToBundle                   1 calls
+      134 ms  InitializeSourceControlInformationFromSourceControlManager   3 calls
+      135 ms  _GetAllRestoreProjectPathItems             1 calls
+      176 ms  _GenerateRestoreProjectPathWalk            3 calls
+      186 ms  ResolvePackageAssets                       3 calls
+      195 ms  _DetectSdkLocations                        1 calls
+      207 ms  ResolveAssemblyReferences                  3 calls
+      225 ms  _FilterRestoreGraphProjectInputItems       1 calls
+      258 ms  _GenerateRestoreGraph                      1 calls
+      339 ms  _ComputeManagedAssemblyToLink              1 calls
+      349 ms  _UnpackLibraryResources                    1 calls
+      574 ms  CompileAvaloniaXaml                        1 calls
+      856 ms  MaciOSPrepareForBuild                      1 calls
+      884 ms  _CreateAOTDedupAssembly                    1 calls
+      938 ms  _GetProjectReferenceTargetFrameworkProperties   3 calls
+     1045 ms  _NotifySpotlight                           1 calls
+     1280 ms  _NativeStripFiles                          1 calls
+     2647 ms  _LinkNativeExecutable                      1 calls
+     3541 ms  _CompileNativeExecutable                   1 calls
+     6353 ms  _GenerateDSym                              1 calls
+     7977 ms  Restore                                    1 calls
+    41173 ms  CoreCompile                                3 calls
+    49973 ms  ResolveProjectReferences                   3 calls
+    144072 ms  _AOTCompile                                1 calls
+    393460 ms  _RunILLink                                 1 calls
+
+Task Performance Summary:
+        0 ms  NETSdkInformation                          1 calls
+        1 ms  GetFullPath                                1 calls
+        1 ms  ResolveOverlappingItemGroupConflicts       1 calls
+        1 ms  GetRestorePackageDownloadsTask             3 calls
+        1 ms  GetRestoreNuGetAuditSuppressionsTask       3 calls
+        1 ms  GetAssemblyVersion                         3 calls
+        1 ms  CreatePkgInfo                              1 calls
+        2 ms  GetRestoreFrameworkReferencesTask          3 calls
+        2 ms  GetRestorePackageReferencesTask            3 calls
+        2 ms  GetFullPaths                               1 calls
+        2 ms  SetRidAgnosticValueForProjects             3 calls
+        2 ms  ComputeBundleResourceOutputPaths           1 calls
+        2 ms  ReadLinesFromFile                          4 calls
+        2 ms  CheckForUnsupportedWinMDReferences         3 calls
+        2 ms  NuGetMessageTask                           1 calls
+        2 ms  GetRestoreProjectReferencesTask            3 calls
+        2 ms  Microsoft.SourceLink.Common.SourceLinkHasSingleProvider   3 calls
+        2 ms  FindAppConfigFile                          3 calls
+        2 ms  WriteAppManifest                           1 calls
+        2 ms  ResolveFrameworkReferences                 3 calls
+        2 ms  FindAotCompiler                            1 calls
+        2 ms  CombineXmlElements                         2 calls
+        3 ms  ValidateExecutableReferences               3 calls
+        3 ms  CreateAssetPackManifest                    1 calls
+        3 ms  RemoveDir                                  5 calls
+        3 ms  CreateCSharpManifestResourceName           2 calls
+        3 ms  GetRestoreDotnetCliToolsTask               3 calls
+        3 ms  CheckForDuplicateFrameworkReferences       6 calls
+        3 ms  GetProjectTargetFrameworksTask             3 calls
+        3 ms  GetReferenceNearestTargetFrameworkTask     2 calls
+        3 ms  CollectBundleResources                     1 calls
+        3 ms  ApplyImplicitVersions                      6 calls
+        4 ms  CopyRefAssembly                            3 calls
+        4 ms  AssignProjectConfiguration                 2 calls
+        5 ms  ReadAppManifest                            1 calls
+        5 ms  Microsoft.CodeAnalysis.BuildTasks.MapSourceRoots   3 calls
+        5 ms  CheckForImplicitPackageReferenceOverrides   6 calls
+        6 ms  ResolveNativeReferences                    1 calls
+        6 ms  ComputeHashForItems                        1 calls
+        6 ms  GetRestoreProjectStyleTask                 6 calls
+        6 ms  Message                                   16 calls
+        6 ms  GetFileSystemEntries                       1 calls
+        7 ms  AssignCulture                              8 calls
+        7 ms  ParseBundlerArguments                      1 calls
+        7 ms  ResolveAppHosts                            6 calls
+        8 ms  GenerateMSBuildEditorConfig                3 calls
+        8 ms  JoinItems                                  5 calls
+        8 ms  GetFrameworkPath                           2 calls
+        8 ms  ConvertToAbsolutePath                     11 calls
+        8 ms  CheckForDuplicateItemMetadata              1 calls
+        8 ms  FindItemWithLogicalName                    1 calls
+        9 ms  MonoRuntimeComponentManifestReadTask       1 calls
+        9 ms  WarnForInvalidProjectsTask                 1 calls
+        9 ms  GetPackageDirectory                       30 calls
+        9 ms  Microsoft.SourceLink.AzureRepos.Git.GetSourceLinkUrl   6 calls
+        9 ms  Microsoft.SourceLink.Bitbucket.Git.GetSourceLinkUrl   6 calls
+        9 ms  AllowEmptyTelemetry                        4 calls
+        9 ms  CheckForDuplicateNuGetItemsTask           18 calls
+        9 ms  Hash                                      13 calls
+        9 ms  CheckForDuplicateItems                     9 calls
+        9 ms  AvaloniaStatsTask                          2 calls
+       10 ms  AssignTargetPath                          22 calls
+       10 ms  Microsoft.SourceLink.GitLab.GetSourceLinkUrl   6 calls
+       10 ms  Microsoft.SourceLink.Bitbucket.Git.TranslateRepositoryUrls   3 calls
+       10 ms  Microsoft.SourceLink.Common.GenerateSourceLinkFile   3 calls
+       11 ms  CoreMLCompiler                             1 calls
+       11 ms  CheckIfPackageReferenceShouldBeFrameworkReference  12 calls
+       12 ms  Microsoft.SourceLink.AzureRepos.Git.TranslateRepositoryUrls   3 calls
+       12 ms  Delete                                    13 calls
+       12 ms  GenerateGlobalUsings                       2 calls
+       12 ms  Microsoft.SourceLink.GitLab.TranslateRepositoryUrls   3 calls
+       13 ms  Microsoft.SourceLink.GitHub.TranslateRepositoryUrls   3 calls
+       14 ms  ComputeBundleLocation                      1 calls
+       14 ms  RuntimeConfigParserTask                    1 calls
+       14 ms  GetRestorePrunePackageReferencesTask       3 calls
+       14 ms  GetPackagesToPrune                         3 calls
+       15 ms  RemoveDuplicates                          17 calls
+       16 ms  ResolveRuntimePackAssets                   1 calls
+       17 ms  FilterStaticFrameworks                     1 calls
+       18 ms  GenerateRuntimeConfigurationFiles          1 calls
+       19 ms  ReadItemsFromFile                          4 calls
+       19 ms  CompileEntitlements                        1 calls
+       21 ms  CombineTargetFrameworkInfoProperties       2 calls
+       23 ms  ResolveTargetingPackAssets                 3 calls
+       25 ms  Microsoft.SourceLink.GitHub.GetSourceLinkUrl   6 calls
+       27 ms  FindUnderPath                             16 calls
+       28 ms  MakeDir                                   10 calls
+       29 ms  ResolvePackageFileConflicts                4 calls
+       32 ms  Touch                                      6 calls
+       37 ms  WriteItemsToFile                           8 calls
+       40 ms  Microsoft.Build.Tasks.Git.GetUntrackedFiles   3 calls
+       42 ms  CompileAppManifest                         1 calls
+       42 ms  WriteLinesToFile                          30 calls
+       47 ms  WriteCodeFragment                          3 calls
+       53 ms  GetRestoreSettingsTask                     3 calls
+       61 ms  GenerateAvaloniaResourcesTask              1 calls
+       80 ms  ProcessFrameworkReferences                 6 calls
+      111 ms  Copy                                      13 calls
+      122 ms  Ditto                                      3 calls
+      125 ms  Microsoft.Build.Tasks.Git.LocateRepository   3 calls
+      126 ms  GenerateDepsFile                           2 calls
+      182 ms  ResolvePackageAssets                       3 calls
+      193 ms  DetectSdkLocations                         1 calls
+      201 ms  ResolveAssemblyReference                   3 calls
+      276 ms  ComputeManagedAssemblies                   1 calls
+      290 ms  UnpackLibraryResources                     1 calls
+      572 ms  CompileAvaloniaXamlTask                    1 calls
+      605 ms  CallTarget                                 8 calls
+     1044 ms  SpotlightIndexer                           1 calls
+     1278 ms  SymbolStrip                                1 calls
+     2645 ms  LinkNativeCode                             1 calls
+     6351 ms  DSymUtil                                   1 calls
+     7976 ms  RestoreTask                                1 calls
+    39076 ms  AOTCompile                                 1 calls
+    41462 ms  Csc                                        4 calls
+    51582 ms  MSBuild                                   19 calls
+    108509 ms  CompileNativeCode                          2 calls
+    393435 ms  ILLink                                     1 calls
+
+Build succeeded.
+
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/FileCheck.cs(270,39): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/FileCheck.cs(280,41): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/NewsExport.cs(87,29): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/NewsExport.cs(107,79): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/NewsExport.cs(52,108): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(23,49): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(50,39): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(63,49): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(102,20): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BuildReason.cs(15,44): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BuildReason.cs(23,42): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BuildReason.cs(23,25): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/DlcList.cs(63,29): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/DlcList.cs(81,42): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/DlcList.cs(30,47): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/OpenSmash.Core.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/StartTimes.cs(38,44): warning CS8604: Possible null reference argument for parameter 'path' in 'void File.AppendAllText(string path, string? contents)'. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(20,57): warning CS0618: 'SKPaint.ContainsGlyphs(string)' is obsolete: 'Use SKFont.ContainsGlyphs() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(48,34): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(50,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(51,62): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(51,86): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(51,120): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(57,29): warning CS0618: 'SKCanvas.DrawText(string, float, float, SKPaint)' is obsolete: 'Use DrawText(string text, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint) instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(59,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,62): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,81): warning CS0618: 'SKCanvas.DrawText(string, float, float, SKPaint)' is obsolete: 'Use DrawText(string text, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint) instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,117): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(60,151): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(65,34): warning CS0618: 'SKPaint.GetTextPath(string, float, float)' is obsolete: 'Use SKFont.GetTextPath() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(66,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,62): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,97): warning CS0618: 'SKPaint.GetTextPath(string, float, float)' is obsolete: 'Use SKFont.GetTextPath() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,146): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(67,180): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(101,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(107,21): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(108,75): warning CS0618: 'SKCanvas.DrawText(string, float, float, SKPaint)' is obsolete: 'Use DrawText(string text, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint) instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(108,105): warning CS0618: 'SKPaint.MeasureText(string)' is obsolete: 'Use SKFont.MeasureText() instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(111,31): warning CS0618: 'SKPaint.TextSize' is obsolete: 'Use SKFont.Size instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(115,38): warning CS0618: 'SKPaint.ToFont()' is obsolete: 'Use SKFont instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Faces.cs(119,19): warning CS0618: 'SKPaint.Typeface' is obsolete: 'Use SKFont.Typeface instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/ClassicDetails.cs(136,48): warning CS8600: Converting null literal or possible null value to non-nullable type. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/ClassicDetails.cs(145,59): warning CS8602: Dereference of a possibly null reference. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/NewsArtwork.cs(70,90): warning CS0618: 'SKPaint.FilterQuality' is obsolete: 'Use SKSamplingOptions instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/NewsArtwork.cs(70,106): warning CS0618: 'SKFilterQuality' is obsolete: 'Use SKSamplingOptions instead.' [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/OpenSmash.csproj]
+Entitlements.plist : warning MT7139: The app requests the entitlement 'com.apple.developer.kernel.increased-memory-limit', but no provisioning profile has been specified. Please specify the name of the provisioning profile to use with the 'CodesignProvision' property in the project file. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+Entitlements.plist : warning MT7139: The app requests the entitlement 'get-task-allow', but no provisioning profile has been specified. Please specify the name of the provisioning profile to use with the 'CodesignProvision' property in the project file. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(16,19): Trim analysis warning IL2026: OpenSmash.MainWindow.<>c__DisplayClass499_0.<AskMarketplaceInstall>b__0(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(202,9): Trim analysis warning IL2026: OpenSmash.MainWindow.<TellMarketplace>d__512.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(202,9): Trim analysis warning IL2026: OpenSmash.MainWindow.<TellMarketplace>d__512.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(202,9): Trim analysis warning IL2026: OpenSmash.MainWindow.<TellMarketplace>d__512.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Core/BootstrapSource.cs(12,9): Trim analysis warning IL2026: OpenSmash.Core.BootstrapSource.Bundled(): Using member 'System.Text.Json.JsonSerializer.Deserialize(Stream, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(192,17): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.<EnsureMarketplace>b__1079_2(Object, WebViewNavigationStartingEventArgs): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(197,17): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.<EnsureMarketplace>b__1079_3(Object, WebViewNewWindowRequestedEventArgs): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(64,55): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.<MarketplaceType>b__1048_0(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/DownloadsArtwork.cs(116,13): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.ActivateDownloads(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Look.cs(51,9): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.ColorScript(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(108,9): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.MarketplacePage(String, Boolean): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/Visuals/Marketplace.cs(37,9): Trim analysis warning IL2026: OpenSmash.Visuals.ClassicSurface.MarketplaceSigns(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/DiscordAccount.cs(453,13): Trim analysis warning IL2026: OpenSmash.Launcher.DiscordAccount.HideBody(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/DiscordAccount.cs(445,13): Trim analysis warning IL2026: OpenSmash.Launcher.DiscordAccount.LinkBody(String, String, Boolean, Boolean): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/MarketplaceBridge.cs(206,9): Trim analysis warning IL2026: OpenSmash.MainWindow.MarketplaceStatus(String, String, String, Double, String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/UiLocale.cs(98,41): Trim analysis warning IL2026: OpenSmash.Launcher.UiLocale.WebScript.get: Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/YuzuRoomSettings.cs(21,9): Trim analysis warning IL2026: OpenSmash.Launcher.YuzuRoomSettings.Load(String): Using member 'System.Text.Json.JsonSerializer.Deserialize(String, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Avalonia/YuzuRoomSettings.cs(52,13): Trim analysis warning IL2026: OpenSmash.Launcher.YuzuRoomSettings.Save(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+ILLink : Trim analysis warning IL2045: OpenSmash.Core.Updater.<>c.<>9__12_0: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(59,49): Trim analysis warning IL2045: OpenSmash.Core.Updater.<>c.<get_OwnCommit>b__12_0(AssemblyMetadataAttribute): Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(200,110): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<>c__DisplayClass42_0.<MissingPipelines>b__2(Dictionary<String,Object>): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/RankedBoard.cs(175,17): Trim analysis warning IL2026: OpenSmash.Core.RankedBoard.<AskAsync>d__14.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Account.cs(340,19): Trim analysis warning IL2026: OpenSmash.Core.Account.<LobbyTicketAsync>d__38.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Deserialize(String, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(101,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaAccount.<NewTicketAsync>d__7.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Deserialize(String, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/CrashReport.cs(308,17): Trim analysis warning IL2026: OpenSmash.Core.CrashReport.<SendAsync>d__31.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PerfReport.cs(228,17): Trim analysis warning IL2026: OpenSmash.Core.PerfReport.<SendIfAnyAsync>d__19.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(456,21): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<SendQueueAsync>d__60.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(456,21): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<SendQueueAsync>d__60.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(456,21): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.<SendQueueAsync>d__60.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Mastery.cs(324,17): Trim analysis warning IL2026: OpenSmash.Core.Mastery.<ServiceBoardAsync>d__24.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaSettings.cs(372,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaHandoff.<SetSettingsAsync>d__102.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/LobbyBoard.cs(117,13): Trim analysis warning IL2026: OpenSmash.Core.LobbyBoard.<SetShownAsync>d__6.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Account.cs(420,13): Trim analysis warning IL2026: OpenSmash.Core.Account.<TokenAsync>d__52.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(166,17): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaAccount.<UploadCrashAsync>d__14.MoveNext(): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaReleases.cs(290,17): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaReleases.Save(String, ArenaRelease): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(84,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaTickets.AvatarLine(String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(81,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaTickets.MasteryLine(IEnumerable<String>): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Arena/ArenaPlay.cs(78,13): Trim analysis warning IL2026: OpenSmash.Core.Arena.ArenaTickets.TicketLine(String, Int32): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/BetaReport.cs(393,93): Trim analysis warning IL2026: OpenSmash.Core.BetaReport.Enqueue(IEnumerable<BetaReport.Item>, String): Using member 'System.Text.Json.JsonSerializer.Serialize(Stream, !!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(159,13): Trim analysis warning IL2075: OpenSmash.Core.PrivatePlay.Get(Object, String, Object[]): 'this' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicConstructors', 'DynamicallyAccessedMemberTypes.NonPublicConstructors', 'DynamicallyAccessedMemberTypes.PublicMethods', 'DynamicallyAccessedMemberTypes.NonPublicMethods', 'DynamicallyAccessedMemberTypes.PublicFields', 'DynamicallyAccessedMemberTypes.NonPublicFields', 'DynamicallyAccessedMemberTypes.PublicProperties', 'DynamicallyAccessedMemberTypes.NonPublicProperties' in call to 'System.Type.InvokeMember(String, BindingFlags, Binder, Object, Object[])'. The return value of method 'System.Object.GetType()' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(135,17): Trim analysis warning IL2072: OpenSmash.Core.PrivatePlay.RouterOpensPorts(): 'type' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicParameterlessConstructor' in call to 'System.Activator.CreateInstance(Type)'. The return value of method 'System.Type.GetTypeFromProgID(String)' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(145,21): Trim analysis warning IL2075: OpenSmash.Core.PrivatePlay.RouterOpensPorts(): 'this' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicConstructors', 'DynamicallyAccessedMemberTypes.NonPublicConstructors', 'DynamicallyAccessedMemberTypes.PublicMethods', 'DynamicallyAccessedMemberTypes.NonPublicMethods', 'DynamicallyAccessedMemberTypes.PublicFields', 'DynamicallyAccessedMemberTypes.NonPublicFields', 'DynamicallyAccessedMemberTypes.PublicProperties', 'DynamicallyAccessedMemberTypes.NonPublicProperties' in call to 'System.Type.InvokeMember(String, BindingFlags, Binder, Object, Object[])'. The return value of method 'System.Object.GetType()' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/PrivatePlay.cs(152,21): Trim analysis warning IL2075: OpenSmash.Core.PrivatePlay.RouterOpensPorts(): 'this' argument does not satisfy 'DynamicallyAccessedMemberTypes.PublicConstructors', 'DynamicallyAccessedMemberTypes.NonPublicConstructors', 'DynamicallyAccessedMemberTypes.PublicMethods', 'DynamicallyAccessedMemberTypes.NonPublicMethods', 'DynamicallyAccessedMemberTypes.PublicFields', 'DynamicallyAccessedMemberTypes.NonPublicFields', 'DynamicallyAccessedMemberTypes.PublicProperties', 'DynamicallyAccessedMemberTypes.NonPublicProperties' in call to 'System.Type.InvokeMember(String, BindingFlags, Binder, Object, Object[])'. The return value of method 'System.Object.GetType()' does not have matching annotations. The source value must declare at least the same requirements as those declared on the target location it is assigned to. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/SetupReport.cs(370,13): Trim analysis warning IL2026: OpenSmash.Core.SetupReport.Build(SetupFailure, Nullable<DateTime>): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/StoppedModJob.cs(30,13): Trim analysis warning IL2026: OpenSmash.Core.StoppedModJob.Begin(String, String, String): Using member 'System.Text.Json.JsonSerializer.Serialize(!!0, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(58,17): Trim analysis warning IL2045: OpenSmash.Core.Updater.OwnCommit.get: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(58,17): Trim analysis warning IL2045: OpenSmash.Core.Updater.OwnCommit.get: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.Core/Updater.cs(58,17): Trim analysis warning IL2045: OpenSmash.Core.Updater.OwnCommit.get: Attribute 'System.Reflection.AssemblyMetadataAttribute' is being referenced in code but the trimmer was instructed to remove all instances of this attribute. If the attribute instances are necessary make sure to either remove the trimmer attribute XML portion which removes the attribute instances, or override the removal by using the trimmer XML descriptor to keep the attribute type (which in turn keeps all of its instances). [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+/Users/runner/.nuget/packages/avalonia/12.1.6/lib/net10.0/Avalonia.DesignerSupport.dll : warning IL2104: Assembly 'Avalonia.DesignerSupport' produced trim warnings. For more information see https://aka.ms/il2104 [/Users/runner/work/opensmash-ipad-test/opensmash-ipad-test/launcher/OpenSmash.iPad/OpenSmash.iPad.csproj]
+    96 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:10:10.69
