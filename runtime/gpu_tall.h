@@ -32,6 +32,6 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
 
 void tall_install(void);                  /* (host.c, at the start) */
 void tall_screen(unsigned w, unsigned h); /* (the renderer, at each present: the screen's size; the choice for the draws up to the next) */
-int tall_film(unsigned draws);            /* picture = full, and a film fills the picture (few draws a frame): zoomed until it fills the screen, its sides cut */
+int tall_film(unsigned draws);            /* picture = full, and a film fills the picture (few draws a frame): zoomed until it fills the screen, its sides cut (1); 2: 16:9 for a frame between two fits, drawn over the whole screen */
 float tall_more(void);                    /* how much more of the height is seen now; 1: not in use */
 int display_picture_full(void);           /* (gpu_display.c: picture = full) */

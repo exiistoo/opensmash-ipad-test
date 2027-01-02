@@ -171,7 +171,7 @@ static int picture(const char *ps, const float *b) {
         for (int k = 0; k < 6 && same; k++) same = fabsf(pictures[i][k] - at[k]) < 1;
         if (same) return 1;
     }
-    if (!ps || strncmp(ps, "ps_568666b7bc8b5e3c", 19) || b[10] < -0.5f || !(b[132] > 0) || b[132] > 1300) return 0;   /* (1400 x 320: the shimmer on READY TO FIGHT!) */
+    if (!ps || strncmp(ps, "ps_568666b7bc8b5e3c", 19) || b[10] < -0.5f || !(b[132] > 0) || b[132] > 1300 || b[133] < 150) return 0;   /* (1400 x 320: the shimmer on READY TO FIGHT!; 32 to 80 high: the pieces of Classic Mode's score plates) */
     static int on = -1, said;
     if (on < 0) on = getenv("SSBU_TEST_UNMOVED") != NULL;
     if (on && said < 40) { said++; fprintf(stderr, "[spread-picture] at %.0f %.0f box %.0f %.0f %.0f %.0f\n", at[0], at[1], at[2], at[3], at[4], at[5]); }
@@ -191,6 +191,15 @@ int tall_disc(float at[3]) {
     memcpy(at, disc, sizeof disc);
     disc[2] = 0;
     return 1;
+}
+/* A piece of a frame (two long strips and two short ones, or its middle and a strip) lies off its panel's middle, and reaches two of the panel's
+ * edges: the panel is as large on the other sides. Whether what it frames keeps its own shape: then the frame does too, round the same middle. */
+static int frames_picture(const float *m, const float *s) {
+    const float t = fminf(s[0], s[1]) <= 40 ? fminf(s[0], s[1]) : 0;
+    const float w = (2 * fmaxf(fabsf(s[2]), fabsf(s[2] + s[0])) - 2 * t) * fabsf(m[0]), h = (2 * fmaxf(fabsf(s[3]), fabsf(s[3] - s[1])) - 2 * t) * fabsf(m[5]);
+    if (fabsf(m[1]) > 1e-3f || !(w > 24 && h > 24) || w > 2.6f * h) return 0;
+    if (w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h) return 0;   /* (a tile: as tall as the page makes it) */
+    return w <= 330 && (h <= 260 || (w > 0.74f * h && w < 1.35f * h && h <= 330));
 }
 static int spread_piece(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const float *m = b + 16, *s = b + 132;
@@ -275,13 +284,19 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[1] = 1 / more; fit[0] = mid * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
-    if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) return plate(lo[0], hi[0], mid, h);
+    if (off_origin(s[2], s[0]) || off_origin(s[3], s[1])) {
+        if (pages || !frames_picture(m, s)) return plate(lo[0], hi[0], mid, h);
+        fit[1] = 1 / more; fit[0] = m[7] * (1 - fit[1]);
+        return TALL_LOWER_FREE;
+    }
+    if (!pages && s[0] == 144 && s[1] == 102) return plate(lo[0], hi[0], mid, h);   /* (a playlist's length: no tile, its left end is a piece of its own) */
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
         return TALL_LOWER_FREE;
     }
     if (pages && ((s[0] == 408 && s[1] == 332) || (s[0] == 396 && s[1] == 372))) return TALL_LEAVE;   /* (the black corner of the chosen tile Games & More, Spirits: no round picture, it lies along the frame) */
-    int round_ = w > 0.74f * h && w < 1.35f * h;
+    const float own_w = s[0] * sqrtf(m[0] * m[0] + m[4] * m[4]), own_h = s[1] * sqrtf(m[1] * m[1] + m[5] * m[5]);   /* (its own sides: the box round a tilted one is squarer than it) */
+    int round_ = w > 0.74f * h && w < 1.35f * h && own_w > 0.74f * own_h && own_w < 1.35f * own_h;
     if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: larger, a circle over all of its tiles' taller hole and the line round it; what lies behind it a little larger) */
         fit[2] = s[0] > 530 ? sqrtf(more) : more * 1.035f; fit[1] = fit[2] / more;
         if (s[0] == 420 && s[1] == 420 && s[3] == 0 && m[3] > -620 && m[3] < -460) fit[6] = SMASH_LEFT * unit;   /* (the sign over the word Smash) */
@@ -298,8 +313,17 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
 #define ROSTER 1.09f
 static int roster;   /* (its tiles are drawn: for the draws of about a frame) */
 static float on_roster(float y) { return y > 456 ? fmaxf(0, 1 - (y - 456) / 30) : y < -118 ? fmaxf(0, 1 - (-118 - y) / 70) : 1; }
+static int tip;   /* (loading's tip is drawn: for the draws of about a frame) */
+static volatile int drawn_now, drawn_last;   /* (a menu's panels and texts in this frame and the last: next to none while loading) */
 static int spread_draw(float more, const char *ps, const float *b, float fit[TALL_FIT]) {
     const int what = spread_piece(more, ps, b, fit);
+    drawn_now++;
+    if (b[10] >= -0.5f && b[132] == 1700 && b[133] == 296 && b[134] == -850) tip = 60;
+    else if (tip > 0) tip--;
+    if (tip && b[10] >= -0.5f && fabsf(b[5] < 0 ? b[7] * 540 : b[23]) < 190 && b[132] < 1900) {   /* (as the fight that follows draws it: it is there before and after) */
+        fit[0] = fit[6] = 0; fit[1] = 1 / more; fit[2] = 1; fit[3] = -1e9f; fit[4] = 1e9f;
+        return TALL_LOWER_FREE;
+    }
     if (roster > 0) roster--;
     if (b[10] < -0.5f) return what;
     if (b[5] < 0) {   /* (a tile's name, a coin's) */
@@ -415,6 +439,8 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
             }
         }
     }
+    /* (loading's flash before its mark: effects with hardly a panel in the frame; round, as in the filled fight that follows) */
+    if (spread && bank && drawn_now < 12 && drawn_last < 12 && (fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f)) return spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "flash");
     if (!bank || fabsf(bank[0] - 2 / 1920.0f) > 1e-5f || fabsf(fabsf(bank[5]) - 2 / 1080.0f) > 1e-5f) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "other") : results_on ? spread_said(vs, ps, bank, TALL_LOWER_FREE, 0, "results-other") : TALL_LOWER_FREE;
     if (over_screen(bank)) return spread ? spread_said(vs, ps, bank, TALL_LEAVE, 0, "screen") : TALL_LEAVE;
     if (spread) { up[1] = 1; int what = spread_draw(more, ps, bank, up); return spread_said(vs, ps, bank, what, *up, "own"); }
@@ -472,8 +498,8 @@ void tall_place(float more, float h, double *y, double *height, i32 *top, i32 *b
     *bottom = (i32)ceilf(c + (b - c) / more - 0.001f);
 }
 
-static volatile float screen_shape, more_next = 1, more_now = 1;
-void tall_screen(unsigned w, unsigned h) { screen_shape = h ? (float)w / (float)h : 0; more_now = more_next; }
+static volatile float screen_shape, more_next = 1, more_now = 1, more_drawn = 1;   /* (more_drawn: what the picture about to be shown was drawn with) */
+void tall_screen(unsigned w, unsigned h) { screen_shape = h ? (float)w / (float)h : 0; more_drawn = more_now; more_now = more_next; }
 float tall_more(void) { return more_now; }
 static volatile int film_now, film_seen;   /* (a film and hardly anything else, by the renderer; and for a few frames running) */
 int display_movie_playing(void);           /* (gpu_display.c) */
@@ -482,7 +508,11 @@ int tall_film(unsigned draws) {
     few = display_movie_playing() && draws < 60 ? few + 1 : 0;
     if ((few > 3) != film_seen) fprintf(stderr, "[full] film %s (%u draws)\n", few > 3 ? "on" : "off", draws);
     film_seen = few > 3;
-    return film_now && !(more_now > 1);
+    static int plain;   /* (frames in 16:9 in a row) */
+    if (more_drawn > 1) { plain = 0; return 0; }
+    if (film_now && !(more_now > 1)) { plain = 0; return 1; }
+    if (!display_picture_full() || !(screen_shape >= 1 && screen_shape < WIDE * 0.99f)) return 0;
+    return more_now > 1 || ++plain <= 6 ? 2 : 0;   /* (the fit changes a frame or a few after the game's page does: over the whole screen meanwhile, where the next one has it, and not in 16:9 for a blink) */
 }
 static volatile int tags_on;   /* (a fight's tags follow: not a menu's cursors, which have the same names) */
 
@@ -675,6 +705,7 @@ static void frame_end(Cpu *c, const u64 args[8], void *ctx) {
     tags_on = full && inside;
     edges_on = (full && (lined || scene.fought)) || (menu && menus == 2);
     results_on = scene.over;
+    drawn_last = drawn_now; drawn_now = 0;
     more_next = full || menu ? WIDE / screen_shape : 1;
 }
 

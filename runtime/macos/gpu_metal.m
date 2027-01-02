@@ -5032,7 +5032,9 @@ void gfx_present(u64 guest, u32 width, u32 height) {
         enc_serial++;
         pass.w = (u32)back.width; pass.h = (u32)back.height;
         MTLViewport fit = {fit_x, fit_y, fit_w, fit_h, 0, 1};
-        if (tall_film(tall_draws) && fit_w && fit_h < back.height) {   /* (the viewport goes past the screen's sides) */
+        const int film = tall_film(tall_draws);
+        if (film == 2 && fit_h < back.height && fit_w == back.width) fit = (MTLViewport){0, 0, back.width, back.height, 0, 1};
+        if (film == 1 && fit_w && fit_h < back.height) {   /* (the viewport goes past the screen's sides) */
             double more = (double)back.height / fit_h;
             fit = (MTLViewport){((double)back.width - fit_w * more) / 2, 0, fit_w * more, back.height, 0, 1};
         }
