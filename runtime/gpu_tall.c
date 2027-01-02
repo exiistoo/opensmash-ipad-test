@@ -428,7 +428,9 @@ int tall_draw(float more, u32 w, u32 h, int depth_on, int reads_screen, const ch
         int what = spread_draw(more, ps, bank, up);
         return spread_said(vs, ps, bank, what, *up, "page");
     }
-    if (results_on && !spread && bank && results_low(bank)) {
+    /* (whose card it is, CPU or P1: a text, its place in the view; the winner's name slides up in another program) */
+    const int whose = results_on && !spread && bank && vs && ps && !strncmp(vs, "vs_e0758c3ac", 12) && !strncmp(ps, "ps_547eb1f52", 12) && bank[10] < -0.5f && bank[11] > 1000 && bank[7] / bank[11] * 540 < -200;
+    if (whose || (results_on && !spread && bank && results_low(bank))) {
         up[0] = -540 * (1 - 1 / more);
         return spread_said(vs, ps, bank, TALL_LOWER_FREE, *up, "results-low");
     }
