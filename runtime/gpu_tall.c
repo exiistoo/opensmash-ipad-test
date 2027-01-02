@@ -591,6 +591,7 @@ static int edge_panel(u64 pane, float more, const char *name, float *y) {
     }
     if (top == bottom) return 0;
     if (top && results_on) return 0;   /* (the winner's place stays by the name) */
+    if (results_on && !strncmp(P(char, parent + 0xb0), "member_", 7)) return 0;   /* (the losers' cards: results_low moves them, with the band they lie on) */
     for (u64 q = pane; q; q = *P(u64, q + 0x18)) {   /* (lists a cursor walks by place: as host.c) */
         const char *n = P(char, q + 0xb0);
         if (!strcmp(n, "menu_L") || !strcmp(n, "anim_T_00") || !strcmp(n, "option_menu")) return 0;
