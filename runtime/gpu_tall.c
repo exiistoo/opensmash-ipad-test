@@ -252,6 +252,14 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[2] = (306 * RING - 46) / 260; fit[1] = 1.19f / more; fit[5] = hi[0]; fit[0] = 29 * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
+    if (pages && s[0] == 200 && s[1] == 260 && s[3] == 130) {   /* (the same at Vault, where it runs into the tile's frame above and below: as tall as the page) */
+        fit[2] = RING; fit[5] = 9 * unit;
+        return TALL_LOWER_FREE;
+    }
+    if (pages && s[0] == 132 && s[1] == 132 && s[2] == -132 && s[3] == 0) {   /* (and at Spirits: its right and upper edges meet the frame) */
+        fit[2] = (270 * RING - 138) / 132; fit[5] = hi[0];
+        return TALL_LOWER_FREE;
+    }
     if (pages && ((s[0] == s[1] && ((s[0] == 452 || s[0] == 544 || s[0] == 500) ? s[2] == -s[0] / 2 : s[0] == 250 && (s[2] == -250 || s[2] == 0) && (s[3] == 250 || s[3] == 0)))   /* (the last: in four quarters) */
         || (s[0] == 300 && s[1] == 40 && s[2] == -300) || (s[0] == 0 && fabsf(fabsf(m[0]) - 1.034f) < .008f))) {
         /* (the round picture in the middle, its two rings, the arrow and the chosen tile's part round it: one size larger, all round one place, so that they stay a circle and as far from each other as they are made;
@@ -272,6 +280,7 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
         return TALL_LOWER_FREE;
     }
+    if (pages && ((s[0] == 408 && s[1] == 332) || (s[0] == 396 && s[1] == 372))) return TALL_LEAVE;   /* (the black corner of the chosen tile Games & More, Spirits: no round picture, it lies along the frame) */
     int round_ = w > 0.74f * h && w < 1.35f * h;
     if (pages && round_ && h > 260 && h < 700) {   /* (the round picture in the middle: larger, a circle over all of its tiles' taller hole and the line round it; what lies behind it a little larger) */
         fit[2] = s[0] > 530 ? sqrtf(more) : more * 1.035f; fit[1] = fit[2] / more;
