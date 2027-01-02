@@ -146,14 +146,14 @@ static int nearly_over_screen(const float *b) {
 static volatile int spread;
 static volatile unsigned pages_drawn;   /* (the main menu's pages: each draw that covers one) */
 /* Plates drawn lately, grown with the page: what is as high, at the same height and touches one is an end piece of it and grows too */
-static struct { float l, r, mid, h; } plates[256];
+static struct { float l, r, mid, h; } plates[512];
 static unsigned plate_n;
 static int plate(float l, float r, float mid, float h) {
-    plates[plate_n++ % 256] = (typeof(plates[0])){l, r, mid, h};
+    if (h > 1 && r - l > 1) plates[plate_n++ % 512] = (typeof(plates[0])){l, r, mid, h};   /* (not the hidden ones, drawn at no size: they filled it) */
     return TALL_LEAVE;
 }
 static int end_of_plate(float l, float r, float mid, float h) {
-    for (int i = 0; i < 256; i++)
+    for (int i = 0; i < 512; i++)
         if (plates[i].h > 0 && fabsf(plates[i].h - h) < 3 && fabsf(plates[i].mid - mid) < 2 && (fabsf(plates[i].l - r) < 3 || fabsf(plates[i].r - l) < 3 || (l > plates[i].l - 3 && r < plates[i].r + 3))) return 1;
     return 0;
 }
@@ -290,6 +290,8 @@ static int spread_piece(float more, const char *ps, const float *b, float fit[TA
         fit[1] = 1 / more; fit[0] = m[7] * (1 - fit[1]);
         return TALL_LOWER_FREE;
     }
+    if (!pages && s[0] == 250 && s[1] == 310) return TALL_LEAVE;   /* (the shop's snacks: the card's inner panel, with the price in it) */
+    if (!pages && s[0] == 30 && (s[1] == 138 || (s[1] == 30 && fabsf(m[3] - 454) < 1 && (fabsf(m[7] + 328) < 1 || fabsf(m[7] + 495) < 1)))) return TALL_LEAVE;   /* (the right end of a challenge's plate, in three pieces) */
     if (!pages && s[0] == 144 && s[1] == 102) return plate(lo[0], hi[0], mid, h);   /* (a playlist's length: no tile, its left end is a piece of its own) */
     if (!pages && w > 104 && w < 185 && h > 66 && h < 112 && w > 1.25f * h && w < 2.1f * h && fabsf(m[1]) < 1e-3f) {   /* (a fighter's or a stage's tile: as tall as the page makes it, wider by as much, its sides cut) */
         fit[2] = more; fit[3] = lo[0]; fit[4] = hi[0];
