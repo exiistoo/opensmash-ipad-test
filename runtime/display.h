@@ -68,6 +68,11 @@ const char *display_gpu(void);          /* the graphics card to use: "auto", or 
  * (0.5-4; SSBU_RENDER_SCALE). 0 = auto: as many as the picture has pixels in the window at the
  * start (1440p: 1.33), at least 1. */
 float display_render_scale(void);
+/* color = standard | vivid | hdr (SSBU_COLOR over it; the iPad's layer, ios/window.m): what the finished picture's numbers mean on
+ * the screen. vivid: read as Display P3. hdr: with the light past white that the game's last colour pass cuts off (gpu_metal.m). */
+enum { COLOR_STANDARD, COLOR_VIVID, COLOR_HDR };
+int display_color(void);
+float display_hdr_strength(void);       /* hdr_strength = 0-1: how much of that light is shown */
 /* renderer: which back end draws (renderer.h: RENDERER_DEFAULT or RENDERER_VULKAN; SSBU_RENDERER). */
 int display_renderer(void);
 /* The renderer says whether the swap chain can tear (for VRR); the flags each Present gets. */

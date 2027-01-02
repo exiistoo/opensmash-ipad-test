@@ -32,6 +32,7 @@ static CAMetalLayer *layer;
 static volatile int focused;
 static const bool *keys;
 static int nkeys;
+static volatile float headroom = 1;   /* how much brighter than white the screen can be now (UIScreen.currentEDRHeadroom; color = hdr) */
 static int full;                    /* full screen, or on the way there */
 static int cursor_hidden;
 static Uint64 mouse_moved_at;
@@ -182,10 +183,15 @@ int rt_window_init(void) {
         window = NULL;
         return 0;
     }
-    layer.pixelFormat = MTLPixelFormatBGRA8Unorm;
-    CGColorSpaceRef srgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-    layer.colorspace = srgb;
-    CGColorSpaceRelease(srgb);
+    /* color (display.h): hdr keeps sRGB's curve past 1, so the overlay and the menu write the numbers they always did */
+    const int color = display_color();
+    layer.pixelFormat = color == COLOR_HDR ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm;
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(color == COLOR_HDR ? kCGColorSpaceExtendedSRGB : color == COLOR_VIVID ? kCGColorSpaceDisplayP3 : kCGColorSpaceSRGB);
+    layer.colorspace = space;
+    CGColorSpaceRelease(space);
+    layer.wantsExtendedDynamicRangeContent = color == COLOR_HDR;
+    if (color != COLOR_STANDARD)
+        fprintf(stderr, "[gfx] color = %s, the screen's potential headroom %.2f\n", color == COLOR_HDR ? "hdr" : "vivid", UIScreen.mainScreen.potentialEDRHeadroom);
     layer.framebufferOnly = NO;
     layer.opaque = YES;
     full = 1;
@@ -211,6 +217,23 @@ static void upnp_remove_bounded(void) {
         dispatch_semaphore_signal(done);
     });
     dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 3 * (int64_t)NSEC_PER_SEC));
+}
+
+/* (gpu_metal.m, color = hdr) 1: white is the brightest there is now. */
+float rt_window_headroom(void) { return headroom; }
+
+/* (the main thread: UIScreen's own) It moves with the brightness, so it is asked for ten times a second; the log says larger changes. */
+static void note_headroom(Uint64 now) {
+    static Uint64 next, told;
+    static float said;
+    if (display_color() != COLOR_HDR || now < next) return;
+    next = now + 100;
+    float h = (float)UIScreen.mainScreen.currentEDRHeadroom;
+    headroom = h > 1 ? h : 1;
+    if (fabsf(h - said) > 0.1f && now - told >= 3000) {
+        fprintf(stderr, "[gfx] hdr headroom %.2f (potential %.2f, brightness %.2f)\n", h, UIScreen.mainScreen.potentialEDRHeadroom, UIScreen.mainScreen.brightness);
+        said = h; told = now;
+    }
 }
 
 /* Runs on the main thread for good. `status` is called every `every` seconds (0: never). */
@@ -275,6 +298,7 @@ _Noreturn void rt_window_loop(int every, void (*status)(void)) {
         if (window) {
             menu_text_input();
             idle_pointer(now);
+            note_headroom(now);
         }
         if (every > 0 && status && now - last >= (Uint64)every * 1000) {
             last = now;

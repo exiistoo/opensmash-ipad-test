@@ -439,6 +439,8 @@ struct Surface {
     u32 clear;                             /* clears still to do (the next pass's load actions): 1 colour, 2 depth, 4 stencil */
     float clear_color[4], clear_depth;
     u32 clear_stencil;
+    id<MTLTexture> extra;                  /* color = hdr: the light past white of the picture it holds (hdr_light), */
+    int lit;                               /* and whether that is still the picture it holds */
     u64 used;
 };
 
@@ -711,6 +713,7 @@ static id<MTLTexture> scratch_depth(u32 w, u32 h);
 static void begin_pass_log(const Targets *t);
 
 static id<MTLRenderCommandEncoder> render_pass(const Targets *t) {
+    for (u32 i = 0; i < 8; i++) if (t->color[i]) t->color[i]->lit = 0;   /* (drawn over: hdr_light says it anew) */
     if (renc) {
         int same = pass.depth == t->depth && (pass.scratch != nil) == (t->scratch_depth != 0);
         for (u32 i = 0; i < 8 && same; i++) same = pass.color[i] == t->color[i] && (!t->color[i] || pass.view[i] == t->color[i]->rtv);
@@ -3405,6 +3408,58 @@ static int index_data(const u32 *regs, GBuf **buf, u32 *offset, MTLIndexType *ty
 
 static void save_sampled(void);
 
+/* ---- color = hdr ---------------------------------------------------------------------------
+ * The game keeps its scene at half brightness in a 10-bit target. Its last colour pass doubles that into the 8-bit picture, which
+ * cuts off what comes out past white; then the HUD is drawn on the picture, and the whole copied into the buffer that is shown.
+ * So the colour pass is drawn once more into a float texture (hdr_pic), by the game's own shader. At the copy, what lies past white
+ * is kept beside the buffer (Surface.extra) wherever the picture is still what that pass made - not where the HUD, a fade or a
+ * panel has been drawn since - and gfx_present adds it. The picture itself is never touched, and nothing goes back to the game. */
+static int hdr_on;            /* (init: the layer takes more than white) */
+static Surface hdr_pic;       /* (its texture alone is used; not one of the game's surfaces) */
+static u64 hdr_of;            /* the picture (guest address) hdr_pic was drawn with; 0: none since the last copy */
+static void hdr_light(Surface *pic, Surface *shown);   /* (below BUILTIN_MSL) */
+
+static id<MTLTexture> hdr_texture(MTLPixelFormat format, u32 w, u32 h) {
+    MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format width:w height:h mipmapped:NO];
+    td.storageMode = MTLStorageModePrivate;
+    td.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    return [dev newTextureWithDescriptor:td];
+}
+
+/* A pass over the whole picture, by its shape (mods may change the programs): one 1920x1080 8-bit target without depth or blending,
+ * three vertices. Reads the 10-bit scene: 1, the colour pass. Reads the picture hdr_pic goes with: 2, the copy (*pic). */
+static int hdr_pass(const Targets *tg, const PipeKey *pk, u32 vertices, const StageBinds *b, u32 ntex, Surface **pic) {
+    const Surface *to = tg->color[0];
+    if (!to || tg->color[1] || tg->depth || pk->blend[0][0] || vertices != 3 || to->width != 1920 || to->height != 1080 || to->storage != MTLPixelFormatRGBA8Unorm) return 0;
+    for (u32 k = 0; k < ntex; k++) {
+        Surface *s = b->tex[k].surface;
+        if (!s || s == to || s->depth || s->width != 1920 || s->height != 1080 || s->hw != to->hw || s->hh != to->hh) continue;
+        if (s->storage == MTLPixelFormatRGB10A2Unorm) return 1;
+        if (hdr_of && s->guest == hdr_of && s->storage == MTLPixelFormatRGBA8Unorm) { *pic = s; return 2; }
+    }
+    return 0;
+}
+
+/* hdr_pic ready for the picture `to`: cleared, unless this picture's pass comes in parts. */
+static int hdr_target(const Surface *to) {
+    if (!hdr_pic.tex || hdr_pic.hw != to->hw || hdr_pic.hh != to->hh) {
+        if (attached(&hdr_pic)) end_encoding();
+        hdr_pic = (Surface){0};
+        id<MTLTexture> t = hdr_texture(MTLPixelFormatRGBA16Float, to->hw, to->hh);
+        if (!t) return 0;
+        hdr_pic.tex = hdr_pic.rtv = t;
+        hdr_pic.storage = hdr_pic.view = MTLPixelFormatRGBA16Float;
+        hdr_pic.width = to->width; hdr_pic.height = to->height; hdr_pic.hw = to->hw; hdr_pic.hh = to->hh;
+        hdr_of = 0;
+    }
+    if (hdr_of != to->guest) {
+        if (attached(&hdr_pic)) end_encoding();
+        hdr_pic.clear = 1;
+    }
+    hdr_of = to->guest;
+    return 1;
+}
+
 void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     if (!enter()) return;
     kept_flush();
@@ -3766,9 +3821,24 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
         return;
     }
 
+    /* color = hdr: the game's colour pass is drawn twice, the second time into hdr_pic */
+    Surface *hdr_src = NULL, *const hdr_to = tg.color[0];
+    const int hdr = hdr_on && ps_used && ps == ps_used ? hdr_pass(&tg, &pk, indexed ? regs[M_DRAW_INDEX_COUNT] : regs[M_VERTEX_ARRAY_COUNT], pbind, ps->info.ntex, &hdr_src) : 0;
+    Pipeline *hdr_pipe = NULL;
+    GBuf *hdr_bufs[2][sizeof draw_bufs[0] / sizeof *draw_bufs[0]];
+    u32 hdr_nbufs[2] = {0, 0};
+    if (hdr == 1) {
+        PipeKey hk = pk;
+        hk.color[0] = (u16)MTLPixelFormatRGBA16Float;
+        hdr_pipe = get_pipeline(&hk);   /* (NULL until it is made: no light past white until then) */
+        if (!hdr_pipe && hdr_of == hdr_to->guest) hdr_of = 0;
+    }
+
     /* everything at hand (any copies done): the draw itself, in its targets' render pass */
+draw:;
     id<MTLRenderCommandEncoder> e = render_pass(&tg);
     if (ibuf) need(ibuf, 0);
+    if (hdr_pipe) for (u32 w = 0; w < 2; w++) { hdr_nbufs[w] = ndraw_bufs[w]; memcpy(hdr_bufs[w], draw_bufs[w], ndraw_bufs[w] * sizeof *draw_bufs[w]); }
     resident();
     if (disc[2] > 0 && tg.color[0]) black_disc(e, disc);
     if (!cur.known) {
@@ -3823,6 +3893,14 @@ void gfx_draw(const u32 *regs, const CbBinding cb[STAGES][18], int indexed) {
     cmd_draws++;
     if (gpu_times_state == 2) gpu_times_draws++;
     gfx_stat_drawn++;
+    if (hdr_pipe && hdr_target(hdr_to)) {   /* once more, with all it read */
+        for (u32 w = 0; w < 2; w++) { ndraw_bufs[w] = hdr_nbufs[w]; memcpy(draw_bufs[w], hdr_bufs[w], hdr_nbufs[w] * sizeof *draw_bufs[w]); }
+        pipe = hdr_pipe;
+        hdr_pipe = NULL;
+        tg = (Targets){{&hdr_pic}, NULL, 0};
+        goto draw;
+    }
+    if (hdr == 2) hdr_light(hdr_src, hdr_to);
     leave();
 }
 
@@ -3862,6 +3940,25 @@ static const char BUILTIN_MSL[] =
     "    sum += t.sample(s, (c + d.taps.zw * (float2(x, y) + 0.5f) / d.taps.xy) * d.size.zw, level(0)).rgb;\n"
     "  float3 l = sum / (d.taps.x * d.taps.y);\n"
     "  return float4(select(1.055f * powr(l, 1.0f / 2.4f) - 0.055f, l * 12.92f, l <= 0.0031308f), 1.0f); }\n"
+    /* (color = hdr) what of the colour pass (t) lies past white, where the picture (u, read as linear light) is still what it made */
+    "static float3 curve(float3 l) { return select(1.055f * powr(l, 1.0f / 2.4f) - 0.055f, l * 12.92f, l <= 0.0031308f); }\n"
+    "fragment float4 pslight(V i [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> u [[texture(1)]]) {\n"
+    "  uint2 p = uint2(i.pos.xy); float3 h = clamp(t.read(p).rgb, 0.0f, 2.0f), w = min(h, 1.0f);\n"
+    "  float3 d = abs(curve(w) - curve(saturate(u.read(p).rgb)));\n"
+    "  return float4((h - w) * (1 - smoothstep(0.006f, 0.024f, max3(d.r, d.g, d.b))), 1); }\n"
+    /* ... and the picture with it: as psdown, plus the light, eased from white to 2 into the room there is (x), in sRGB's curve past 1 */
+    "fragment float4 pshdr(V i [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> x [[texture(1)]], sampler s [[sampler(0)]],\n"
+    "                      constant D &d [[buffer(0)]], constant float4 &k [[buffer(1)]]) {\n"   /* k: room past white, strength, 1: show the light in purple, 1: t not read as sRGB */
+    "  float2 c = i.uv * d.size.xy - d.taps.zw * 0.5f; float3 sum = 0.0f, more = 0.0f;\n"
+    "  for (int y = 0; y < int(d.taps.y); y++) for (int j = 0; j < int(d.taps.x); j++) {\n"
+    "    float2 at = (c + d.taps.zw * (float2(j, y) + 0.5f) / d.taps.xy) * d.size.zw;\n"
+    "    sum += t.sample(s, at, level(0)).rgb; more += x.sample(s, at, level(0)).rgb; }\n"
+    "  float n = d.taps.x * d.taps.y; sum /= n; more *= k.y / n;\n"
+    "  if (k.w > 0) sum = select(powr((sum + 0.055f) / 1.055f, 2.4f), sum / 12.92f, sum <= 0.04045f);\n"   /* (k.w: t gave sRGB values) */
+    "  if (k.z > 0) return float4(curve(mix(sum, float3(1, 0, 1), saturate(4 * max3(more.r, more.g, more.b)))), 1);\n"
+    "  float3 over = saturate(more);\n"
+    "  if (k.x < 1) over = k.x > 0.01f ? k.x * (1 - powr(1 - over, 1 / k.x)) : float3(0.0f);\n"
+    "  return float4(curve(sum + over), 1); }\n"
     /* bytes from one buffer to another at any offsets (blits want whole words) */
     "struct C { uint from, to, n, pad; };\n"
     "kernel void copy_bytes(device const uchar *src [[buffer(0)]], device uchar *dst [[buffer(1)]], constant C &c [[buffer(2)]],\n"
@@ -3959,6 +4056,53 @@ static void draw_builtin(id<MTLRenderCommandEncoder> e, const char *fn, MTLPixel
     [e setScissorRect:(MTLScissorRect){0, 0, pass.w, pass.h}];
     [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
     forget_draw_state();
+}
+
+/* (color = hdr) The picture `pic` has just been copied into `shown`: the light that goes with it. */
+static void hdr_light(Surface *pic, Surface *shown) {
+    hdr_of = 0;
+    if (!shown->extra || shown->extra.width != shown->hw || shown->extra.height != shown->hh) shown->extra = hdr_texture(MTLPixelFormatRG11B10Float, shown->hw, shown->hh);
+    if (!shown->extra || !hdr_pic.tex) return;
+    end_encoding();
+    MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
+    rp.colorAttachments[0].texture = shown->extra;
+    rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+    rp.colorAttachments[0].storeAction = MTLStoreActionStore;
+    renc = [command() renderCommandEncoderWithDescriptor:rp];
+    enc_serial++;
+    pass.w = shown->hw; pass.h = shown->hh;
+    [renc setFragmentTexture:hdr_pic.tex atIndex:0];
+    [renc setFragmentTexture:surface_srv(pic, 1, 0) atIndex:1];
+    draw_builtin(renc, "pslight", MTLPixelFormatRG11B10Float, MTLColorWriteMaskAll, (MTLViewport){0, 0, shown->hw, shown->hh, 0, 1});
+    end_encoding();
+    shown->lit = 1;
+}
+
+/* The light to add to the surface shown now, and how (pshdr's k); nil: none. SSBU_HDR_SHOW=1 (test) paints it purple, which a
+ * screenshot shows; SSBU_TEST_HDR_CYCLE=<s> (test) has it on and off in turn, every s seconds. */
+static id<MTLTexture> hdr_shown(const Surface *s, float k[4]) {
+#if TARGET_OS_IPHONE
+    float rt_window_headroom(void);   /* (ios/window.m) */
+    static int show = -1;
+    static double cycle;
+    static float room;
+    static u64 frames, lit;
+    if (show < 0) {
+        show = getenv("SSBU_HDR_SHOW") && atoi(getenv("SSBU_HDR_SHOW"));
+        cycle = getenv("SSBU_TEST_HDR_CYCLE") ? atof(getenv("SSBU_TEST_HDR_CYCLE")) : 0;
+    }
+    if (!hdr_on) return nil;
+    room += (rt_window_headroom() - 1 - room) * 0.1f;   /* (no step to be seen as the brightness moves) */
+    const int has = s && s->lit && s->extra && s->extra.width == final_w && s->extra.height == final_h;
+    lit += (u64)has;
+    if (++frames % 3600 == 0) { fprintf(stderr, "[gfx] hdr: %llu of the last 3600 frames had their own light, room %.2f\n", (unsigned long long)lit, room); lit = 0; }
+    if (!has || (cycle > 0 && ((u64)((double)rt_now_ns() / (cycle * 1e9)) & 1))) return nil;
+    k[0] = room; k[1] = display_hdr_strength(); k[2] = (float)show;
+    return s->extra;
+#else
+    (void)s; (void)k;
+    return nil;
+#endif
 }
 
 /* ---- the 3D engine's work -------------------------------------------------------------------- */
@@ -4893,7 +5037,22 @@ void gfx_present(u64 guest, u32 width, u32 height) {
             fit = (MTLViewport){((double)back.width - fit_w * more) / 2, 0, fit_w * more, back.height, 0, 1};
         }
         tall_draws = 0;
-        if (final_w > fit_w || final_h > fit_h) {
+        float hdr_k[4];
+        id<MTLTexture> light = hdr_shown(src, hdr_k);
+        if (light) {   /* (color = hdr) the picture and its light past white; shrunk as below */
+            float rx = (float)final_w / (float)fit_w, ry = (float)final_h / (float)fit_h;
+            if (rx < 1) rx = 1;
+            if (ry < 1) ry = 1;
+            float k[8] = {(float)final_w, (float)final_h, 1.0f / (float)final_w, 1.0f / (float)final_h, ceilf(rx), ceilf(ry), rx, ry};
+            [renc setFragmentBytes:k length:sizeof k atIndex:0];
+            const int shrunk = final_w > fit_w || final_h > fit_h;
+            hdr_k[3] = !shrunk;   /* (not shrunk: the picture bilinear in its own values, as "ps" below has it) */
+            [renc setFragmentBytes:hdr_k length:sizeof hdr_k atIndex:1];
+            [renc setFragmentTexture:shrunk ? final_srgb : final_tex atIndex:0];
+            [renc setFragmentTexture:light atIndex:1];
+            [renc setFragmentSamplerState:linear_sampler atIndex:0];
+            draw_builtin(renc, "pshdr", back.pixelFormat, MTLColorWriteMaskAll, fit);
+        } else if (final_w > fit_w || final_h > fit_h) {
             /* a picture bigger than its place (render scale): shrunk, each window pixel the average
              * of the picture's under it, in linear light */
             float rx = (float)final_w / (float)fit_w, ry = (float)final_h / (float)fit_h;
@@ -4970,6 +5129,7 @@ static WINDOWS_BOOL CALLBACK init(PINIT_ONCE o, PVOID p, PVOID *c) {
             fprintf(stderr, "[gfx] %s is not a Metal 3 GPU: the renderer needs one (Apple silicon)\n", dev.name.UTF8String);
             return TRUE;
         }
+        hdr_on = layer && layer.pixelFormat == MTLPixelFormatRGBA16Float;
         if (!layer) fprintf(stderr, "[gfx] no window to draw into: frames are drawn but not shown\n");
         queue = [dev newCommandQueueWithMaxCommandBufferCount:64];
 #if !TARGET_OS_IPHONE
